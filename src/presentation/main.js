@@ -1,5 +1,6 @@
 import {
   initStoreSync,
+  saveState,
   subscribe,
   subscribeToast,
   uiState,
@@ -83,7 +84,7 @@ wireSystemModalsEvents();
 initDmMapController();
 initMobileSyncController();
 initStoreSync();
-
 renderAll();
 const viewParam = new URLSearchParams(location.search).get('view');
 setMainView(viewParam === 'encounter' ? 'encounter' : 'map', onEnterMapView);
+saveState();

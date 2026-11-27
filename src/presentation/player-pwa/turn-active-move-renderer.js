@@ -15,9 +15,9 @@ import {
 } from '../../domain/combat/combatant-features.js';
 import { stripPositiveDamageMod } from '../../domain/combat/attack-rules.js';
 import { getSpellcastingMod, getSpellMeta } from '../../domain/combat/spell-rules.js';
-import { rollDice3D } from '../dice3d/dice-tray-overlay.js';
 import { $, $$ } from '../shared/dom.js';
 import { isLiveConnected, pwaState, renderDicePills } from './pwa-state.js';
+import { buildMobile3dRollButtons } from './mobile-dice-sender.js';
 
 function renderClassModsForAttack(c, onRerender) {
   const modBar = $('#classModsBar');
@@ -92,16 +92,14 @@ function buildAttackDiceView(c, move, diceRoot) {
   dmgBox.querySelector('.dice-box-sub').textContent = `Agarrá ${dmgInfo.totalDice} ${dmgInfo.totalDice === 1 ? 'dado' : 'dados'} (${dmgInfo.breakdown})${w.type ? ` · ${w.type}` : ''}`;
 
   steps.append(atkBox, dmgBox);
-  const roll3dRow = document.createElement('div');
-  roll3dRow.style.cssText = 'display:flex;gap:8px;margin-top:8px';
-  const bAtk = document.createElement('button');
-  bAtk.type = 'button'; bAtk.className = 'btn-outline'; bAtk.style.flex = '1'; bAtk.textContent = '🎲 Tirar d20 en 3D';
-  bAtk.addEventListener('click', () => rollDice3D({ dice: [{ sides: 20, count: d20Qty }], modifier: Number(w.attack) || 0, label: `${c.name} · ${w.name}`, rollMode: effectiveMode, theme: 'gold' }));
-  const bDmg = document.createElement('button');
-  bDmg.type = 'button'; bDmg.className = 'btn-outline'; bDmg.style.flex = '1'; bDmg.textContent = '💥 Tirar daño en 3D';
-  bDmg.addEventListener('click', () => rollDice3D({ dice: dmgInfo.diceList.map(d => ({ sides: d.sides, count: d.count })), modifier: dmgInfo.flatBonus || 0, label: `Daño · ${w.name}`, theme: pwaState.critMode ? 'crimson' : 'emerald' }));
-  roll3dRow.append(bAtk, bDmg);
-  diceRoot.append(steps, roll3dRow);
+  if (move.condEval && (move.condEval.adv.length || move.condEval.disadv.length)) {
+    const condBanner = document.createElement('div');
+    condBanner.className = `mob-cond-eval ${move.condEval.netMode}`;
+    const reasons = [...move.condEval.adv.map(r => `▲ ${r}`), ...move.condEval.disadv.map(r => `▼ ${r}`)].join(' · ');
+    condBanner.textContent = `${move.condEval.netMode === 'advantage' ? 'VENTAJA' : move.condEval.netMode === 'disadvantage' ? 'DESVENTAJA' : 'NORMAL (se anulan)'}: ${reasons}`;
+    diceRoot.append(condBanner);
+  }
+  diceRoot.append(steps, buildMobile3dRollButtons({ c, w, d20Qty, effectiveMode, dmgInfo }));
 
   return {
     diceSummary: `${atkText} / Daño ${dmgInfo.formula}`,

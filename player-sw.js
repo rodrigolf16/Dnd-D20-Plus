@@ -1,5 +1,5 @@
 // Service Worker para Ronda 2.0 — Guía Móvil de Jugadores (cache offline)
-const CACHE_NAME = 'ronda-player-v4';
+const CACHE_NAME = 'ronda-player-v5';
 const ASSETS = [
   './player.html',
   './player-manifest.webmanifest',

@@ -7,6 +7,7 @@ import { $ } from '../shared/dom.js';
 import { openActionModal } from './action-modal-controller.js';
 import { setRollMode, updatePhysicalActionCards } from './action-modal-view.js';
 import { openMovementDialog } from './combat-controls-controller.js';
+import { handleMobileDiceRoll, handleMobileInventoryUpdate } from './mobile-dice-inv-handler.js';
 
 let pendingMobileAction = null;
 
@@ -64,33 +65,12 @@ function openPendingActionForDm() {
   }
   if (getState().viewedId !== c.id) inspectCombatant(c.id);
 
-  if (act.kind === 'attack') {
-    openActionModal({ name: act.title || 'Ataque con arma', kind: 'attack', attackMode: act.attackMode || 'normal' });
-    applyPreselectedAttackModifiers(act);
-    return;
-  }
-  if (act.kind === 'mark') {
-    openActionModal({ name: 'Marca del cazador', kind: 'spell', isMark: true });
-    return;
-  }
-  if (act.kind === 'rage') {
-    toggleRage(c);
-    clearPendingMobileAction();
-    return;
-  }
-  if (act.kind === 'steadyAim') {
-    activateSteadyAim(c);
-    clearPendingMobileAction();
-    return;
-  }
-  if (act.kind === 'cunning') {
-    openActionModal({ name: 'Acción astuta', kind: 'bonus', cunningAction: true });
-    return;
-  }
-  if (act.kind === 'potion') {
-    openActionModal({ name: 'Poción de curación', kind: 'bonus', isPotion: true });
-    return;
-  }
+  if (act.kind === 'attack') { openActionModal({ name: act.title || 'Ataque con arma', kind: 'attack', attackMode: act.attackMode || 'normal' }); applyPreselectedAttackModifiers(act); return; }
+  if (act.kind === 'mark') { openActionModal({ name: 'Marca del cazador', kind: 'spell', isMark: true }); return; }
+  if (act.kind === 'rage') { toggleRage(c); clearPendingMobileAction(); return; }
+  if (act.kind === 'steadyAim') { activateSteadyAim(c); clearPendingMobileAction(); return; }
+  if (act.kind === 'cunning') { openActionModal({ name: 'Acción astuta', kind: 'bonus', cunningAction: true }); return; }
+  if (act.kind === 'potion') { openActionModal({ name: 'Poción de curación', kind: 'bonus', isPotion: true }); return; }
   if (act.kind === 'movement') {
     openMovementDialog();
     if (act.distanceMeters) $('#movementInput').value = String(act.distanceMeters);
@@ -99,22 +79,26 @@ function openPendingActionForDm() {
   }
   if (act.kind === 'standard') {
     const std = STANDARD_ACTIONS.find(s => s.id === act.standardId);
-    if (std) {
-      resolveStandardAction(std, cfg => openActionModal(cfg));
-      if (std.id !== 'std-hide') clearPendingMobileAction();
-    }
+    if (std) { resolveStandardAction(std, cfg => openActionModal(cfg)); if (std.id !== 'std-hide') clearPendingMobileAction(); }
     return;
   }
-  if (act.kind === 'spell') {
-    openActionModal({ name: act.spellName || act.title, kind: 'spell', isMark: /marca del cazador/i.test(act.spellName || act.title) });
-    return;
-  }
+  if (act.kind === 'spell') { openActionModal({ name: act.spellName || act.title, kind: 'spell', isMark: /marca del cazador/i.test(act.spellName || act.title) }); return; }
   openActionModal({ name: act.title, kind: act.resourceKind || 'action', isFeature: true });
 }
 
 export function handleIncomingMobileMessage(msg, clientInfo) {
   if (!msg || typeof msg !== 'object') return;
   const state = getState();
+
+  if (msg.type === 'PLAYER_DICE_ROLL' && msg.spec) {
+    handleMobileDiceRoll(msg.spec, clientInfo);
+    return;
+  }
+
+  if (msg.type === 'PLAYER_INVENTORY' && msg.inventory) {
+    handleMobileInventoryUpdate(msg.inventory, clientInfo);
+    return;
+  }
 
   if (msg.type === 'PLAYER_PREVIEW') {
     const p = msg.preview || null;

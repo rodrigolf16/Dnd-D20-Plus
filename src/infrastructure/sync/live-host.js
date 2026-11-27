@@ -106,6 +106,10 @@ export class RondaLiveHost {
     conn.on('open', () => { sendSnapshot(); this.emitStatus(); });
     conn.on('data', msg => {
       if (!msg || typeof msg !== 'object') return;
+      if (msg.type === 'PING') {
+        if (conn.open) { try { conn.send({ type: 'PONG', ts: msg.ts || Date.now() }); } catch {} }
+        return;
+      }
       if (msg.type === 'HELLO') {
         entry.characterId = String(msg.characterId || '');
         entry.characterName = String(msg.characterName || 'Celular conectado');
@@ -113,7 +117,7 @@ export class RondaLiveHost {
         sendSnapshot();
       } else if (msg.type === 'REQUEST_SYNC') {
         sendSnapshot();
-      } else if (msg.type === 'PLAYER_ACTION' || msg.type === 'PLAYER_END_TURN' || msg.type === 'PLAYER_PREVIEW') {
+      } else if (['PLAYER_ACTION', 'PLAYER_END_TURN', 'PLAYER_PREVIEW', 'PLAYER_DICE_ROLL', 'PLAYER_INVENTORY'].includes(msg.type)) {
         this.onClientMessage(msg, {
           peerId: conn.peer,
           characterId: entry.characterId,
@@ -143,7 +147,7 @@ export class RondaLiveHost {
     this.pushTimer = setTimeout(() => {
       this.pushTimer = null;
       this.broadcastNow();
-    }, 150);
+    }, 240);
   }
 
   regenerateCode() {

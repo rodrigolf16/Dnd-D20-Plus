@@ -1,0 +1,69 @@
+/* Ronda 2.0 — Inventario móvil (Equipo en manos, Monedas, Pociones) + Condiciones en tiradas */
+.bottom-nav { grid-template-columns: repeat(5, 1fr); }
+
+.inv-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--panel);
+}
+.inv-row.is-equipped { border-color: #5a7542; background: #192415; }
+.inv-row-main { min-width: 0; }
+.inv-row-main b { display: block; font-size: 13px; color: var(--text); }
+.inv-row-main small { display: block; font: 11px var(--mono); color: var(--muted); }
+
+.inv-equip-btn {
+  min-height: 36px; padding: 6px 11px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--panel2); color: var(--muted);
+  font-size: 12px; font-weight: 700; white-space: nowrap;
+}
+.inv-equip-btn.active { border-color: var(--green); background: #23331b; color: var(--green); }
+
+.inv-coins-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px;
+}
+.inv-coin-card {
+  padding: 10px; border-radius: 11px; border: 1px solid var(--border); background: var(--panel);
+  display: flex; flex-direction: column; gap: 6px;
+}
+.inv-coin-card.gold { border-color: #6d5a2b; }
+.inv-coin-card small { font: 700 10px var(--mono); color: var(--muted); text-transform: uppercase; }
+.inv-coin-card.gold small { color: var(--gold); }
+.inv-coin-card input {
+  width: 100%; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border);
+  background: #111510; color: var(--text); font: 700 16px var(--mono); text-align: center;
+}
+.inv-coin-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.inv-coin-btns button {
+  min-height: 30px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--panel2); color: var(--text); font: 600 11px var(--mono);
+}
+
+.inv-use-btn {
+  padding: 4px 9px; border-radius: 7px; border: 1px solid #597241;
+  background: #22301a; color: var(--green); font-size: 11px; font-weight: 700;
+}
+.inv-del-btn {
+  width: 28px; height: 28px; border-radius: 6px; border: 1px solid #53302c;
+  background: #231514; color: var(--red); font-size: 14px;
+}
+
+.inv-add-form {
+  margin-top: 14px; padding: 12px; border-radius: 12px;
+  border: 1px solid var(--border); background: var(--panel);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.inv-add-row { display: grid; grid-template-columns: 1fr 64px 124px; gap: 6px; }
+.inv-add-row input, .inv-add-row select {
+  min-height: 38px; padding: 6px 8px; border-radius: 8px;
+  border: 1px solid var(--border); background: #111510; color: var(--text); font-size: 12px;
+}
+
+.mob-cond-eval {
+  margin-bottom: 8px; padding: 8px 11px; border-radius: 9px;
+  font: 600 11px var(--mono); border: 1px solid var(--border);
+}
+.mob-cond-eval.advantage { border-color: #4f7b3a; background: #1a2a15; color: var(--green); }
+.mob-cond-eval.disadvantage { border-color: #7d453b; background: #2b1815; color: var(--red); }
+.mob-cond-eval.normal { border-color: #6b5b31; background: #231d11; color: var(--gold); }
+
+.mob-3d-row { display: flex; gap: 8px; margin-top: 8px; }
+.mob-3d-row button { flex: 1; min-height: 44px; }

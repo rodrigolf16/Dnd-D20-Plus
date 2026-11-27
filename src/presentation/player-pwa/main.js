@@ -26,6 +26,7 @@ import { renderActiveMovePanel } from './turn-active-move-renderer.js';
 import { renderTurnChooser } from './turn-chooser-renderer.js';
 import { wireTurnWizardEvents } from './turn-wizard-controller.js';
 import { renderSpellsTab } from './spells-tab-renderer.js';
+import { renderInventoryTab, wireInventoryFormEvents } from './inventory-tab-renderer.js';
 import { renderChecksTab, renderSheetTab, renderSpotlight } from './checks-sheet-renderer.js';
 import { initPlayerSyncController, updateSyncBadges } from './sync-controller.js';
 
@@ -37,6 +38,7 @@ function renderTurnTab(c, res) {
   renderTurnChooser(c, res, move => {
     pwaState.selectedMove = move;
     pwaState.waitingForDm = false;
+    if (move.autoRollMode) pwaState.rollMode = move.autoRollMode;
     if (isLiveConnected()) {
       const tgt = (c.visibleTargets || []).find(t => t.id === pwaState.selectedTargetId) || null;
       pwaState.liveClient.sendPlayerPreview({
@@ -71,6 +73,7 @@ function renderPlayerApp() {
   renderPlayerHeaderAndVitals(c, res);
   renderTurnTab(c, res);
   renderSpellsTab(c, activateSpellInTurnTab);
+  renderInventoryTab(c, renderPlayerApp);
   renderChecksTab(c);
   renderSheetTab(c);
 }
@@ -112,6 +115,7 @@ wireTurnWizardEvents({
   onRenderApp: renderPlayerApp,
   onRenderTurn: renderTurnTab
 });
+wireInventoryFormEvents(getSelectedCharacter, renderPlayerApp);
 
 $('#switchCharBtn').addEventListener('click', () => {
   showScreen('picker');

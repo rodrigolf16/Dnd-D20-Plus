@@ -82,7 +82,7 @@ export function buildPlayerPayload(state, campaignName = 'Las Grietas de Aethelg
     .filter(c => c.type !== 'enemy')
     .map(c => {
       const marked = c.markedTargetId ? byId(c.markedTargetId) : null;
-      const safeAvatar = (typeof c.avatar === 'string' && c.avatar.length < 180000) ? c.avatar : '';
+      const safeAvatar = (typeof c.avatar === 'string' && (!c.avatar.startsWith('data:') || c.avatar.length < 32000)) ? c.avatar : '';
       const baseConds = Array.isArray(c.conditions) ? [...c.conditions] : [];
       if (state.map && isUmbralInvisible(c, mapTokens[c.id], state, lightSources)) {
         if (!baseConds.some(x => /invisible/i.test(x))) baseConds.unshift('👻 Invisible (oscuridad total)');

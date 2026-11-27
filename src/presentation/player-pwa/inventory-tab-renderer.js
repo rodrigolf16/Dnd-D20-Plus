@@ -1,0 +1,136 @@
+import { signed } from '../../domain/shared/formatters.js';
+import { formatWeaponRangeLabel } from '../../domain/combat/attack-rules.js';
+import { rollDice3D } from '../dice3d/dice-tray-overlay.js';
+import { $, showToast } from '../shared/dom.js';
+import { isLiveConnected, pwaState } from './pwa-state.js';
+import {
+  addInventoryItem,
+  adjustCoin,
+  adjustItemQty,
+  getCharacterInventory,
+  isWeaponEquipped,
+  removeInventoryItem,
+  setCoin,
+  toggleWeaponEquipped
+} from './inventory-store.js';
+
+const COIN_DEFS = [
+  { key: 'gp', label: 'PO (Oro)', cls: 'gold' },
+  { key: 'sp', label: 'PP (Plata)', cls: 'silver' },
+  { key: 'cp', label: 'PC (Cobre)', cls: 'copper' },
+  { key: 'pp', label: 'PPT (Platino)', cls: 'plat' }
+];
+
+export function renderInventoryTab(c, onRerender) {
+  const eqRoot = $('#invEquippedWeaponsList');
+  if (!eqRoot || !c) return;
+  const inv = getCharacterInventory(c);
+
+  // 1. Equipped Weapons (in hands)
+  eqRoot.replaceChildren();
+  const weapons = (c.weapons || []).filter(w => !w.consumable && w.attack != null);
+  weapons.forEach(w => {
+    const equipped = isWeaponEquipped(c, w);
+    const row = document.createElement('div');
+    row.className = `inv-row${equipped ? ' is-equipped' : ''}`;
+    row.innerHTML = `<div class="inv-row-main"><b></b><small></small></div><button type="button" class="inv-equip-btn"></button>`;
+    row.querySelector('b').textContent = `${w.range ? '🏹' : '⚔'} ${w.name} (${signed(w.attack)})`;
+    row.querySelector('small').textContent = `${w.damage} · ${formatWeaponRangeLabel(w)}${w.mastery ? ` · ★ ${w.mastery}` : ''}`;
+    const btn = row.querySelector('.inv-equip-btn');
+    btn.textContent = equipped ? '✋ En mano' : '🎒 Guardar';
+    btn.classList.toggle('active', equipped);
+    btn.addEventListener('click', () => {
+      toggleWeaponEquipped(c, w.name);
+      showToast(equipped ? `${w.name} guardada en mochila` : `${w.name} equipada en mano`, '#playerToast', 2000);
+      onRerender();
+    });
+    eqRoot.append(row);
+  });
+
+  // 2. Coins
+  const coinsRoot = $('#invCoinsGrid');
+  coinsRoot.replaceChildren();
+  COIN_DEFS.forEach(cd => {
+    const box = document.createElement('div');
+    box.className = `inv-coin-card ${cd.cls}`;
+    box.innerHTML = `<small>${cd.label}</small><input type="number" min="0" value="${inv.coins[cd.key] || 0}"><div class="inv-coin-btns"><button type="button" data-d="-10">-10</button><button type="button" data-d="-1">-1</button><button type="button" data-d="1">+1</button><button type="button" data-d="10">+10</button></div>`;
+    const inp = box.querySelector('input');
+    inp.addEventListener('change', () => { setCoin(c, cd.key, inp.value); onRerender(); });
+    box.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      adjustCoin(c, cd.key, Number(b.dataset.d));
+      onRerender();
+    }));
+    coinsRoot.append(box);
+  });
+
+  // 3. Potions / Consumables & Other Items
+  const renderItemsGroup = (rootSel, countSel, items, isPotionGroup) => {
+    const root = $(rootSel);
+    root.replaceChildren();
+    $(countSel).textContent = `${items.length} ${items.length === 1 ? 'tipo' : 'tipos'}`;
+    if (!items.length) {
+      const em = document.createElement('div');
+      em.className = 'empty-card';
+      em.textContent = isPotionGroup ? 'Sin pociones o consumibles. Añade abajo.' : 'Sin objetos registrados.';
+      root.append(em);
+      return;
+    }
+    items.forEach(it => {
+      const row = document.createElement('div');
+      row.className = 'inv-row';
+      row.innerHTML = `<div class="inv-row-main"><b></b><small></small></div><div class="use-stepper"><button type="button" class="dec">−</button><b class="qty"></b><button type="button" class="inc">+</button></div>`;
+      row.querySelector('.inv-row-main b').textContent = it.name;
+      row.querySelector('.inv-row-main small').textContent = it.qty <= 0 ? 'Agotado' : (isPotionGroup ? 'Consumible' : 'En mochila');
+      row.querySelector('.qty').textContent = String(it.qty);
+      row.querySelector('.dec').addEventListener('click', () => { adjustItemQty(c, it.id, -1); onRerender(); });
+      row.querySelector('.inc').addEventListener('click', () => { adjustItemQty(c, it.id, 1); onRerender(); });
+
+      if (isPotionGroup && it.qty > 0) {
+        const useBtn = document.createElement('button');
+        useBtn.type = 'button'; useBtn.className = 'inv-use-btn'; useBtn.textContent = 'Usar';
+        useBtn.addEventListener('click', async () => {
+          adjustItemQty(c, it.id, -1);
+          if (/poci[oó]n de curaci[oó]n/i.test(it.name)) {
+            const d1 = 1 + Math.floor(Math.random() * 4);
+            const d2 = 1 + Math.floor(Math.random() * 4);
+            const spec = {
+              characterId: c.id, rollKind: 'heal', label: `${c.name} · Poción de curación`,
+              dice: [{ sides: 4, count: 1, value: d1 }, { sides: 4, count: 1, value: d2 }], modifier: 2, theme: 'emerald'
+            };
+            if (isLiveConnected()) pwaState.liveClient.sendDiceRoll(spec);
+            await rollDice3D(spec);
+          } else {
+            showToast(`Usaste 1× ${it.name}`, '#playerToast', 2200);
+          }
+          onRerender();
+        });
+        row.querySelector('.use-stepper').prepend(useBtn);
+      }
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button'; delBtn.className = 'inv-del-btn'; delBtn.textContent = '×'; delBtn.title = 'Eliminar objeto';
+      delBtn.addEventListener('click', () => { removeInventoryItem(c, it.id); onRerender(); });
+      row.querySelector('.use-stepper').append(delBtn);
+      root.append(row);
+    });
+  };
+
+  renderItemsGroup('#invPotionsList', '#invPotionsCount', inv.items.filter(x => x.kind === 'potion'), true);
+  renderItemsGroup('#invItemsList', '#invItemsCount', inv.items.filter(x => x.kind !== 'potion'), false);
+}
+
+export function wireInventoryFormEvents(getSelectedChar, onRerender) {
+  $('#invAddItemForm')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const c = getSelectedChar();
+    if (!c) return;
+    const nameEl = $('#invNewName');
+    const qtyEl = $('#invNewQty');
+    const kindEl = $('#invNewKind');
+    addInventoryItem(c, { name: nameEl.value, qty: Number(qtyEl.value) || 1, kind: kindEl.value });
+    nameEl.value = '';
+    qtyEl.value = '1';
+    showToast('Objeto añadido al inventario', '#playerToast', 2000);
+    onRerender();
+  });
+}

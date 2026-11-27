@@ -1,35 +1,58 @@
 import { STANDARD_ACTIONS, UNARMED_MODES } from '../../data/rules/actions.js';
 import { formatMeters, signed } from '../../domain/shared/formatters.js';
 import { getAbilityMod, getSkillBonus } from '../../domain/combat/combatant-stats.js';
-import { canAddOffhandMod, hasDualWielder, hasMellarAccess } from '../../domain/combat/combatant-features.js';
+import { canAddOffhandMod, hasDualWielder, hasMellarAccess, hasSharpshooter } from '../../domain/combat/combatant-features.js';
+import { getConditionMeta } from '../../domain/combat/condition-rules.js';
 import { formatWeaponRangeLabel, getWeaponRangeSpec, stripPositiveDamageMod } from '../../domain/combat/attack-rules.js';
 import { canCastInCurrentForm, getSpellMeta, spellActionType } from '../../domain/combat/spell-rules.js';
+import { isWeaponEquipped } from './inventory-store.js';
 import { buildBonusMoves, buildReactionMoves } from './turn-bonus-builder.js';
 
-function dedupeWeapons(weapons) {
-  const seen = new Map();
-  weapons.forEach(w => {
-    const base = String(w.name || '').replace(/\s*(\(2\.ª\)|\b[12])$/i, '').trim();
-    const key = `${base.toLowerCase()}|${w.attack}|${w.damage}|${w.mastery || ''}`;
-    if (seen.has(key)) {
-      seen.get(key).count += 1;
-    } else {
-      seen.set(key, { weapon: w, baseName: base, count: 1 });
+export function evaluateMobileAttackConditions(c, weapon, selectedTarget) {
+  const adv = [];
+  const disadv = [];
+  (c.conditions || []).forEach(cond => {
+    const meta = getConditionMeta(cond);
+    if (meta?.invisible || /invisible/i.test(cond)) adv.push('Invisible');
+    if (meta?.attacksByDisadv) disadv.push(meta.id);
+  });
+  if (c.turnRecklessActive) adv.push('Ataque temerario');
+  if (c.steadyAimActive) adv.push('Puntería certera');
+  if (c.vexTargetId && selectedTarget?.id && c.vexTargetId === selectedTarget.id) adv.push('Molestar activo');
+
+  const spec = getWeaponRangeSpec(weapon);
+  const d = selectedTarget?.distanceM ?? null;
+  if (d != null && spec.isRanged && !(spec.isMelee && d <= spec.reach) && d > spec.normalRange && d <= spec.longRange && !hasSharpshooter(c)) {
+    disadv.push('Rango largo');
+  }
+  (selectedTarget?.conditions || []).forEach(cond => {
+    const meta = getConditionMeta(cond);
+    if (meta?.attacksAgainstAdv) adv.push(`Objetivo ${meta.id}`);
+    if (meta?.prone && d != null) {
+      if (d <= 1.5) adv.push('Objetivo Derribado (≤1,5 m)');
+      else disadv.push('Objetivo Derribado (>1,5 m)');
     }
   });
-  return [...seen.values()];
+  const netMode = (adv.length && disadv.length) ? 'normal' : adv.length ? 'advantage' : disadv.length ? 'disadvantage' : 'normal';
+  return { adv, disadv, netMode };
 }
 
-function weaponRangeHint(w, selectedTarget) {
+function weaponRangeHint(w, selectedTarget, condEval) {
   const label = formatWeaponRangeLabel(w);
-  if (!selectedTarget || selectedTarget.distanceM == null) return { text: label, badge: '' };
-  const s = getWeaponRangeSpec(w);
-  const d = selectedTarget.distanceM;
-  if (selectedTarget.lineBlocked) return { text: `${label} · 🧱 Pared`, badge: 'out' };
-  if (s.isMelee && d <= s.reach) return { text: `✅ ${formatMeters(d, true)} m (CaC)`, badge: 'ok' };
-  if (s.isRanged && d <= s.normalRange) return { text: `✅ ${formatMeters(d, true)} m`, badge: 'ok' };
-  if (s.isRanged && d <= s.longRange) return { text: `⚠ ${formatMeters(d, true)} m (largo · Desv.)`, badge: 'warn' };
-  return { text: `⛔ ${formatMeters(d, true)} m (lejos)`, badge: 'out' };
+  let text = label;
+  let badge = '';
+  if (selectedTarget && selectedTarget.distanceM != null) {
+    const s = getWeaponRangeSpec(w);
+    const d = selectedTarget.distanceM;
+    if (selectedTarget.lineBlocked) { text = `${label} · 🧱 Pared`; badge = 'out'; }
+    else if (s.isMelee && d <= s.reach) { text = `✅ ${formatMeters(d, true)} m (CaC)`; badge = 'ok'; }
+    else if (s.isRanged && d <= s.normalRange) { text = `✅ ${formatMeters(d, true)} m`; badge = 'ok'; }
+    else if (s.isRanged && d <= s.longRange) { text = `⚠ ${formatMeters(d, true)} m (largo)`; badge = 'warn'; }
+    else { text = `⛔ ${formatMeters(d, true)} m (lejos)`; badge = 'out'; }
+  }
+  if (condEval.netMode === 'advantage') text += ` · ▲ Ventaja (${condEval.adv[0]})`;
+  else if (condEval.netMode === 'disadvantage') text += ` · ▼ Desvent. (${condEval.disadv[0]})`;
+  return { text, badge };
 }
 
 export function buildTurnMoveCatalog(c, res, selectedTarget = null) {
@@ -37,19 +60,23 @@ export function buildTurnMoveCatalog(c, res, selectedTarget = null) {
   const hasMellar = hasMellarAccess(c);
   const nickBlockedByOffhand = res.offhandUsed && !hasDualWielder(c);
   const canNick = hasMellar && !res.nickUsed && !nickBlockedByOffhand && (res.lightAttackMade || res.baseAttackMade);
-  const attackWeapons = (c.weapons || []).filter(w => !w.consumable && w.attack != null);
+  const allAttackWeapons = (c.weapons || []).filter(w => !w.consumable && w.attack != null);
+  const equippedWeapons = allAttackWeapons.filter(w => isWeaponEquipped(c, w));
 
-  const weapons = dedupeWeapons(attackWeapons).map(({ weapon: w, baseName, count }) => {
-    const rh = weaponRangeHint(w, selectedTarget);
+  const weapons = equippedWeapons.map(w => {
+    const condEval = evaluateMobileAttackConditions(c, w, selectedTarget);
+    const rh = weaponRangeHint(w, selectedTarget, condEval);
     return {
       id: `atk-${w.name}`,
       kind: 'attack',
       attackMode: 'normal',
       resourceKind: 'action',
-      icon: '⚔',
-      title: count > 1 ? `${baseName} ×${count}` : w.name,
+      icon: w.range ? '🏹' : '⚔',
+      title: w.name,
       weaponName: w.name,
       weapon: w,
+      autoRollMode: condEval.netMode,
+      condEval,
       rangeBadge: rh.badge,
       costLabel: res.maxAttacks > 1 ? `Acción (${res.attacksRemaining}/${res.maxAttacks})` : '1 Acción',
       preview: `d20 ${signed(w.attack)} · ${w.damage}`,
@@ -59,26 +86,19 @@ export function buildTurnMoveCatalog(c, res, selectedTarget = null) {
   });
 
   if (hasMellar) {
-    const nickWeapon = attackWeapons.find(w => /mellar/i.test(w.mastery || '')) || attackWeapons[0];
+    const nickWeapon = equippedWeapons.find(w => /mellar/i.test(w.mastery || '')) || equippedWeapons[0];
     if (nickWeapon) {
       const keepMod = canAddOffhandMod(c, nickWeapon);
       const nickDmg = keepMod ? nickWeapon.damage : stripPositiveDamageMod(nickWeapon.damage);
+      const condEval = evaluateMobileAttackConditions(c, nickWeapon, selectedTarget);
       weapons.push({
-        id: 'atk-nick',
-        kind: 'attack',
-        attackMode: 'nick',
-        resourceKind: 'action',
-        icon: '⚡',
-        title: `Mellar · ${nickWeapon.name}`,
-        weaponName: nickWeapon.name,
-        weapon: nickWeapon,
-        costLabel: 'Gratis (Mellar)',
+        id: 'atk-nick', kind: 'attack', attackMode: 'nick', resourceKind: 'action', icon: '⚡',
+        title: `Mellar · ${nickWeapon.name}`, weaponName: nickWeapon.name, weapon: nickWeapon,
+        autoRollMode: condEval.netMode, condEval, costLabel: 'Gratis (Mellar)',
         preview: `d20 ${signed(nickWeapon.attack)} · ${nickDmg}`,
-        desc: nickBlockedByOffhand
-          ? 'Ya usaste tu ataque ligero de mano secundaria este turno (p. 214).'
-          : (res.lightAttackMade || res.baseAttackMade)
-            ? `Ataque extra sin gastar Adicional (${keepMod ? 'con mod.' : 'sin mod. positivo al daño'}).`
-            : 'Primero atacá con un arma Ligera para habilitar Mellar.',
+        desc: nickBlockedByOffhand ? 'Ya usaste mano secundaria este turno (p. 214).'
+          : (res.lightAttackMade || res.baseAttackMade) ? `Sin Adicional (${keepMod ? 'con mod.' : 'sin mod. positivo'}).`
+          : 'Primero atacá con un arma Ligera para habilitar Mellar.',
         available: canNick
       });
     }
@@ -93,50 +113,27 @@ export function buildTurnMoveCatalog(c, res, selectedTarget = null) {
       const formCheck = canCastInCurrentForm(c, name);
       const slotBlocked = !isCantrip && res.spellSlotSpent;
       const resOk = actType === 'bonus' ? res.bonus : res.action;
-      const rangeTxt = meta.range ? `${meta.range} m` : 'Lanzador';
       return {
-        id: `spell-${name}`,
-        kind: 'spell',
-        spellName: name,
-        spendsSlot: !isCantrip,
-        resourceKind: actType,
-        icon: '✧',
-        title: `${name}${meta.concentration ? ' ◎' : ''}`,
+        id: `spell-${name}`, kind: 'spell', spellName: name, spendsSlot: !isCantrip, resourceKind: actType,
+        icon: '✧', title: `${name}${meta.concentration ? ' ◎' : ''}`,
         costLabel: actType === 'bonus' ? 'Adicional' : '1 Acción',
         preview: meta.damage ? meta.damage : meta.heal ? `Cura ${meta.heal}` : (isCantrip ? 'Truco' : `Nv.${meta.level}`),
-        desc: !formCheck.allowed ? formCheck.reason : slotBlocked ? 'Ya gastaste 1 espacio este turno (solo trucos/gratis).' : `${rangeTxt} · ${meta.desc}`,
+        desc: !formCheck.allowed ? formCheck.reason : slotBlocked ? 'Espacio 1/turno usado (solo trucos/gratis).' : `${meta.range ? `${meta.range} m` : 'Lanzador'} · ${meta.desc}`,
         available: formCheck.allowed && !slotBlocked && resOk
       };
     });
 
-  const bonus = buildBonusMoves(c, res, attackWeapons);
-  const reactions = buildReactionMoves(c, res, attackWeapons);
-
+  const bonus = buildBonusMoves(c, res, equippedWeapons.length ? equippedWeapons : allAttackWeapons);
+  const reactions = buildReactionMoves(c, res, equippedWeapons.length ? equippedWeapons : allAttackWeapons);
   const stealth = getSkillBonus(c, 'Sigilo') ?? getAbilityMod(c, 'Des');
   const standard = [
     ...UNARMED_MODES.map(u => ({
-      id: `unarmed-${u.id}`,
-      kind: 'standard',
-      standardId: `unarmed-${u.id}`,
-      resourceKind: 'action',
-      icon: '👊',
-      title: `Sin armas: ${u.name}`,
-      costLabel: '1 Acción',
-      preview: '1,5 m',
-      desc: u.short,
-      available: canAttack
+      id: `unarmed-${u.id}`, kind: 'standard', standardId: `unarmed-${u.id}`, resourceKind: 'action',
+      icon: '👊', title: `Sin armas: ${u.name}`, costLabel: '1 Acción', preview: '1,5 m', desc: u.short, available: canAttack
     })),
     ...STANDARD_ACTIONS.map(act => ({
-      id: act.id,
-      kind: 'standard',
-      standardId: act.id,
-      resourceKind: 'action',
-      icon: act.icon,
-      title: act.name,
-      costLabel: '1 Acción',
-      preview: act.diceKind === 'stealth' ? `1×d20 ${signed(stealth)}` : act.meta,
-      desc: act.short,
-      available: res.action
+      id: act.id, kind: 'standard', standardId: act.id, resourceKind: 'action', icon: act.icon, title: act.name,
+      costLabel: '1 Acción', preview: act.diceKind === 'stealth' ? `1×d20 ${signed(stealth)}` : act.meta, desc: act.short, available: res.action
     }))
   ];
 

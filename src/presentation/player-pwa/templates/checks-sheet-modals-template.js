@@ -75,6 +75,10 @@ export const CHECKS_SHEET_MODALS_HTML = `
         <span class="nav-ico">✧</span>
         <span id="spellsNavLabel">Conjuros</span>
       </button>
+      <button type="button" class="nav-tab" data-tab="inventory">
+        <span class="nav-ico">🎒</span>
+        <span>Equipo</span>
+      </button>
       <button type="button" class="nav-tab" data-tab="checks">
         <span class="nav-ico">🎲</span>
         <span>Tiradas</span>

@@ -11,4 +11,5 @@
 @import './turn-choices.css';
 @import './turn-active-end.css';
 @import './v2-ux.css';
+@import './inventory.css';
 @import '../features/dice-3d.css';
