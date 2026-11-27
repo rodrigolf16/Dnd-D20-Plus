@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d0a">
+  <title>Ronda — Mapa para Jugadores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="src/styles/main.css">
+</head>
+<body class="player-map-body">
+  <div class="fs-hover-zone" id="fsHoverZone" aria-hidden="true"></div>
+
+  <header class="player-map-hud" id="playerMapHud">
+    <div class="player-hud-left">
+      <span class="brand-mark small-mark">R</span>
+      <div>
+        <b id="playerCampaignName">Las Grietas de Aethelgard</b>
+        <small id="playerTurnBanner">Esperando sincronización del DM…</small>
+      </div>
+    </div>
+    <div class="player-hud-right">
+      <span class="light-pill" id="playerLightBadge">☀ Día · Luz brillante</span>
+      <span class="light-pill" id="playerRoundBadge">RONDA 1</span>
+      <button type="button" class="outline-btn" id="pToggleTurnsBtn" title="Mostrar/ocultar columna de próximos turnos (tecla T)">☰ Turnos: Auto</button>
+      <button type="button" class="icon-btn" id="pZoomOut" title="Alejar">−</button>
+      <span class="map-zoom-val" id="pZoomLabel">100%</span>
+      <button type="button" class="icon-btn" id="pZoomIn" title="Acercar">＋</button>
+      <button type="button" class="outline-btn" id="pFitBtn" title="Ajustar mapa a la pantalla">Centrar</button>
+      <button type="button" class="outline-btn" id="pFullscreenBtn" title="Pantalla completa (tecla F)">⛶ Pantalla completa</button>
+    </div>
+  </header>
+
+  <div class="player-map-workspace" id="playerWorkspace">
+    <main class="player-map-viewport" id="playerViewport">
+      <div class="map-stage" id="playerStage">
+        <img id="playerBgImg" class="map-bg-img" alt="Mapa táctico" hidden draggable="false">
+        <div class="map-grid-overlay" id="playerGridOverlay"></div>
+        <svg class="map-range-svg" id="playerRangeSvg"></svg>
+        <div class="map-tokens-layer" id="playerTokensLayer"></div>
+        <canvas class="fog-canvas" id="playerFogCanvas"></canvas>
+      </div>
+
+      <div class="map-scale-bar" id="playerScaleBar" title="Escala real del mapa">
+        <div class="scale-bar-top">
+          <span class="scale-bar-line"></span>
+          <b class="scale-bar-label">9 m</b>
+        </div>
+        <small class="scale-bar-meta">6 casillas</small>
+      </div>
+
+      <div class="player-empty-msg" id="playerEmptyMsg" hidden>
+        <b>Mapa listo para los jugadores</b>
+        <span>Cuando el DM cargue un mapa o mueva figuras en su pestaña, se actualizará aquí en tiempo real con niebla de guerra y visión de cada personaje.</span>
+      </div>
+    </main>
+
+    <aside class="player-turns-aside" id="playerTurnsAside" hidden aria-label="Próximos turnos">
+      <div class="player-turns-head">
+        <div>
+          <span class="player-turns-kicker">ORDEN DE COMBATE</span>
+          <h2>Próximos turnos</h2>
+        </div>
+        <span class="player-turns-round" id="asideRoundBadge">RONDA 1</span>
+      </div>
+      <div class="player-turns-list" id="playerTurnsList"></div>
+      <div class="player-turns-foot">
+        <small id="asideLightFooter">☀ Día · Luz brillante</small>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="player-map-actionbar" id="playerActionBar" hidden></footer>
+
+  <script type="module" src="src/presentation/player-map/main.js"></script>
+</body>
+</html>

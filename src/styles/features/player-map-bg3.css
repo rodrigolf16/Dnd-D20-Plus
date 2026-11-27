@@ -1,0 +1,86 @@
+/* Ronda 2.0 — Barra de acciones estilo BG3 y estado caído en Mapa para Jugadores */
+.player-map-actionbar {
+  background: linear-gradient(180deg, #171c15 0%, #0f120e 100%);
+  border-top: 2px solid #49422e;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.pm-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.pm-bar-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pm-bar-who img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  object-fit: cover;
+}
+
+.pm-bar-who b { display: block; font-size: 13px; color: var(--text); }
+.pm-bar-who small { display: block; font: 10px var(--mono); color: var(--muted); }
+
+.pm-preview-banner {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #2b2313;
+  border: 1px solid var(--gold);
+  color: #f8e7b5;
+  font: 600 11px var(--mono);
+}
+
+.pm-tiles-row {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.pm-tile {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid #353e30;
+  background: #1a2017;
+  min-width: 112px;
+}
+
+.pm-tile.active {
+  border-color: #ffe066;
+  background: #2f2714;
+  box-shadow: 0 0 10px rgba(255, 224, 102, 0.25);
+}
+
+.pm-tile.spent { opacity: 0.4; }
+.pm-tile b { display: block; font-size: 11px; color: var(--text); white-space: nowrap; }
+.pm-tile small { display: block; font: 9px var(--mono); color: var(--muted); white-space: nowrap; }
+
+.map-token-down-pill {
+  position: absolute;
+  top: -6px;
+  left: -6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #2e1513;
+  border: 1px solid #df8d7f;
+  color: #f7c3ba;
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+  z-index: 4;
+}

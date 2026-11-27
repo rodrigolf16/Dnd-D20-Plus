@@ -1,0 +1,43 @@
+/* Ronda 2.0 — Panel Lateral Resumido del Personaje en Mapa */
+.map-side-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+.map-side-tab {
+  padding: 7px 8px; border-radius: 7px; border: 1px solid var(--border);
+  background: var(--panel); color: var(--muted); font-size: 12px; font-weight: 600;
+}
+.map-side-tab.active { border-color: var(--green); background: #202a1a; color: var(--text); }
+
+.sum-sub { color: var(--muted); }
+.sum-vitals { margin-top: 8px; }
+.sum-vitals-row { display: flex; justify-content: space-between; font: 12px var(--mono); margin-bottom: 4px; }
+.sum-temp { color: var(--blue); }
+
+.summary-hp-controls { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.summary-hp-controls button {
+  padding: 4px 7px; border-radius: 5px; border: 1px solid var(--border);
+  background: var(--panel2); font: 11px var(--mono);
+}
+.summary-hp-controls button.insp-on { color: var(--gold); border-color: var(--gold); }
+
+.death-save-box { background: #251513; border: 1px solid #6e3730; border-radius: 8px; padding: 8px; margin: 8px 0; }
+.ds-title { font: 700 11px var(--mono); color: var(--red); margin-bottom: 4px; }
+.ds-track { font: 12px var(--mono); margin-bottom: 6px; }
+.ds-input { width: 58px; padding: 3px 6px; background: #10130f; border: 1px solid var(--border); color: var(--text); border-radius: 5px; }
+
+.sum-cond-wrap { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0; }
+.sum-cond-select { font-size: 11px; padding: 3px 6px; background: var(--panel2); color: var(--text); border: 1px solid var(--border); border-radius: 5px; }
+
+.summary-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0; }
+.summary-stat-cell { background: #141812; border: 1px solid var(--border); border-radius: 7px; padding: 5px 6px; text-align: center; }
+.summary-stat-cell small { display: block; font: 9px var(--mono); color: var(--muted); }
+.summary-stat-cell b { display: block; font-size: 14px; color: var(--text); }
+.summary-stat-cell span { font: 10px var(--mono); color: var(--green); }
+
+.sum-meta-line { font: 11px var(--mono); color: var(--muted); margin-bottom: 8px; }
+.sum-uses-box { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+.sum-use-row {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; background: #141812; padding: 4px 7px; border-radius: 6px;
+}
+.sum-use-row b { font: 11px var(--mono); }
+.sum-use-row button { width: 22px; height: 22px; border: 1px solid var(--border); background: var(--panel2); border-radius: 4px; }
+.sum-sheet-btn { width: 100%; }

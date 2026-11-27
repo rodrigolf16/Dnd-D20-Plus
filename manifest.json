@@ -1,0 +1,40 @@
+{
+  "manifest_version": 3,
+  "name": "Ronda 2.0 — Panel DM D&D 2024",
+  "short_name": "Ronda 2.0",
+  "version": "2.0.0",
+  "description": "Panel táctico del Director de Juego para D&D 2024: mapa interactivo con gestión de turnos, verificación de alcances y maestrías, ficha lateral resumida y guía móvil.",
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "32": "assets/icons/icon32.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Ronda 2.0 — Panel DM D&D 2024",
+    "default_popup": "src/extension/popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "32": "assets/icons/icon32.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
+  "side_panel": {
+    "default_path": "index.html"
+  },
+  "background": {
+    "service_worker": "src/extension/background.js"
+  },
+  "permissions": [
+    "sidePanel",
+    "activeTab",
+    "scripting",
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://nivel20.com/*",
+    "https://*.nivel20.com/*"
+  ]
+}

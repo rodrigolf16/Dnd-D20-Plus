@@ -1,0 +1,101 @@
+export const KYGAN = {
+  id: 'kygan',
+  name: 'Kygan',
+  avatar: 'assets/portraits/kygan.svg',
+  owner: 'MaxiLu0',
+  species: 'Tiefling (Infernal)',
+  size: 'Mediano',
+  level: 5,
+  className: 'Druida 5 · Círculo de la Luna',
+  hp: 43,
+  maxHp: 43,
+  ac: 14,
+  initiative: 4,
+  speed: 9,
+  perception: 7,
+  resistances: ['fuego'],
+  stats: {
+    Fue: '9 (-1)',
+    Des: '13 (+1)',
+    Con: '14 (+2)',
+    Int: '11 (0)',
+    Sab: '18 (+4)',
+    Car: '12 (+1)'
+  },
+  saves: { Fue: -1, Des: 1, Con: 2, Int: 3, Sab: 7, Car: 1 },
+  skills: {
+    Acrobacias: 1,
+    Atletismo: 2,
+    'Conocimiento arcano': 0,
+    Engaño: 1,
+    Historia: 0,
+    Interpretación: 1,
+    Intimidación: 1,
+    Investigación: 0,
+    'Juego de manos': 1,
+    Medicina: 4,
+    Naturaleza: 3,
+    Percepción: 7,
+    Perspicacia: 7,
+    Persuasión: 1,
+    Religión: 0,
+    Sigilo: 1,
+    Supervivencia: 7,
+    'Trato con animales': 7
+  },
+  masteries: [],
+  feats: ['Alerta'],
+  features: [
+    'Infernal',
+    'Compañero salvaje',
+    'Druídico',
+    'Forma salvaje',
+    'Lanzamiento de conjuros',
+    'Resurgimiento salvaje',
+    'Círculo de la Luna',
+    'Conjuros del círculo de la luna',
+    'Formas del círculo',
+    'Visión en la oscuridad',
+    'Resistencia al fuego',
+    'Taumaturgia',
+    'Descarga de fuego',
+    'Represión infernal',
+    'Oscuridad'
+  ],
+  spells: {
+    saveDc: 15,
+    attack: 7,
+    prepared: 9,
+    level1Slots: 4,
+    level2Slots: 3,
+    level3Slots: 2,
+    freeInnateSpells: ['Represión infernal', 'Oscuridad'],
+    moonCircleSpells: ['Curar heridas', 'Voluta estelar', 'Rayo de luna', 'Conjurar animales'],
+    names: [
+      'Descarga de fuego', 'Guía', 'Látigo de espinas', 'Shillelagh', 'Taumaturgia', 'Voluta estelar',
+      'Buenas bayas', 'Cuchillo de hielo', 'Curar heridas', 'Enmarañar', 'Represión infernal',
+      'Crecimiento espinoso', 'Rayo de luna', 'Oscuridad', 'Conjurar animales'
+    ]
+  },
+  weapons: [
+    { name: 'Shillagadth (Shillelagh)', attack: 10, damage: '1d10+6', type: 'fuerza', ability: 'Sab', reach: 1.5, tags: ['cuerpo a cuerpo'] },
+    { name: 'Rama de Espinas / brank ar spern', attack: 8, damage: '1d8+2', type: 'perforante', ability: 'Sab', reach: 1.5, tags: ['cuerpo a cuerpo'] },
+    { name: 'Tallo de hoja / Korfan deliu', attack: 6, damage: '1d6-1', type: 'cortante', ability: 'Fue', reach: 1.5, tags: ['cuerpo a cuerpo'] },
+    { name: 'Garra de Oso / Grif an arzh', attack: 2, damage: '1d4-1', type: 'cortante', ability: 'Fue', reach: 1.5, tags: ['cuerpo a cuerpo'] },
+    { name: 'Ondha', attack: 4, damage: '1d4+1', type: 'contundente', ability: 'Des', normalRange: 9, longRange: 36, tags: ['distancia'], range: true }
+  ],
+  equipment: [
+    'Shillagadth', 'Rama de Espinas', 'Piel de árbol', 'Brazo de árbol', 'Tallo de hoja', 'Garra de Oso',
+    'Ondha', 'Kit', 'Muérdago', 'Rama con espinas', 'Virotes', 'Monedas', 'Útiles de herborista'
+  ],
+  languages: ['Común', 'Druídico', 'Tiefling'],
+  proficiencies: ['Armadura ligera', 'Armas sencillas', 'Escudo', 'Útiles de herborista'],
+  background: 'Neutral · Tiefling',
+  details: [
+    'Alineamiento: Neutral',
+    'Edad: 65',
+    'Apariencia: tiefling de piel roja, cuernos negros de carnero y cabello negro con un mechón blanco; viste túnica clara y verde desgastada.',
+    'Historia: abandonado de niño en un bosque con una carta y un sello familiar, fue criado por Tiran y una comunidad druídica que lo acogió sin juzgar su linaje infernal.',
+    'Trasfondo: Guardia.'
+  ]
+};

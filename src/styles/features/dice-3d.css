@@ -1,0 +1,78 @@
+/* Ronda 2.0 — Bandeja de Dados 3D sobre el Tablero (estilo Nivel20 / BG3) */
+.dice3d-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  pointer-events: none;
+}
+
+.dice3d-banner {
+  position: fixed;
+  left: 50%;
+  top: 16%;
+  transform: translateX(-50%);
+  z-index: 960;
+  min-width: 260px;
+  max-width: 90vw;
+  padding: 14px 22px;
+  border-radius: 14px;
+  background: rgba(15, 19, 14, 0.94);
+  border: 2px solid var(--gold, #d3b878);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 28px rgba(211, 184, 120, 0.25);
+  text-align: center;
+  cursor: pointer;
+  animation: d3Pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  backdrop-filter: blur(8px);
+}
+
+.dice3d-banner.crit {
+  border-color: #ffe066;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78), 0 0 42px rgba(255, 224, 102, 0.48);
+}
+
+.dice3d-banner.fumble {
+  border-color: #df7466;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.78), 0 0 36px rgba(223, 116, 102, 0.45);
+}
+
+.d3-kicker {
+  display: block;
+  font: 600 11px var(--mono, monospace);
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+  color: #d3b878;
+}
+
+.dice3d-banner.crit .d3-kicker { color: #ffe066; }
+.dice3d-banner.fumble .d3-kicker { color: #df8d7f; }
+
+.d3-total {
+  font: 700 44px var(--serif, Georgia, serif);
+  line-height: 1.05;
+  color: #f4f6ee;
+  margin: 4px 0;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.6);
+}
+
+.d3-detail {
+  display: block;
+  font: 11px var(--mono, monospace);
+  color: #a8b09e;
+}
+
+.d3-verdict {
+  display: inline-block;
+  margin: 4px 0 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font: 700 13px var(--mono, monospace);
+  letter-spacing: 0.4px;
+}
+.d3-verdict.hit { background: #1e3319; border: 1px solid #79b85c; color: #ccf0a8; }
+.d3-verdict.crit { background: #362c11; border: 1px solid #ffe066; color: #fff0a6; }
+.d3-verdict.miss, .d3-verdict.fumble { background: #331917; border: 1px solid #d46d62; color: #f7beb6; }
+
+@keyframes d3Pop {
+  from { opacity: 0; transform: translate(-50%, -14px) scale(0.92); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}

@@ -1,0 +1,126 @@
+/* Ronda 2.0 — Mejoras UX Modo Móvil (Estado de espera, Objetivos con distancia, Conjuros lanzables) */
+.waiting-turn-card {
+  background: linear-gradient(180deg, #1b2218 0%, #151a13 100%);
+  border: 1px solid #3c4a34;
+  border-radius: 14px;
+  padding: 14px 15px;
+  margin-bottom: 12px;
+}
+
+.waiting-turn-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.waiting-turn-card h2 {
+  margin: 0 0 4px;
+  font-size: 18px;
+}
+
+.waiting-turn-card p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.waiting-queue-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.queue-chip {
+  font: 11px var(--mono);
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #131711;
+  color: var(--muted);
+}
+
+.queue-chip.now {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: #241f12;
+}
+
+.queue-chip.me {
+  border-color: var(--green);
+  color: var(--green);
+  background: #1b2816;
+  font-weight: 700;
+}
+
+.waiting-actions-row .btn-outline {
+  width: 100%;
+  min-height: 44px;
+}
+
+.mobile-targets-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #2a3324;
+  align-items: center;
+}
+
+.targets-strip-lbl {
+  font: 10px var(--mono);
+  color: var(--muted);
+  text-transform: uppercase;
+  width: 100%;
+}
+
+.mob-target-chip {
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #141912;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.mob-target-chip.active {
+  border-color: var(--red);
+  background: #2c1a17;
+  color: #fbd7d0;
+  font-weight: 600;
+}
+
+.move-choice-card {
+  min-height: 58px;
+}
+
+.move-choice-card.range-ok { border-left: 3px solid var(--green); }
+.move-choice-card.range-warn { border-left: 3px solid var(--gold); }
+.move-choice-card.range-out { border-left: 3px solid var(--red); opacity: 0.78; }
+
+.spell-cast-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid #596f43;
+  background: #23311b;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.temp-hp-chip {
+  font: 11px var(--mono);
+  color: #94bcc7;
+  background: #162429;
+  border: 1px solid #355863;
+  padding: 1px 6px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
