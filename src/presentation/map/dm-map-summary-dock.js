@@ -7,6 +7,7 @@ import { activeTurnCombatant, getState, isViewingActiveTurn, saveState, uiState,
 import { adjustHp, grantTempHp, rollDeathSave, setExhaustion, toggleCondition, toggleHeroicInspiration } from '../../application/use-cases/hp-actions.js';
 import { advanceToTurn, inspectCombatant } from '../../application/use-cases/turn-flow.js';
 import { openCharacterSheetDialog } from '../renderers/sheet-init-renderer.js';
+import { buildCharacterCompendiumEntries, filterCompendiumEntries } from '../renderers/character-compendium-renderer.js';
 import { $ } from '../shared/dom.js';
 
 export function syncMapSideTabs() {
@@ -153,6 +154,36 @@ export function renderMapSummaryDock() {
     });
     card.append(usesBox);
   }
+
+  const searchWrap = document.createElement('div');
+  searchWrap.className = 'sum-quick-search-wrap';
+  const sInp = document.createElement('input');
+  sInp.type = 'search'; sInp.className = 'sum-quick-search';
+  sInp.placeholder = '🔍 Buscar conjuro, rasgo, dote, arma…';
+  const sRes = document.createElement('div');
+  sRes.className = 'sum-quick-results';
+  const entries = buildCharacterCompendiumEntries(c);
+  sInp.addEventListener('input', () => {
+    const q = sInp.value.trim();
+    sRes.replaceChildren();
+    if (!q) return;
+    const hits = filterCompendiumEntries(entries, q, 'all').slice(0, 8);
+    if (!hits.length) {
+      const em = document.createElement('small');
+      em.className = 'muted'; em.textContent = 'Sin coincidencias.';
+      sRes.append(em); return;
+    }
+    hits.forEach(h => {
+      const row = document.createElement('div');
+      row.className = 'sum-quick-hit';
+      row.innerHTML = '<b></b><small></small>';
+      row.querySelector('b').textContent = `${h.title} · ${h.tag}`;
+      row.querySelector('small').textContent = h.desc || h.meta;
+      sRes.append(row);
+    });
+  });
+  searchWrap.append(sInp, sRes);
+  card.append(searchWrap);
 
   const sheetBtn = document.createElement('button');
   sheetBtn.type = 'button'; sheetBtn.className = 'primary-btn sum-sheet-btn';

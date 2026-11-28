@@ -1,11 +1,28 @@
-/* Ronda 2.0 — Modo Juego Táctico 2D estilo Baldur's Gate 3 (BG3) */
+/* Ronda 2.0 — Modo Juego Táctico 2D estilo Baldur's Gate 3 (BG3) — Aprovechamiento Máximo de Pantalla */
 body.bg3-map-mode .page-heading { display: none; }
-body.bg3-map-mode .content { padding: 8px 14px; }
-body.bg3-map-mode .initiative-strip { margin-bottom: 6px; padding: 6px 10px; }
-body.bg3-map-mode .map-workspace { grid-template-columns: minmax(0, 1fr) 310px; gap: 10px; align-items: stretch; }
+body.bg3-map-mode .topbar { min-height: 46px; padding: 6px 14px; }
+body.bg3-map-mode .content { max-width: none; width: 100%; margin: 0; padding: 6px 10px 8px; }
+body.bg3-map-mode .initiative-strip { margin-bottom: 6px; padding: 5px 10px; gap: 10px; }
+body.bg3-map-mode .turn-chip { min-height: 44px; padding: 4px 9px 6px; }
+body.bg3-map-mode .map-workspace { grid-template-columns: minmax(0, 1fr) 332px; gap: 8px; align-items: stretch; }
 body.bg3-map-mode .map-viewport,
-body.bg3-map-mode .map-sidepanel { height: clamp(300px, calc(100vh - 445px), 500px); min-height: 290px; }
+body.bg3-map-mode .map-sidepanel { height: clamp(410px, calc(100vh - 275px), 840px); min-height: 390px; }
 body.bg3-map-mode .map-sidepanel { overflow-y: auto; padding-right: 2px; }
+
+.map-quick-top-bar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;
+}
+.dm-share-pill {
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px;
+  font: 600 12px var(--sans); cursor: pointer; user-select: none; border: 1px solid #486336;
+  background: #1a2715; color: #cde8a4; transition: all 0.15s;
+}
+.dm-share-pill.is-prep {
+  border-color: #9e6b34; background: #2b1d10; color: #f6ca8d;
+}
+.dm-share-pill input { accent-color: #a9d172; width: 15px; height: 15px; }
+.mini-map-btn { height: 30px; padding: 0 10px; font-size: 11.5px; }
+.quick-opacity-slider { margin-left: auto; height: 30px; }
 
 /* Anillo azul de distancia de movimiento + aura de turno activo */
 .move-range-ring {

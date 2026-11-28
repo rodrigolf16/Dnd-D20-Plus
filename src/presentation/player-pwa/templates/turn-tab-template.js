@@ -79,7 +79,8 @@ export const TURN_TAB_HTML = `
 
           <div id="weaponChoicesWrap">
             <div class="block-head">
-              <h2>2 · ⚔ Atacar (Acción)</h2>
+              <h2>2 · ⚔ Atacar (En mano)</h2>
+              <button type="button" class="mini-swap-btn" id="jumpToInventoryBtn" title="Cambiar arma equipada (gasta Acción Adicional en combate)">🔄 Cambiar arma (Adic.)</button>
               <span class="block-hint" id="attackBlockHint">1 acción</span>
             </div>
             <div class="choice-grid" id="weaponCards"></div>

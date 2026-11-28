@@ -114,6 +114,7 @@ export const CHECKS_SHEET_MODALS_HTML = `
       </label>
 
       <div class="dialog-actions">
+        <button type="button" class="btn-outline" id="forceReloadPwaBtn" title="Descargar última versión">↻ v2.2</button>
         <button type="button" class="btn-outline" id="disconnectRoomBtn" hidden>Volver a offline</button>
         <button type="button" class="btn-primary" id="connectRoomBtn">Conectar en vivo <span>→</span></button>
       </div>

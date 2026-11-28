@@ -55,19 +55,20 @@ export function isWeaponEquipped(c, weapon) {
   return inv.equippedWeapons.some(n => n.toLowerCase() === String(weapon.name || '').toLowerCase());
 }
 
-function syncInventoryToDm(c, inv) {
+function syncInventoryToDm(c, inv, extra = {}) {
   persistLocalTrackers();
   if (isLiveConnected() && pwaState.liveClient) {
     pwaState.liveClient.sendInventoryUpdate({
       characterId: c.id,
       equippedWeapons: [...inv.equippedWeapons],
       coins: { ...inv.coins },
-      items: inv.items.map(x => ({ ...x }))
+      items: inv.items.map(x => ({ ...x })),
+      ...extra
     });
   }
 }
 
-export function toggleWeaponEquipped(c, weaponName) {
+export function toggleWeaponEquipped(c, weaponName, { spendBonusAction = false } = {}) {
   const inv = getCharacterInventory(c);
   const low = String(weaponName || '').toLowerCase();
   const exists = inv.equippedWeapons.some(n => n.toLowerCase() === low);
@@ -76,7 +77,12 @@ export function toggleWeaponEquipped(c, weaponName) {
   } else {
     inv.equippedWeapons.push(weaponName);
   }
-  syncInventoryToDm(c, inv);
+  if (spendBonusAction) {
+    const loc = getLocalTracker(c);
+    loc.bonus = false;
+  }
+  syncInventoryToDm(c, inv, { spentBonusAction: spendBonusAction, swappedWeapon: weaponName });
+  return !exists;
 }
 
 export function adjustCoin(c, key, delta) {

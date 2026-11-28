@@ -11,7 +11,8 @@ import {
 import { getUniversalClassActions } from '../../domain/combat/class-capabilities.js';
 import { canUseNickAttack, canUseOffhandAttack, formatWeaponRangeLabel } from '../../domain/combat/attack-rules.js';
 import { canCastInCurrentForm, canSpendSpellSlotThisTurn, getSpellMeta, spellActionType } from '../../domain/combat/spell-rules.js';
-import { emitToast, notify, postVttMessage, uiState } from '../../application/store/encounter-store.js';
+import { emitToast, notify, postVttMessage, saveState, uiState } from '../../application/store/encounter-store.js';
+import { addLog } from '../../application/use-cases/combat-log.js';
 import {
   activateSteadyAim,
   resolveStandardAction,
@@ -45,7 +46,12 @@ export function makeBg3Tile({ icon = '✦', label, meta = '', mastery = '', sele
 export function renderHudActionChips({ chips, c, state, ts, actionAvail, clearTargeting }) {
   const mc = uiState.mapCombat;
   if (mc.tab === 'weapons') {
-    (c.weapons || []).filter(w => w.attack != null).forEach((w, idx) => {
+    const atkWeapons = (c.weapons || []).map((w, idx) => ({ w, idx })).filter(({ w }) => w.attack != null);
+    const hasExplicitEq = atkWeapons.some(({ w }) => w.equipped === true);
+    const equippedList = hasExplicitEq ? atkWeapons.filter(({ w }) => w.equipped === true) : atkWeapons;
+    const stowedList = hasExplicitEq ? atkWeapons.filter(({ w }) => w.equipped !== true) : [];
+
+    equippedList.forEach(({ w, idx }) => {
       const sel = mc.weaponIdx === idx && mc.attackMode === 'normal';
       chips.append(makeBg3Tile({
         icon: w.range ? '🏹' : '⚔',
@@ -54,11 +60,28 @@ export function renderHudActionChips({ chips, c, state, ts, actionAvail, clearTa
         mastery: w.mastery || '',
         selected: sel,
         disabled: !actionAvail,
-        title: 'Clic para marcar alcance y elegir objetivo en el mapa',
+        title: 'Arma en mano · Clic para marcar alcance y elegir objetivo en el mapa',
         onClick: () => {
           if (sel) clearTargeting();
           else { clearTargeting(); mc.weaponIdx = idx; mc.attackMode = 'normal'; mc.targetId = mc.targetId || state.currentTargetId; }
           notify('map');
+        }
+      }));
+    });
+    stowedList.forEach(({ w }) => {
+      chips.append(makeBg3Tile({
+        icon: '🔄',
+        label: `Equipar: ${w.name}`,
+        meta: ts.bonus ? 'Gasta Acción Adicional' : 'Sin Adicional disponible',
+        disabled: !ts.bonus,
+        title: 'Cambiar a esta arma en mano consumiendo tu Acción Adicional',
+        onClick: () => {
+          if (!ts.bonus) { emitToast('Ya gastaste la Acción Adicional este turno'); return; }
+          w.equipped = true;
+          c.turnState.bonus = false;
+          addLog(c.name, `equipó ${w.name} en mano`, 'Acción Adicional gastada', '✋');
+          saveState('all');
+          emitToast(`✋ ${c.name} equipó ${w.name} (Acción Adicional)`);
         }
       }));
     });

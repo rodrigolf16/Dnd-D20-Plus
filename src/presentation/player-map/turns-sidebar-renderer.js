@@ -1,5 +1,7 @@
 import { hpClass } from '../../domain/shared/formatters.js';
+import { getEffectiveAc } from '../../domain/combat/condition-rules.js';
 import { isPointVisibleToPlayers } from '../../domain/map/vision-rules.js';
+import { collectRealLightSources, isUmbralInvisible } from '../../domain/map/enemy-vision-rules.js';
 import { $ } from '../shared/dom.js';
 
 export const LIGHT_LABELS = {
@@ -94,6 +96,7 @@ export function renderUpcomingTurns(st, sources) {
     if (startIdx < 0) startIdx = 0;
   }
 
+  const lights = collectRealLightSources(st);
   const ordered = [...visibleCombatants.slice(startIdx), ...visibleCombatants.slice(0, startIdx)];
   ordered.forEach((c, idx) => {
     const isEnemy = c.type === 'enemy';
@@ -137,7 +140,12 @@ export function renderUpcomingTurns(st, sources) {
       const hpLine = document.createElement('div');
       hpLine.className = 'pturn-hp-row';
       const hpLabel = document.createElement('span');
-      hpLabel.textContent = isDown ? `0 / ${c.maxHp} PG · Caído` : `${c.hp} / ${c.maxHp} PG`;
+      hpLabel.textContent = isDown
+        ? `0/${c.maxHp} PG · Caído`
+        : `${c.hp}/${c.maxHp}${c.tempHp ? `+${c.tempHp}T` : ''} PG`;
+      const acBadge = document.createElement('span');
+      acBadge.className = 'pturn-ac-pill';
+      acBadge.textContent = `🛡 CA ${getEffectiveAc(c)}`;
       const hpTrack = document.createElement('div');
       hpTrack.className = 'pturn-hp-track';
       const hpFill = document.createElement('i');
@@ -145,19 +153,21 @@ export function renderUpcomingTurns(st, sources) {
       const cls = hpClass(c.hp, c.maxHp);
       if (cls) hpFill.className = cls;
       hpTrack.append(hpFill);
-      hpLine.append(hpTrack, hpLabel);
+      hpLine.append(hpTrack, hpLabel, acBadge);
       body.append(hpLine);
 
       const effects = [];
+      if (m.tokens?.[c.id] && isUmbralInvisible(c, m.tokens[c.id], st, lights)) effects.push('👻 Invisible');
       if (c.raging) effects.push('🔥 Furia');
-      if (c.concentration?.spell) effects.push(`✦ ${c.concentration.spell}`);
-      (c.conditions || []).slice(0, 2).forEach(cond => effects.push(cond));
-      if (effects.length) {
-        const fx = document.createElement('div');
-        fx.className = 'pturn-fx';
-        fx.textContent = effects.join(' · ');
-        body.append(fx);
-      }
+      if (c.concentration?.spell) effects.push(`◎ ${c.concentration.spell}`);
+      if (c.largeFormActive) effects.push('⬆ Grande');
+      if (c.wildShaped) effects.push('🐺 F. salvaje');
+      if (c.exhaustion > 0) effects.push(`Cans.${c.exhaustion}`);
+      (c.conditions || []).slice(0, 3).forEach(cond => effects.push(cond));
+      const fx = document.createElement('div');
+      fx.className = `pturn-fx${effects.length ? '' : ' clean'}`;
+      fx.textContent = effects.length ? effects.join(' · ') : '✓ Sin estados';
+      body.append(fx);
     } else {
       const sub = document.createElement('span');
       sub.className = 'pturn-enemy-sub';

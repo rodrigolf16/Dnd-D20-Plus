@@ -41,3 +41,55 @@
 .sum-use-row b { font: 11px var(--mono); }
 .sum-use-row button { width: 22px; height: 22px; border: 1px solid var(--border); background: var(--panel2); border-radius: 4px; }
 .sum-sheet-btn { width: 100%; }
+
+.sum-quick-search-wrap { margin: 8px 0; }
+.sum-quick-search {
+  width: 100%; padding: 6px 9px; border-radius: 7px; border: 1px solid var(--border-strong);
+  background: #10140e; color: var(--text); font-size: 12px;
+}
+.sum-quick-results { display: flex; flex-direction: column; gap: 5px; margin-top: 6px; max-height: 190px; overflow-y: auto; }
+.sum-quick-hit { padding: 6px 8px; border-radius: 7px; border: 1px solid #303a2a; background: #141912; }
+.sum-quick-hit b { display: block; font-size: 11.5px; color: #e8e9dc; }
+.sum-quick-hit small { display: block; font-size: 10.5px; color: #9fa996; margin-top: 2px; line-height: 1.35; }
+
+/* Buscador / Compendio Completo en Panel DM */
+.compendium-panel {
+  border: 1px solid var(--border); background: #151913; border-radius: 12px;
+  padding: 14px 16px; margin-bottom: 18px;
+}
+.compendium-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; margin-bottom: 10px; }
+.compendium-head h3 { margin: 3px 0 0; font: 600 17px var(--serif); color: #efefe5; }
+.compendium-head small { font: 11px var(--mono); color: var(--muted); }
+.compendium-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
+.compendium-search {
+  flex: 1 1 240px; padding: 8px 11px; border-radius: 8px; border: 1px solid #3e4936;
+  background: #0f130d; color: var(--text); font-size: 13px;
+}
+.compendium-scope {
+  padding: 7px 10px; border-radius: 8px; border: 1px solid #3e4936;
+  background: #171d14; color: var(--text); font-size: 12px;
+}
+.compendium-cats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.comp-cat-btn {
+  padding: 4px 10px; border-radius: 999px; border: 1px solid #313a2c;
+  background: #181e15; color: var(--muted); font-size: 11.5px; font-weight: 600;
+}
+.comp-cat-btn.active { border-color: var(--gold); background: #292313; color: #f4e2ad; }
+.compendium-list {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px; max-height: 310px; overflow-y: auto; padding-right: 2px;
+}
+.compendium-item {
+  padding: 9px 10px; border-radius: 8px; border: 1px solid #2b3326;
+  border-left: 3px solid #7f9a5b; background: #191f16;
+}
+.compendium-item.cat-spells { border-left-color: #a986df; }
+.compendium-item.cat-features { border-left-color: #d7bc7a; }
+.compendium-item.cat-feats { border-left-color: #df9a4f; }
+.compendium-item.cat-weapons { border-left-color: #d9776c; }
+.comp-item-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.comp-item-top b { font-size: 12.5px; color: #f2f1e8; }
+.comp-tag { font: 700 9.5px var(--mono); color: #b9c89f; background: #232b1e; padding: 1px 6px; border-radius: 999px; white-space: nowrap; }
+.comp-meta { display: block; font: 10.5px var(--mono); color: #9ea894; margin-top: 2px; }
+.comp-desc { margin: 5px 0 0; font-size: 11.5px; color: #cfd5c6; line-height: 1.4; }
+.compendium-empty { grid-column: 1 / -1; text-align: center; padding: 18px; color: var(--muted); font-size: 12.5px; }

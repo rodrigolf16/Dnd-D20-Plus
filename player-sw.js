@@ -1,19 +1,12 @@
-// Service Worker para Ronda 2.0 — Guía Móvil de Jugadores (cache offline)
-const CACHE_NAME = 'ronda-player-v5';
+// Service Worker para Ronda 2.0 — Guía Móvil de Jugadores (network-first siempre fresco)
+const CACHE_NAME = 'ronda-player-v6';
 const ASSETS = [
   './player.html',
   './player-manifest.webmanifest',
-  './lib/peerjs.min.js',
   './src/styles/player/main.css',
   './src/presentation/player-pwa/main.js',
   './assets/icons/icon48.png',
-  './assets/icons/icon128.png',
-  './assets/portraits/khael.svg',
-  './assets/portraits/ojo.svg',
-  './assets/portraits/doozer.svg',
-  './assets/portraits/volstagg.svg',
-  './assets/portraits/clive.svg',
-  './assets/portraits/kygan.svg'
+  './assets/icons/icon128.png'
 ];
 
 self.addEventListener('install', event => {
@@ -27,9 +20,8 @@ self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys().then(keys =>
       Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    )
+    ).then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener('fetch', event => {
@@ -38,8 +30,9 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // Always bypass browser HTTP cache when online so phones get GitHub Pages updates immediately
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-store' })
       .then(res => {
         if (res && res.status === 200) {
           const copy = res.clone();

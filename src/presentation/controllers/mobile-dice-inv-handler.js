@@ -52,6 +52,12 @@ export function handleMobileInventoryUpdate(inv, clientInfo) {
   }
   if (inv.coins) c.coins = { ...inv.coins };
   if (Array.isArray(inv.items)) c.inventoryItems = inv.items;
+  if (inv.spentBonusAction && c.turnState) {
+    c.turnState.bonus = false;
+    addLog(c.name, `cambió arma en mano (${inv.swappedWeapon || 'equipo'})`, 'Gastó Acción Adicional', '✋');
+    emitToast(`✋ ${c.name} cambió de arma (Acción Adicional gastada)`);
+  } else {
+    emitToast(`🎒 ${c.name} actualizó su equipo`);
+  }
   saveState('all');
-  emitToast(`🎒 ${c.name} actualizó su equipo`);
 }

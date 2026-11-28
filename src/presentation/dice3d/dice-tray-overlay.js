@@ -1,4 +1,5 @@
 import { signed } from '../../domain/shared/formatters.js';
+import { playDiceBounceSound, playDiceSettleSound, playDiceThrowSound } from './dice-audio.js';
 import { drawDie3D, spawnBurstParticles, spawnDieBody, stepDieBody } from './dice-physics.js';
 
 let canvasEl = null;
@@ -120,6 +121,8 @@ export function rollDice3D({
 
   const bodies = rolled.map((r, i) => spawnDieBody(r.sides, r.value, i, rolled.length, w, h, r.theme || theme));
   const particles = [];
+  playDiceThrowSound(rolled.length);
+  let lastBounceAudioAt = 0;
 
   return new Promise(resolve => {
     let settledFrames = 0;
@@ -129,7 +132,11 @@ export function rollDice3D({
       ctx.clearRect(0, 0, w, h);
       let allSettled = true;
       bodies.forEach(b => {
-        stepDieBody(b, w, h);
+        const ev = stepDieBody(b, w, h);
+        if (ev?.bounced && performance.now() - lastBounceAudioAt > 45) {
+          lastBounceAudioAt = performance.now();
+          playDiceBounceSound(ev.intensity);
+        }
         drawDie3D(ctx, b);
         if (!b.settled) allSettled = false;
       });
@@ -151,6 +158,7 @@ export function rollDice3D({
         settledFrames += 1;
         if (!announced) {
           announced = true;
+          playDiceSettleSound({ isCrit, isFumble, hitOutcome: verdict.outcome });
           if (isCrit || isFumble) {
             const first = bodies[0];
             if (first) particles.push(...spawnBurstParticles(first.x, first.y, isCrit ? '#ffe066' : '#e06c60', 30));

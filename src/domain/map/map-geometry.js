@@ -13,6 +13,8 @@ export function defaultMapState() {
     rotation: 0,
     gridSize: 56,
     gridColor: '#d2e2ae',
+    gridOpacity: 0.28,
+    shareWithPlayers: true,
     metersPerSquare: 1.5,
     showGrid: true,
     snap: true,

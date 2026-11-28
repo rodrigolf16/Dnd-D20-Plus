@@ -23,27 +23,29 @@ import { renderMapSummaryDock } from './dm-map-summary-dock.js';
 
 function syncToolbarControls(m) {
   $('#mapGridToggle').checked = !!m.showGrid;
-  const gridColorEl = $('#mapGridColor');
-  if (gridColorEl) gridColorEl.value = m.gridColor || '#d2e2ae';
+  if ($('#mapGridColor')) $('#mapGridColor').value = m.gridColor || '#d2e2ae';
+  const opPct = Math.round((Number.isFinite(Number(m.gridOpacity)) ? Number(m.gridOpacity) : 0.28) * 100);
+  const opEl = $('#mapGridOpacity');
+  if (opEl && document.activeElement !== opEl) opEl.value = String(opPct);
+  if ($('#mapGridOpacityVal')) $('#mapGridOpacityVal').textContent = `${opPct}%`;
+  const shareOn = m.shareWithPlayers !== false;
+  if ($('#mapSharePlayersToggle')) $('#mapSharePlayersToggle').checked = shareOn;
+  $('#dmSharePill')?.classList.toggle('is-live', shareOn);
+  $('#dmSharePill')?.classList.toggle('is-prep', !shareOn);
+  if ($('#mapSharePlayersLabel')) $('#mapSharePlayersLabel').textContent = shareOn ? '👁 Compartiendo mapa con jugadores' : '🔒 Preparación DM (oculto a jugadores)';
   $('#mapSnapToggle').checked = !!m.snap;
   $('#mapTrackMoveToggle').checked = !!m.trackMove;
   $('#mapGridSize').value = String(Math.round(m.gridSize || 56));
   const mpsSel = $('#mapMetersPerSqSelect');
-  if (mpsSel) {
-    const mps = String(getMetersPerSquare(m));
-    if ([...mpsSel.options].some(o => o.value === mps)) mpsSel.value = mps;
-  }
+  const mps = String(getMetersPerSquare(m));
+  if (mpsSel && [...mpsSel.options].some(o => o.value === mps)) mpsSel.value = mps;
   const widthInp = $('#mapWidthMetersInput');
-  if (widthInp && document.activeElement !== widthInp) {
-    widthInp.value = String(Math.round(getMapWidthMeters(m)));
-  }
+  if (widthInp && document.activeElement !== widthInp) widthInp.value = String(Math.round(getMapWidthMeters(m)));
   $('#mapLightingSelect').value = m.lighting || 'day';
   $('#mapFogToggle').checked = m.fogEnabled !== false;
   $('#mapFogMemoryToggle').checked = m.fogMemory !== false;
   $('#mapShowVisionRingsToggle').checked = m.showVisionRings !== false;
-  const enemyVisEl = $('#mapShowEnemyVisionToggle');
-  if (enemyVisEl) enemyVisEl.checked = m.showEnemyVisionRings !== false;
-
+  if ($('#mapShowEnemyVisionToggle')) $('#mapShowEnemyVisionToggle').checked = m.showEnemyVisionRings !== false;
   if (!m.bgImage && uiState.mapTool === 'edit-bg') uiState.mapTool = 'pan';
 
   const tool = uiState.mapTool;
@@ -54,7 +56,6 @@ function syncToolbarControls(m) {
   $('#mapWallEraseBtn')?.classList.toggle('tool-active', tool === 'wall-erase');
   $('#mapFogCoverBtn')?.classList.toggle('tool-active', tool === 'fog-cover');
   $('#mapFogRevealBtn')?.classList.toggle('tool-active', tool === 'fog-reveal');
-
   const vpEl = $('#mapViewport');
   vpEl.classList.toggle('measuring', tool !== 'pan' && tool !== 'edit-bg');
   vpEl.dataset.tool = tool;

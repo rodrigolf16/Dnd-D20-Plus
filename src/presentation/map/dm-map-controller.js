@@ -48,6 +48,22 @@ export function initDmMapController() {
     broadcastStateThrottled();
   });
   $('#mapGridColor')?.addEventListener('change', () => saveState());
+  $('#mapGridOpacity')?.addEventListener('input', e => {
+    const m = getState().map;
+    const pct = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+    m.gridOpacity = pct / 100;
+    if ($('#mapGridOpacityVal')) $('#mapGridOpacityVal').textContent = `${pct}%`;
+    applyGridOverlayStyle($('#mapGridOverlay'), m);
+    broadcastStateThrottled();
+  });
+  $('#mapGridOpacity')?.addEventListener('change', () => saveState());
+  $('#mapSharePlayersToggle')?.addEventListener('change', e => {
+    const on = e.target.checked;
+    getState().map.shareWithPlayers = on;
+    saveState('map');
+    emitToast(on ? '👁 Mapa compartido en la Pantalla de Jugadores' : '🔒 Modo preparación: mapa oculto en Pantalla de Jugadores');
+  });
+  $('#openPlayerMapQuickBtn')?.addEventListener('click', () => { saveState(); openPlayerMapTab(); });
   $('#mapSnapToggle').addEventListener('change', e => { getState().map.snap = e.target.checked; saveState(); });
   $('#mapTrackMoveToggle').addEventListener('change', e => { getState().map.trackMove = e.target.checked; saveState(); });
 

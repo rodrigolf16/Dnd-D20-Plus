@@ -11,6 +11,7 @@ import { mountDmApp } from './templates/mount-dm-app.js';
 import { renderInspectBanner, renderTopAndSidebar } from './renderers/header-renderer.js';
 import { renderInitiative } from './renderers/initiative-renderer.js';
 import { renderCharacter } from './renderers/character-renderer.js';
+import { renderCompendiumPanel, wireCompendiumEvents } from './renderers/character-compendium-renderer.js';
 import { renderConditionBadges } from './renderers/turn-status-renderer.js';
 import { renderActionGroups } from './renderers/action-groups-renderer.js';
 import { renderTargets } from './renderers/targets-renderer.js';
@@ -40,6 +41,7 @@ function renderAll() {
   renderInitiative();
   renderInspectBanner();
   renderCharacter(c => renderActionGroups(c, actionHandlers));
+  renderCompendiumPanel();
   renderTargets(openHpDialog);
   renderLimitedUses();
   renderLog();
@@ -52,7 +54,7 @@ function handleStoreUpdate(scope) {
   if (scope === 'header') { renderTopAndSidebar(); return; }
   if (scope === 'headerAndInit') { renderTopAndSidebar(); renderInitiative(); return; }
   if (scope === 'initiative') { renderInitiative(); return; }
-  if (scope === 'character') { renderCharacter(c => renderActionGroups(c, actionHandlers)); return; }
+  if (scope === 'character') { renderCharacter(c => renderActionGroups(c, actionHandlers)); renderCompendiumPanel(); return; }
   if (scope === 'actions') { renderActionGroups(viewed(), actionHandlers); return; }
   if (scope === 'targets') { renderTargets(openHpDialog); return; }
   if (scope === 'uses') { renderLimitedUses(); return; }
@@ -76,6 +78,7 @@ subscribe(handleStoreUpdate);
 subscribeToast(msg => showToast(msg, '#toast'));
 
 wireNavigationEvents(onEnterMapView);
+wireCompendiumEvents();
 wireCombatControlsEvents();
 wireActionModalEvents();
 wireCombatantModalsEvents();

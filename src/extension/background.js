@@ -27,7 +27,7 @@ function focusOrCreateTab(targetUrl, sendResponse) {
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message?.type === 'RONDA_OPEN_FULL_TAB') {
-    focusOrCreateTab(chrome.runtime.getURL('index.html'), sendResponse);
+    focusOrCreateTab(chrome.runtime.getURL('index.html?view=encounter'), sendResponse);
     return true;
   }
   if (message?.type === 'RONDA_OPEN_DM_MAP_TAB') {

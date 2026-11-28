@@ -8,50 +8,44 @@ import { isPointVisibleToPlayers } from '../../domain/map/vision-rules.js';
 import { collectRealLightSources, isUmbralInvisible } from '../../domain/map/enemy-vision-rules.js';
 import { $ } from '../shared/dom.js';
 
-function makeGem(text, cls = '') {
-  const s = document.createElement('span');
-  s.className = `bg3-gem ${cls}`.trim();
-  s.textContent = text;
+function makeOrb(icon, label, cls = '') {
+  const s = document.createElement('div');
+  s.className = `pm-orb ${cls}`.trim();
+  s.innerHTML = `<i></i><span></span>`;
+  s.querySelector('i').textContent = icon;
+  s.querySelector('span').textContent = label;
   return s;
 }
 
-function makeTile(icon, title, sub, active = false, spent = false) {
+function makeCard(icon, title, sub, kindCls = 'weapon', active = false, spent = false) {
   const el = document.createElement('div');
-  el.className = `pm-tile${active ? ' active' : ''}${spent ? ' spent' : ''}`;
-  el.innerHTML = '<b></b><small></small>';
-  el.querySelector('b').textContent = `${icon} ${title}`;
+  el.className = `pm-card kind-${kindCls}${active ? ' active' : ''}${spent ? ' spent' : ''}`;
+  el.innerHTML = `<div class="pm-card-head"><span class="pm-card-ico"></span><b></b></div><small></small>`;
+  el.querySelector('.pm-card-ico').textContent = icon;
+  el.querySelector('b').textContent = title;
   el.querySelector('small').textContent = sub;
   return el;
 }
 
-function renderPartyTurnStrip(state, sources) {
-  const strip = document.createElement('div');
-  strip.className = 'pm-queue-strip';
-  const m = state.map || {};
-  const visible = (state.combatants || []).filter(c => {
-    if (c.type !== 'enemy') return true;
-    const tok = m.tokens?.[c.id];
-    if (!tok || tok.hidden || tok.staged) return false;
-    return isPointVisibleToPlayers(tok.x, tok.y, state, sources);
-  });
-  const startIdx = Math.max(0, visible.findIndex(x => x.id === state.activeTurnId));
-  const ordered = [...visible.slice(startIdx), ...visible.slice(0, startIdx)];
-  ordered.slice(0, 7).forEach((c, idx) => {
-    const chip = document.createElement('span');
-    chip.className = `pm-q-chip${c.id === state.activeTurnId ? ' now' : ''}${c.type === 'enemy' ? ' enemy' : ''}${c.defeated || c.hp <= 0 ? ' down' : ''}`;
-    const hpTxt = c.type === 'enemy' ? (c.defeated || c.hp <= 0 ? ' · ☠' : '') : ` · ${c.hp}/${c.maxHp}`;
-    chip.textContent = `${idx === 0 ? '▶ ' : ''}${c.name}${hpTxt}`;
-    strip.append(chip);
-  });
-  return strip;
+function makeDeckGroup(label, cards) {
+  const grp = document.createElement('div');
+  grp.className = 'pm-deck-group';
+  const kicker = document.createElement('span');
+  kicker.className = 'pm-deck-kicker';
+  kicker.textContent = label;
+  const row = document.createElement('div');
+  row.className = 'pm-deck-row';
+  cards.forEach(c => row.append(c));
+  grp.append(kicker, row);
+  return grp;
 }
 
 export function renderPlayerActionBar(state, act, sources) {
   const bar = $('#playerActionBar');
   if (!bar) return;
-  if (!act || act.type === 'enemy') {
-    bar.hidden = false;
-    bar.replaceChildren(renderPartyTurnStrip(state, sources));
+  if (state.map?.shareWithPlayers === false || !act || act.type === 'enemy') {
+    bar.hidden = true;
+    bar.replaceChildren();
     return;
   }
 
@@ -65,29 +59,33 @@ export function renderPlayerActionBar(state, act, sources) {
   const actionAvail = ts.action || (act.attackSequenceOpen && atkLeft > 0);
   const preview = state.livePreview && state.livePreview.actorId === act.id ? state.livePreview : null;
 
-  // Top Row: Active Character Vitals (HP, AC, Conditions) + Turn Moves & Movement Distance + Live Preview
-  const top = document.createElement('div');
-  top.className = 'pm-bar-top';
+  // 1. Left Zone: Active Character Medallion + Vitals + Status
+  const actorCol = document.createElement('div');
+  actorCol.className = 'pm-dock-actor';
 
-  const who = document.createElement('div');
-  who.className = 'pm-bar-who';
+  const portrait = document.createElement('div');
+  portrait.className = 'pm-portrait-ring';
   if (act.avatar) {
     const img = document.createElement('img');
     img.src = act.avatar; img.alt = act.name;
-    who.append(img);
+    portrait.append(img);
+  } else {
+    portrait.textContent = act.name.slice(0, 1).toUpperCase();
   }
-  const pct = act.maxHp > 0 ? Math.max(0, Math.min(100, (act.hp / act.maxHp) * 100)) : 0;
-  const vitals = document.createElement('div');
-  vitals.className = 'pm-vitals-col';
-  vitals.innerHTML = `<div class="pm-vitals-line"><b></b><span class="pm-hp-txt"></span><span class="pm-ac-txt"></span></div><div class="pm-hp-track"><i class="${hpClass(act.hp, act.maxHp)}" style="width:${pct}%"></i></div>`;
-  vitals.querySelector('b').textContent = act.name;
-  vitals.querySelector('.pm-hp-txt').textContent = `♥ ${act.hp}/${act.maxHp}${act.tempHp ? ` +${act.tempHp}T` : ''} PG`;
-  vitals.querySelector('.pm-ac-txt').textContent = `🛡 CA ${getEffectiveAc(act)}`;
-  who.append(vitals);
+  const acShield = document.createElement('span');
+  acShield.className = 'pm-ac-shield';
+  acShield.textContent = `🛡${getEffectiveAc(act)}`;
+  portrait.append(acShield);
 
-  // Active conditions & states right next to vitals
-  const condRow = document.createElement('div');
-  condRow.className = 'pm-status-pills';
+  const pct = act.maxHp > 0 ? Math.max(0, Math.min(100, (act.hp / act.maxHp) * 100)) : 0;
+  const info = document.createElement('div');
+  info.className = 'pm-actor-info';
+  info.innerHTML = `<div class="pm-actor-name"><b></b><small></small></div><div class="pm-hp-line"><span class="pm-hp-num"></span><div class="pm-hp-track"><i class="${hpClass(act.hp, act.maxHp)}" style="width:${pct}%"></i></div></div><div class="pm-status-row"></div>`;
+  info.querySelector('.pm-actor-name b').textContent = act.name;
+  info.querySelector('.pm-actor-name small').textContent = act.className || 'Aventurero';
+  info.querySelector('.pm-hp-num').textContent = `♥ ${act.hp}/${act.maxHp}${act.tempHp ? ` +${act.tempHp}T` : ''}`;
+
+  const statusRow = info.querySelector('.pm-status-row');
   const statuses = [];
   const lights = collectRealLightSources(state);
   if (state.map && isUmbralInvisible(act, state.map.tokens?.[act.id], state, lights)) statuses.push('👻 Invisible');
@@ -95,69 +93,77 @@ export function renderPlayerActionBar(state, act, sources) {
   if (act.concentration?.spell) statuses.push(`◎ ${act.concentration.spell}`);
   if (act.largeFormActive) statuses.push('⬆ Grande 2×2');
   if (act.wildShaped) statuses.push('🐺 Forma salvaje');
-  if (act.exhaustion > 0) statuses.push(`😮‍💨 Cans.${act.exhaustion}`);
+  if (act.exhaustion > 0) statuses.push(`Cans.${act.exhaustion}`);
   (act.conditions || []).forEach(cond => { if (!statuses.some(s => s.includes(cond))) statuses.push(cond); });
-  if (!statuses.length) statuses.push('✓ Sin estados');
-  statuses.slice(0, 5).forEach(st => {
+  (statuses.length ? statuses.slice(0, 3) : ['✓ Sin estados']).forEach(st => {
     const sp = document.createElement('span');
-    sp.className = 'pm-status-pill';
+    sp.className = `pm-st-chip${statuses.length ? '' : ' clean'}`;
     sp.textContent = st;
-    condRow.append(sp);
+    statusRow.append(sp);
   });
+  actorCol.append(portrait, info);
 
-  const gems = document.createElement('div');
-  gems.className = 'bg3-gems';
-  gems.append(
-    makeGem(`● Acción (${atkLeft}/${act.turnMaxAttacks || 1})`, `action${actionAvail ? '' : ' spent'}`),
-    makeGem('▲ Adicional', `bonus${ts.bonus ? '' : ' spent'}`),
-    makeGem('✦ Reacción', `reaction${ts.reaction ? '' : ' spent'}`),
-    makeGem(`⌁ Mov: ${formatMeters(remMove)}/${formatMeters(maxSpd)} m`, `move${remMove > 0 ? '' : ' spent'}`),
-    makeGem(act.turnSpellSlotSpent ? '✧ Espacio 0/1' : '✧ Espacio 1/t', act.turnSpellSlotSpent ? 'spent' : '')
-  );
-
-  top.append(who, condRow, gems);
+  // 2. Center Zone: Grouped Action Deck (Equipped Weapons · Class/Bonus · Spells)
+  const deckCol = document.createElement('div');
+  deckCol.className = 'pm-dock-deck';
 
   if (preview && (preview.title || preview.targetName)) {
     const tgt = preview.targetId ? state.combatants.find(x => x.id === preview.targetId) : null;
     const tgtTok = tgt ? state.map?.tokens?.[tgt.id] : null;
-    const tgtSafeVisible = !tgt || tgt.type !== 'enemy' || (!tgtTok?.hidden && !tgtTok?.staged && isPointVisibleToPlayers(tgtTok.x, tgtTok.y, state, sources));
-    const tgtLabel = tgtSafeVisible && preview.targetName ? ` → 🎯 ${preview.targetName}` : '';
+    const tgtSafe = !tgt || tgt.type !== 'enemy' || (!tgtTok?.hidden && !tgtTok?.staged && isPointVisibleToPlayers(tgtTok.x, tgtTok.y, state, sources));
     const pBanner = document.createElement('div');
-    pBanner.className = 'pm-preview-banner';
-    pBanner.textContent = `${preview.source === 'mobile' ? '📱' : '⚔'} ${act.name}: ${preview.title || 'Apuntando'}${tgtLabel}`;
-    top.append(pBanner);
+    pBanner.className = 'pm-live-callout';
+    pBanner.textContent = `${preview.source === 'mobile' ? '📱' : '⚔'} ${preview.title || 'Apuntando'}${tgtSafe && preview.targetName ? ` → 🎯 ${preview.targetName}` : ''}`;
+    deckCol.append(pBanner);
   }
-  bar.append(top, renderPartyTurnStrip(state, sources));
 
-  // Bottom Row: Equipped Weapons + Class/Bonus + Spells
-  const row = document.createElement('div');
-  row.className = 'pm-tiles-row';
-  const atkWeapons = (act.weapons || []).filter(w => w.attack != null);
+  const groupsRow = document.createElement('div');
+  groupsRow.className = 'pm-deck-groups';
+
+  const atkWeapons = (act.weapons || []).filter(w => !w.consumable && w.attack != null);
   const eqExplicit = atkWeapons.filter(w => w.equipped === true);
-  const shownWeapons = eqExplicit.length ? eqExplicit : atkWeapons.filter(w => w.equipped !== false).slice(0, 4);
+  const shownWeapons = eqExplicit.length ? eqExplicit : atkWeapons.slice(0, Math.min(2, atkWeapons.length));
+  if (shownWeapons.length) {
+    const wCards = shownWeapons.map(w => {
+      const isSel = preview?.weaponName && preview.weaponName.toLowerCase() === w.name.toLowerCase();
+      return makeCard(w.range ? '🏹' : '⚔', `${w.name} ${signed(w.attack)}`, `${w.damage} · ${formatWeaponRangeLabel(w)}${w.mastery ? ` · ★${w.mastery}` : ''}`, 'weapon', Boolean(isSel), !actionAvail);
+    });
+    groupsRow.append(makeDeckGroup('✋ EN MANO · ATAQUES', wCards));
+  }
 
-  shownWeapons.forEach(w => {
-    const isSel = preview?.weaponName && preview.weaponName.toLowerCase() === w.name.toLowerCase();
-    row.append(makeTile(w.range ? '🏹' : '⚔', `${w.name} ${signed(w.attack)}`, `${formatWeaponRangeLabel(w)}${w.mastery ? ` · ★ ${w.mastery}` : ''}`, Boolean(isSel), !actionAvail));
-  });
-
-  if (hasFeature(act, /^furia$/i)) row.append(makeTile('🔥', act.raging ? 'Furia activa' : 'Furia', 'Adicional', act.raging, !act.raging && !ts.bonus));
-  if (hasLargeForm(act)) row.append(makeTile('⬆', 'Forma grande', 'Adic. · 2×2', act.largeFormActive, !act.largeFormActive && !ts.bonus));
-  if (hasFeature(act, /^forma salvaje$/i)) row.append(makeTile('🐺', 'Forma salvaje', 'Adic. · Luna', act.wildShaped, !act.wildShaped && !ts.bonus));
-  if (hasHuntersMark(act)) row.append(makeTile('◎', 'Marca cazador', 'Adic. · +1d6', Boolean(act.markedTargetId), !ts.bonus));
-  if (hasFeature(act, /acción astuta/i)) row.append(makeTile('⚡', 'Acción astuta', 'Adicional', false, !ts.bonus));
-  if (hasFeature(act, /puntería certera/i)) row.append(makeTile('🎯', 'Puntería certera', 'Adic. · Ventaja', act.steadyAimActive, !ts.bonus || act.turnMoved));
-
-  getUniversalClassActions(act).slice(0, 4).forEach(u => {
+  const bonusCards = [];
+  if (hasFeature(act, /^furia$/i)) bonusCards.push(makeCard('🔥', act.raging ? 'Furia activa' : 'Furia', 'Adicional', 'bonus', act.raging, !act.raging && !ts.bonus));
+  if (hasLargeForm(act)) bonusCards.push(makeCard('⬆', 'Forma grande', 'Adic. · 2×2', 'bonus', act.largeFormActive, !act.largeFormActive && !ts.bonus));
+  if (hasFeature(act, /^forma salvaje$/i)) bonusCards.push(makeCard('🐺', 'Forma salvaje', 'Adic. · Luna', 'bonus', act.wildShaped, !act.wildShaped && !ts.bonus));
+  if (hasHuntersMark(act)) bonusCards.push(makeCard('◎', 'Marca cazador', 'Adic. · +1d6', 'bonus', Boolean(act.markedTargetId), !ts.bonus));
+  if (hasFeature(act, /acción astuta/i)) bonusCards.push(makeCard('⚡', 'Acción astuta', 'Adicional', 'bonus', false, !ts.bonus));
+  if (hasFeature(act, /puntería certera/i)) bonusCards.push(makeCard('🎯', 'Puntería certera', 'Adic. · Ventaja', 'bonus', act.steadyAimActive, !ts.bonus || act.turnMoved));
+  getUniversalClassActions(act).slice(0, 3).forEach(u => {
     const spent = (u.cost === 'bonus' && !ts.bonus) || (u.cost === 'action' && !ts.action);
-    row.append(makeTile(u.icon, u.name, u.cost === 'free' ? 'Sin acción' : u.cost === 'bonus' ? 'Adicional' : 'Acción', false, spent));
+    bonusCards.push(makeCard(u.icon, u.name, u.cost === 'free' ? 'Gratis' : u.cost === 'bonus' ? 'Adicional' : 'Acción', 'bonus', false, spent));
   });
+  if (bonusCards.length) groupsRow.append(makeDeckGroup('★ CLASE / ADICIONAL', bonusCards));
 
-  (act.spells?.names || []).slice(0, 5).forEach(sp => {
-    const meta = getSpellMeta(sp);
-    const isSel = preview?.spellName && preview.spellName.toLowerCase() === sp.toLowerCase();
-    row.append(makeTile('✧', sp, `${meta.level === 0 ? 'Truco' : `Nv.${meta.level}`}${meta.range ? ` · ${meta.range} m` : ''}`, Boolean(isSel), meta.level > 0 && act.turnSpellSlotSpent));
-  });
+  const spellNames = (act.spells?.names || []).slice(0, 4);
+  if (spellNames.length) {
+    const sCards = spellNames.map(sp => {
+      const meta = getSpellMeta(sp);
+      const isSel = preview?.spellName && preview.spellName.toLowerCase() === sp.toLowerCase();
+      return makeCard('✧', sp, `${meta.level === 0 ? 'Truco' : `Nv.${meta.level}`}${meta.range ? ` · ${meta.range}m` : ''}`, 'spell', Boolean(isSel), meta.level > 0 && act.turnSpellSlotSpent);
+    });
+    groupsRow.append(makeDeckGroup('✧ CONJUROS', sCards));
+  }
+  deckCol.append(groupsRow);
 
-  bar.append(row);
+  // 3. Right Zone: Crisp Tactical Resource Orbs
+  const resCol = document.createElement('div');
+  resCol.className = 'pm-dock-resources';
+  resCol.append(
+    makeOrb('●', `Acción ${atkLeft}/${act.turnMaxAttacks || 1}`, `orb-act${actionAvail ? '' : ' spent'}`),
+    makeOrb('▲', 'Adicional', `orb-bon${ts.bonus ? '' : ' spent'}`),
+    makeOrb('✦', 'Reacción', `orb-rea${ts.reaction ? '' : ' spent'}`),
+    makeOrb('⌁', `${formatMeters(remMove)}/${formatMeters(maxSpd)} m`, `orb-mov${remMove > 0 ? '' : ' spent'}`)
+  );
+
+  bar.append(actorCol, deckCol, resCol);
 }

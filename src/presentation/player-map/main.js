@@ -7,7 +7,7 @@ import { updateTurnsPanelVisibility } from './turns-sidebar-renderer.js';
 import { rollDice3D } from '../dice3d/dice-tray-overlay.js';
 
 let state = null;
-let turnsMode = 'hide';
+let turnsMode = 'auto';
 
 const updateTurnsVis = (refit = true) => {
   updateTurnsPanelVisibility(state, turnsMode, camera.isUserMoved(), () => camera.fitCamera(), refit);

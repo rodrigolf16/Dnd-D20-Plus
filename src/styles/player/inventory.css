@@ -1,6 +1,28 @@
 /* Ronda 2.0 — Inventario móvil (Equipo en manos, Monedas, Pociones) + Condiciones en tiradas */
 .bottom-nav { grid-template-columns: repeat(5, 1fr); }
 
+.inv-combat-rule-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 10px;
+  border-radius: 10px;
+  border: 1px solid #3c4736;
+  background: #171d14;
+  font-size: 12px;
+  color: #dce4cf;
+}
+.inv-combat-rule-toggle input { accent-color: var(--gold); width: 16px; height: 16px; }
+.mini-swap-btn {
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid #594f35;
+  background: #231e13;
+  color: #ebd594;
+  font: 600 10.5px var(--mono);
+}
+
 .inv-row {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--panel);

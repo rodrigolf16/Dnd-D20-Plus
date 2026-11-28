@@ -55,11 +55,8 @@ function renderTurnTab(c, res) {
 function activateSpellInTurnTab(move) {
   pwaState.selectedMove = move;
   pwaState.waitingForDm = false;
-  pwaState.activeTab = 'turn';
-  $$('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === 'turn'));
-  $$('.tab-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === 'turn'));
+  switchTab('turn');
   renderPlayerApp();
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function renderPlayerApp() {
@@ -109,25 +106,27 @@ const liveClient = initPlayerSyncController({
   onRenderPicker: () => renderPicker(selectCharacter)
 });
 
+function switchTab(tab) {
+  pwaState.activeTab = tab;
+  $$('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  $$('.tab-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === tab));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
 wireTurnWizardEvents({
   liveClient,
   getActiveDiceMeta: () => lastActiveDiceMeta,
   onRenderApp: renderPlayerApp,
   onRenderTurn: renderTurnTab
 });
-wireInventoryFormEvents(getSelectedCharacter, renderPlayerApp);
+wireInventoryFormEvents(getSelectedCharacter, renderPlayerApp, tab => { switchTab(tab); renderPlayerApp(); });
 
 $('#switchCharBtn').addEventListener('click', () => {
   showScreen('picker');
   renderPicker(selectCharacter);
 });
 
-$$('.nav-tab').forEach(btn => btn.addEventListener('click', () => {
-  pwaState.activeTab = btn.dataset.tab;
-  $$('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === pwaState.activeTab));
-  $$('.tab-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === pwaState.activeTab));
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}));
+$$('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
 $$('.res-chip').forEach(btn => btn.addEventListener('click', () => {
   const c = getSelectedCharacter();
@@ -176,7 +175,7 @@ $('#skillSearch').addEventListener('input', () => {
 });
 
 if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {
-  navigator.serviceWorker.register('./player-sw.js').catch(() => {});
+  navigator.serviceWorker.register('./player-sw.js').then(r => r.update().catch(() => {})).catch(() => {});
 }
 
 const cached = loadCachedSyncPayload();

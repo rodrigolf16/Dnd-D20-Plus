@@ -1,6 +1,18 @@
 export const MAP_TOOLBAR_HTML = `
         <!-- VISTA MAPA TÁCTICO 2D -->
         <section class="map-view" id="mapView" hidden>
+          <div class="map-quick-top-bar">
+            <label class="dm-share-pill is-live" id="dmSharePill" title="Desactívalo para preparar el mapa en privado sin mostrarlo todavía a los jugadores">
+              <input type="checkbox" id="mapSharePlayersToggle" checked>
+              <span id="mapSharePlayersLabel">👁 Compartiendo mapa con jugadores</span>
+            </label>
+            <button type="button" class="outline-btn mini-map-btn" id="openPlayerMapQuickBtn" title="Abrir Pantalla de Jugadores en pestaña aparte">🖥 Pantalla Jugadores</button>
+            <label class="map-slider-label quick-opacity-slider" title="Nivel de transparencia de la cuadrícula (sincronizado con jugadores)">
+              <span>Cuadrícula</span>
+              <input type="range" id="mapGridOpacity" min="0" max="100" step="5" value="28">
+              <strong id="mapGridOpacityVal">28%</strong>
+            </label>
+          </div>
           <details class="map-setup-drawer">
             <summary class="map-setup-summary">
               <span>⚙ Configurar mapa · Imagen · Cuadrícula · Iluminación · Niebla · Paredes · Pantalla Jugadores</span>

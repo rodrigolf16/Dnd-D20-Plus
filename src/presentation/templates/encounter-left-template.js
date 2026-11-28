@@ -55,6 +55,33 @@ export const ENCOUNTER_LEFT_HTML = `
               </div>
             </div>
 
+            <section class="compendium-panel" id="dmCompendiumPanel">
+              <div class="compendium-head">
+                <div>
+                  <span class="section-kicker">BUSCADOR DE FICHA COMPLETA · PHB 2024</span>
+                  <h3>📖 Hechizos, Rasgos, Dotes, Armas y Equipo</h3>
+                </div>
+                <small id="dmCompendiumCount">0 elementos</small>
+              </div>
+              <div class="compendium-controls">
+                <input type="search" id="dmCompendiumSearch" class="compendium-search" placeholder="🔍 Buscar hechizo, rasgo, dote, arma, habilidad o equipo…">
+                <select id="dmCompendiumScope" class="compendium-scope" aria-label="Alcance de búsqueda">
+                  <option value="current">👤 Personaje actual</option>
+                  <option value="party">👥 Toda la party</option>
+                </select>
+              </div>
+              <div class="compendium-cats">
+                <button type="button" class="comp-cat-btn active" data-comp-cat="all">Todo</button>
+                <button type="button" class="comp-cat-btn" data-comp-cat="spells">✧ Conjuros</button>
+                <button type="button" class="comp-cat-btn" data-comp-cat="features">★ Rasgos</button>
+                <button type="button" class="comp-cat-btn" data-comp-cat="feats">◆ Dotes</button>
+                <button type="button" class="comp-cat-btn" data-comp-cat="weapons">⚔ Armas</button>
+                <button type="button" class="comp-cat-btn" data-comp-cat="skills">🎲 Habilidades</button>
+                <button type="button" class="comp-cat-btn" data-comp-cat="equipment">🎒 Equipo</button>
+              </div>
+              <div class="compendium-list" id="dmCompendiumList"></div>
+            </section>
+
             <div class="turn-guide" id="turnGuide">
               <div class="turn-guide-head">
                 <span class="section-kicker">RESUMEN DEL TURNO</span>
@@ -70,26 +97,10 @@ export const ENCOUNTER_LEFT_HTML = `
                 <button type="button" class="mini-link" id="resetTurnResourcesBtn" title="Restaurar recursos de este turno">↺ Restaurar turno</button>
               </div>
               <div class="resource-grid">
-                <div class="resource" data-resource="action">
-                  <span class="resource-icon">◉</span>
-                  <span><b>Acción</b><small>Disponible</small></span>
-                  <i></i>
-                </div>
-                <div class="resource" data-resource="bonus">
-                  <span class="resource-icon bonus-icon">◒</span>
-                  <span><b>Acción adicional</b><small>Si un rasgo la permite</small></span>
-                  <i></i>
-                </div>
-                <div class="resource" data-resource="movement">
-                  <span class="resource-icon move-icon">⌁</span>
-                  <span><b>Movimiento</b><small>10.5 m restantes</small></span>
-                  <i></i>
-                </div>
-                <div class="resource" data-resource="reaction">
-                  <span class="resource-icon react-icon">ϟ</span>
-                  <span><b>Reacción</b><small>Disponible dentro o fuera de tu turno</small></span>
-                  <i></i>
-                </div>
+                <div class="resource" data-resource="action"><span class="resource-icon">◉</span><span><b>Acción</b><small>Disponible</small></span><i></i></div>
+                <div class="resource" data-resource="bonus"><span class="resource-icon bonus-icon">◒</span><span><b>Acción adicional</b><small>Si un rasgo la permite</small></span><i></i></div>
+                <div class="resource" data-resource="movement"><span class="resource-icon move-icon">⌁</span><span><b>Movimiento</b><small>10.5 m restantes</small></span><i></i></div>
+                <div class="resource" data-resource="reaction"><span class="resource-icon react-icon">ϟ</span><span><b>Reacción</b><small>Disponible dentro o fuera de tu turno</small></span><i></i></div>
               </div>
             </div>
 

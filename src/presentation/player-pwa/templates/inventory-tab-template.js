@@ -3,8 +3,12 @@ export const INVENTORY_TAB_HTML = `
       <section class="tab-pane" id="paneInventory" data-pane="inventory">
         <div class="block-head">
           <h2>✋ En manos (Equipado)</h2>
-          <span class="block-hint">Solo lo equipado aparece en Atacar</span>
+          <span class="block-hint">Solo lo equipado ataca</span>
         </div>
+        <label class="inv-combat-rule-toggle">
+          <input type="checkbox" id="invCombatSwapToggle" checked>
+          <span>⚔ En combate: cambiar de arma gasta <b>Acción Adicional</b></span>
+        </label>
         <div class="card-stack" id="invEquippedWeaponsList"></div>
 
         <div class="block-head">

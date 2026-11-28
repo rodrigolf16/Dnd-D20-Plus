@@ -30,8 +30,11 @@ export function hexToGridRgba(hex, alpha = 0.42) {
 export function applyGridOverlayStyle(gridEl, map) {
   if (!gridEl || !map) return;
   const color = map.gridColor || '#d2e2ae';
-  const alpha = color.toLowerCase() === '#d2e2ae' ? 0.22 : 0.46;
-  gridEl.hidden = !map.showGrid;
+  const rawOpacity = Number(map.gridOpacity);
+  const alpha = Number.isFinite(rawOpacity)
+    ? Math.max(0, Math.min(1, rawOpacity))
+    : (color.toLowerCase() === '#d2e2ae' ? 0.28 : 0.46);
+  gridEl.hidden = !map.showGrid || alpha <= 0.005;
   gridEl.style.setProperty('--grid-size', `${map.gridSize || 56}px`);
   gridEl.style.setProperty('--grid-line-color', hexToGridRgba(color, alpha));
 }

@@ -4,6 +4,7 @@ import { activeTurnCombatant, getState, notify, postVttMessage, uiState } from '
 import { toggleFreeObjectInteraction } from '../../application/use-cases/class-actions.js';
 import { nextTurn, restoreTurnResources } from '../../application/use-cases/turn-flow.js';
 import { openCharacterSheetDialog } from '../renderers/sheet-init-renderer.js';
+import { isDiceSoundMuted, toggleDiceSoundMuted } from '../dice3d/dice-audio.js';
 import { rollDice3D } from '../dice3d/dice-tray-overlay.js';
 import { $ } from '../shared/dom.js';
 import { renderHudActionChips } from './dm-map-combat-chips.js';
@@ -104,6 +105,12 @@ export function renderMapCombatHud() {
     }));
     quickDice.append(db);
   });
+  const muteBtn = document.createElement('button');
+  muteBtn.type = 'button'; muteBtn.className = 'bg3-die-btn';
+  muteBtn.textContent = isDiceSoundMuted() ? '🔇' : '🔊';
+  muteBtn.title = 'Activar/silenciar sonido de dados 3D';
+  muteBtn.addEventListener('click', () => { muteBtn.textContent = toggleDiceSoundMuted() ? '🔇' : '🔊'; });
+  quickDice.append(muteBtn);
   resRow.append(gems, quickDice);
 
   const tabsBar = document.createElement('div');

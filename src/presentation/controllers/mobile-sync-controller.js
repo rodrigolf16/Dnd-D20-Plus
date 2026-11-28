@@ -74,11 +74,11 @@ export function initMobileSyncController() {
       if (toggleBtn) toggleBtn.textContent = 'Detener sala';
     } else if (info.status === 'connecting') {
       if (title) title.textContent = 'Abriendo sala en vivo…';
-      if (sub) sub.textContent = 'Conectando con el enlace P2P…';
+      if (sub) sub.textContent = 'Conectando con el servidor de sala en tiempo real…';
       if (toggleBtn) toggleBtn.textContent = 'Cancelar';
     } else if (info.status === 'error') {
       if (title) title.textContent = 'Error de conexión';
-      if (sub) sub.textContent = info.error || 'No se pudo abrir la sala P2P.';
+      if (sub) sub.textContent = info.error || 'No se pudo abrir la sala en vivo.';
       if (toggleBtn) toggleBtn.textContent = 'Reintentar sala';
     } else {
       if (title) title.textContent = 'Sala apagada';

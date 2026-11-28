@@ -30,7 +30,7 @@ export function spawnDieBody(sides, value, idx, total, width, height, themeName 
 }
 
 export function stepDieBody(d, width, height) {
-  if (d.settled) return;
+  if (d.settled) return null;
   d.vz -= 0.92;
   d.x += d.vx;
   d.y += d.vy;
@@ -39,15 +39,17 @@ export function stepDieBody(d, width, height) {
   d.ry += d.avy;
   d.rz += d.avz;
 
+  let bounceIntensity = 0;
   const pad = d.radius + 26;
-  if (d.x < pad) { d.x = pad; d.vx = Math.abs(d.vx) * 0.65; }
-  if (d.x > width - pad) { d.x = width - pad; d.vx = -Math.abs(d.vx) * 0.65; }
-  if (d.y < pad + 30) { d.y = pad + 30; d.vy = Math.abs(d.vy) * 0.65; }
-  if (d.y > height - pad - 90) { d.y = height - pad - 90; d.vy = -Math.abs(d.vy) * 0.65; }
+  if (d.x < pad) { d.x = pad; d.vx = Math.abs(d.vx) * 0.65; bounceIntensity = Math.max(bounceIntensity, 0.35); }
+  if (d.x > width - pad) { d.x = width - pad; d.vx = -Math.abs(d.vx) * 0.65; bounceIntensity = Math.max(bounceIntensity, 0.35); }
+  if (d.y < pad + 30) { d.y = pad + 30; d.vy = Math.abs(d.vy) * 0.65; bounceIntensity = Math.max(bounceIntensity, 0.35); }
+  if (d.y > height - pad - 90) { d.y = height - pad - 90; d.vy = -Math.abs(d.vy) * 0.65; bounceIntensity = Math.max(bounceIntensity, 0.35); }
 
   if (d.z <= 0) {
     d.z = 0;
     if (Math.abs(d.vz) > 2.2) {
+      bounceIntensity = Math.max(bounceIntensity, Math.min(1, Math.abs(d.vz) / 14));
       d.vz = -d.vz * 0.48;
       d.bounces += 1;
       d.avx *= 0.72;
@@ -68,6 +70,7 @@ export function stepDieBody(d, width, height) {
     d.vx = d.vy = d.vz = d.avx = d.avy = d.avz = 0;
     d.settled = true;
   }
+  return bounceIntensity > 0 ? { bounced: true, intensity: bounceIntensity } : null;
 }
 
 export function drawDie3D(ctx, d) {

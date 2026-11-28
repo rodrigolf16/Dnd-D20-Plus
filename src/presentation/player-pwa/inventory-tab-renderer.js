@@ -2,7 +2,7 @@ import { signed } from '../../domain/shared/formatters.js';
 import { formatWeaponRangeLabel } from '../../domain/combat/attack-rules.js';
 import { rollDice3D } from '../dice3d/dice-tray-overlay.js';
 import { $, showToast } from '../shared/dom.js';
-import { isLiveConnected, pwaState } from './pwa-state.js';
+import { getTurnResources, isLiveConnected, pwaState } from './pwa-state.js';
 import {
   addInventoryItem,
   adjustCoin,
@@ -37,11 +37,22 @@ export function renderInventoryTab(c, onRerender) {
     row.querySelector('b').textContent = `${w.range ? '🏹' : '⚔'} ${w.name} (${signed(w.attack)})`;
     row.querySelector('small').textContent = `${w.damage} · ${formatWeaponRangeLabel(w)}${w.mastery ? ` · ★ ${w.mastery}` : ''}`;
     const btn = row.querySelector('.inv-equip-btn');
-    btn.textContent = equipped ? '✋ En mano' : '🎒 Guardar';
+    btn.textContent = equipped ? '✋ En mano' : '🎒 Equipar';
     btn.classList.toggle('active', equipped);
     btn.addEventListener('click', () => {
-      toggleWeaponEquipped(c, w.name);
-      showToast(equipped ? `${w.name} guardada en mochila` : `${w.name} equipada en mano`, '#playerToast', 2000);
+      const combatRule = $('#invCombatSwapToggle')?.checked !== false;
+      const res = getTurnResources(c);
+      if (!equipped && combatRule) {
+        if (!res.bonus) {
+          showToast('⚠ Ya gastaste tu Acción Adicional este turno para cambiar de arma.', '#playerToast', 2800);
+          return;
+        }
+        toggleWeaponEquipped(c, w.name, { spendBonusAction: true });
+        showToast(`✋ ${w.name} equipada en mano (Acción Adicional gastada)`, '#playerToast', 2500);
+      } else {
+        toggleWeaponEquipped(c, w.name, { spendBonusAction: false });
+        showToast(equipped ? `${w.name} guardada en mochila` : `${w.name} equipada en mano`, '#playerToast', 2000);
+      }
       onRerender();
     });
     eqRoot.append(row);
@@ -119,7 +130,15 @@ export function renderInventoryTab(c, onRerender) {
   renderItemsGroup('#invItemsList', '#invItemsCount', inv.items.filter(x => x.kind !== 'potion'), false);
 }
 
-export function wireInventoryFormEvents(getSelectedChar, onRerender) {
+export function wireInventoryFormEvents(getSelectedChar, onRerender, onSwitchTab) {
+  $('#jumpToInventoryBtn')?.addEventListener('click', () => onSwitchTab?.('inventory'));
+  $('#forceReloadPwaBtn')?.addEventListener('click', async () => {
+    try {
+      if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.map(k => caches.delete(k))); }
+      if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); await Promise.all(regs.map(r => r.unregister())); }
+    } catch {}
+    location.reload();
+  });
   $('#invAddItemForm')?.addEventListener('submit', e => {
     e.preventDefault();
     const c = getSelectedChar();

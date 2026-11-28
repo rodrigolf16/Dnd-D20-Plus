@@ -1,17 +1,25 @@
-import { generateRoomCode, peerIdForCode } from '../../domain/sync/player-payload.js';
-import { getSavedRoomCode, PEER_CONFIG, saveRoomCode } from './peer-config.js';
+import { generateRoomCode, normalizeRoomCode } from '../../domain/sync/player-payload.js';
+import { getSavedRoomCode, saveRoomCode } from './peer-config.js';
+import { MqttWsClient } from './mqtt-ws-client.js';
+
+const CLIENT_STALE_MS = 32000;
 
 export class RondaLiveHost {
   constructor({ getPayload, onStatusChange, onClientMessage }) {
     this.getPayload = getPayload;
     this.onStatusChange = onStatusChange || (() => {});
     this.onClientMessage = onClientMessage || (() => {});
-    this.peer = null;
+    this.mqtt = null;
     this.code = getSavedRoomCode();
     this.status = 'idle';
     this.error = '';
-    this.clients = new Map();
+    this.clients = new Map(); // keyed strictly by deviceId (never duplicates!)
     this.pushTimer = null;
+    this.pruneTimer = null;
+  }
+
+  topicPrefix() {
+    return `ronda20/v2/${normalizeRoomCode(this.code)}`;
   }
 
   isActive() {
@@ -20,9 +28,9 @@ export class RondaLiveHost {
 
   getConnectedClients() {
     return [...this.clients.values()].map(c => ({
-      peerId: c.conn.peer,
+      peerId: c.deviceId,
       characterId: c.characterId || '',
-      characterName: c.characterName || 'Jugador conectando…'
+      characterName: c.characterName || 'Jugador conectado'
     }));
   }
 
@@ -36,110 +44,97 @@ export class RondaLiveHost {
   }
 
   start(explicitCode) {
-    if (typeof window.Peer !== 'function') {
-      this.status = 'error';
-      this.error = 'No se cargó PeerJS localmente (lib/peerjs.min.js).';
-      this.emitStatus();
-      return;
-    }
-
     this.code = explicitCode ? (saveRoomCode(explicitCode) || getSavedRoomCode()) : getSavedRoomCode();
     this.stop(true);
     this.status = 'connecting';
     this.error = '';
     this.emitStatus();
 
-    const peer = new window.Peer(peerIdForCode(this.code), PEER_CONFIG);
-    this.peer = peer;
-
-    peer.on('open', () => {
-      if (this.peer !== peer) return;
-      this.status = 'open';
-      this.error = '';
-      this.emitStatus();
-    });
-
-    peer.on('connection', conn => {
-      if (this.peer !== peer) return;
-      this.handleConnection(conn);
-    });
-
-    peer.on('disconnected', () => {
-      if (this.peer !== peer || peer.destroyed) return;
-      setTimeout(() => {
-        if (this.peer === peer && !peer.destroyed && peer.disconnected) {
-          try { peer.reconnect(); } catch {}
-        }
-      }, 1500);
-    });
-
-    peer.on('error', err => {
-      if (this.peer !== peer) return;
-      const type = err?.type || '';
-      if (type === 'unavailable-id') {
-        this.code = saveRoomCode(generateRoomCode());
-        this.error = 'Ese código estaba en uso; generando un código nuevo…';
+    const mqtt = new MqttWsClient({
+      clientIdPrefix: `r20dm-${this.code.toLowerCase()}`,
+      onConnect: () => {
+        if (this.mqtt !== mqtt) return;
+        mqtt.subscribe(`${this.topicPrefix()}/c2h`);
+        this.status = 'open';
+        this.error = '';
         this.emitStatus();
-        setTimeout(() => this.start(this.code), 350);
-        return;
+        this.broadcastNow();
+      },
+      onMessage: (_topic, raw) => {
+        if (this.mqtt !== mqtt) return;
+        let msg;
+        try { msg = JSON.parse(raw); } catch { return; }
+        this.handleClientPacket(msg);
+      },
+      onDisconnect: () => {
+        if (this.mqtt !== mqtt) return;
+        this.status = 'connecting';
+        this.error = 'Reconectando con servidor de sala…';
+        this.emitStatus();
       }
-      this.status = 'error';
-      this.error = (type === 'network' || type === 'server-error')
-        ? 'Sin conexión con el servidor de enlace P2P. Revisa tu internet y reintenta.'
-        : (err?.message || 'Error en la conexión P2P.');
-      this.emitStatus();
     });
+
+    this.mqtt = mqtt;
+    mqtt.connect();
+    this.startPruneLoop();
   }
 
-  handleConnection(conn) {
-    const entry = { conn, characterId: '', characterName: 'Celular conectado', connectedAt: Date.now() };
-    this.clients.set(conn.peer, entry);
-    this.emitStatus();
+  startPruneLoop() {
+    clearInterval(this.pruneTimer);
+    this.pruneTimer = setInterval(() => {
+      const now = Date.now();
+      let changed = false;
+      this.clients.forEach((entry, id) => {
+        if (now - entry.lastSeenAt > CLIENT_STALE_MS) {
+          this.clients.delete(id);
+          changed = true;
+        }
+      });
+      if (changed) this.emitStatus();
+    }, 8000);
+  }
 
-    const sendSnapshot = () => {
+  publishToClients(obj) {
+    if (!this.mqtt?.connected) return false;
+    return this.mqtt.publish(`${this.topicPrefix()}/h2c`, obj);
+  }
+
+  handleClientPacket(msg) {
+    if (!msg || typeof msg !== 'object') return;
+    const deviceId = String(msg.deviceId || '').trim();
+    if (!deviceId) return;
+
+    if (msg.type === 'BYE') {
+      if (this.clients.delete(deviceId)) this.emitStatus();
+      return;
+    }
+
+    const prev = this.clients.get(deviceId);
+    const charId = String(msg.characterId || prev?.characterId || '');
+    const charName = String(msg.characterName || prev?.characterName || 'Jugador conectado');
+    const changed = !prev || prev.characterName !== charName || prev.characterId !== charId;
+    this.clients.set(deviceId, { deviceId, characterId: charId, characterName: charName, lastSeenAt: Date.now() });
+    if (changed) this.emitStatus();
+
+    if (msg.type === 'PING') {
+      this.publishToClients({ type: 'PONG', deviceId, ts: msg.ts || Date.now() });
+      return;
+    }
+    if (msg.type === 'HELLO' || msg.type === 'REQUEST_SYNC') {
       const payload = this.getPayload();
-      if (payload && conn.open) {
-        try { conn.send({ type: 'PLAYER_SYNC', payload }); } catch {}
-      }
-    };
-
-    conn.on('open', () => { sendSnapshot(); this.emitStatus(); });
-    conn.on('data', msg => {
-      if (!msg || typeof msg !== 'object') return;
-      if (msg.type === 'PING') {
-        if (conn.open) { try { conn.send({ type: 'PONG', ts: msg.ts || Date.now() }); } catch {} }
-        return;
-      }
-      if (msg.type === 'HELLO') {
-        entry.characterId = String(msg.characterId || '');
-        entry.characterName = String(msg.characterName || 'Celular conectado');
-        this.emitStatus();
-        sendSnapshot();
-      } else if (msg.type === 'REQUEST_SYNC') {
-        sendSnapshot();
-      } else if (['PLAYER_ACTION', 'PLAYER_END_TURN', 'PLAYER_PREVIEW', 'PLAYER_DICE_ROLL', 'PLAYER_INVENTORY'].includes(msg.type)) {
-        this.onClientMessage(msg, {
-          peerId: conn.peer,
-          characterId: entry.characterId,
-          characterName: entry.characterName
-        });
-      }
-    });
-
-    const cleanup = () => { this.clients.delete(conn.peer); this.emitStatus(); };
-    conn.on('close', cleanup);
-    conn.on('error', cleanup);
+      if (payload) this.publishToClients({ type: 'PLAYER_SYNC', targetDeviceId: deviceId, payload });
+      return;
+    }
+    if (['PLAYER_ACTION', 'PLAYER_END_TURN', 'PLAYER_PREVIEW', 'PLAYER_DICE_ROLL', 'PLAYER_INVENTORY'].includes(msg.type)) {
+      this.onClientMessage(msg, { peerId: deviceId, characterId: charId, characterName: charName });
+    }
   }
 
   broadcastNow() {
-    if (this.status !== 'open' || this.clients.size === 0) return;
+    if (this.status !== 'open' || !this.mqtt?.connected) return;
     const payload = this.getPayload();
     if (!payload) return;
-    this.clients.forEach(({ conn }) => {
-      if (conn.open) {
-        try { conn.send({ type: 'PLAYER_SYNC', payload }); } catch {}
-      }
-    });
+    this.publishToClients({ type: 'PLAYER_SYNC', payload });
   }
 
   broadcastThrottled() {
@@ -147,7 +142,7 @@ export class RondaLiveHost {
     this.pushTimer = setTimeout(() => {
       this.pushTimer = null;
       this.broadcastNow();
-    }, 240);
+    }, 220);
   }
 
   regenerateCode() {
@@ -160,13 +155,14 @@ export class RondaLiveHost {
 
   stop(silent = false) {
     clearTimeout(this.pushTimer);
+    clearInterval(this.pruneTimer);
     this.pushTimer = null;
-    this.clients.forEach(({ conn }) => { try { conn.close(); } catch {} });
+    this.pruneTimer = null;
     this.clients.clear();
-    if (this.peer) {
-      const old = this.peer;
-      this.peer = null;
-      try { old.destroy(); } catch {}
+    if (this.mqtt) {
+      const old = this.mqtt;
+      this.mqtt = null;
+      old.close();
     }
     this.status = 'idle';
     this.error = '';
