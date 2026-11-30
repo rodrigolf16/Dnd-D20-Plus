@@ -72,12 +72,11 @@
   height: 36px;
   min-width: 0;
   background: #10130f;
-  border: 1px solid #3d4736;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   padding: 0 9px;
   color: #edf1e4;
   font-size: 13px;
-  outline: 0;
 }
 
 .result-input-row input:focus {
@@ -150,12 +149,12 @@
 .physical-inline-input input {
   height: 36px;
   background: #10130f;
-  border: 1px solid #44503b;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   padding: 0 10px;
   color: #eef2e5;
   font: 600 14px var(--mono);
-  outline: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .physical-inline-input input:focus {

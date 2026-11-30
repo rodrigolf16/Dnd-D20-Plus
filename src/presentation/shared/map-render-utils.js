@@ -59,3 +59,34 @@ export function drawFogStrokePath(ctx, st) {
     ctx.stroke();
   }
 }
+
+const STATUS_ICON_LABELS = [
+  ['🔥', 'Luz / Antorcha'],
+  ['⚡', 'Furia'],
+  ['✧', 'Concentración'],
+  ['◎', 'Marca'],
+  ['!', 'Estado activo'],
+  ['👻', 'Invisible en sombras'],
+  ['☠', 'Caído'],
+  ['🌑', 'En oscuridad'],
+  ['◌', 'Oculto (solo DM)']
+];
+
+export function renderMapStatusLegend(containerEl, activeIcons) {
+  if (!containerEl) return;
+  containerEl.replaceChildren();
+  const entries = STATUS_ICON_LABELS.filter(([ico]) => activeIcons && activeIcons.has(ico));
+  containerEl.hidden = entries.length === 0;
+  entries.forEach(([ico, label]) => {
+    const item = document.createElement('span');
+    item.className = 'status-legend-item';
+    const badge = document.createElement('i');
+    badge.className = 'status-legend-ico';
+    badge.setAttribute('aria-hidden', 'true');
+    badge.textContent = ico;
+    const text = document.createElement('span');
+    text.textContent = label;
+    item.append(badge, text);
+    containerEl.append(item);
+  });
+}

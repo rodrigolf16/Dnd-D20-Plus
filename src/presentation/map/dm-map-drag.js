@@ -14,81 +14,19 @@ import { inspectCombatant } from '../../application/use-cases/turn-flow.js';
 import { $ } from '../shared/dom.js';
 import { calcGridDistanceMeters, clientToStageCoords, snapCoord } from './dm-map-viewport.js';
 import { isMapTargetingActive } from './dm-map-range-overlay.js';
+import { refreshDmDungeonFogThrottled } from './dm-dungeon-fog.js';
+import { handlePinPickTargetClick, isPinInteractionPickActive } from './dm-map-pin-pick.js';
 
-export function attachReserveDrag(el, combatant, tok) {
-  el.addEventListener('pointerdown', e => {
-    if (e.button !== 0 || e.target.closest('button')) return;
-    e.preventDefault();
-    el.setPointerCapture(e.pointerId);
-    el.classList.add('dragging-reserve');
-
-    const vp = $('#mapViewport');
-    const ghost = document.createElement('div');
-    ghost.className = 'reserve-drag-ghost';
-    if (combatant.avatar) {
-      const img = document.createElement('img');
-      img.src = combatant.avatar;
-      img.alt = combatant.name;
-      img.onerror = () => { img.remove(); ghost.textContent = combatant.name.slice(0, 1).toUpperCase(); };
-      ghost.append(img);
-    } else {
-      ghost.textContent = combatant.name.slice(0, 1).toUpperCase();
-    }
-    const lbl = document.createElement('span');
-    lbl.textContent = combatant.name;
-    ghost.append(lbl);
-    ghost.style.left = `${e.clientX}px`;
-    ghost.style.top = `${e.clientY}px`;
-    document.body.append(ghost);
-
-    const isOverViewport = (cx, cy) => {
-      if (!vp) return false;
-      const r = vp.getBoundingClientRect();
-      return cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom;
-    };
-
-    const onMove = ev => {
-      ghost.style.left = `${ev.clientX}px`;
-      ghost.style.top = `${ev.clientY}px`;
-      vp?.classList.toggle('drop-ready', isOverViewport(ev.clientX, ev.clientY));
-    };
-
-    const onUp = ev => {
-      el.classList.remove('dragging-reserve');
-      vp?.classList.remove('drop-ready');
-      try { el.releasePointerCapture(ev.pointerId); } catch {}
-      el.removeEventListener('pointermove', onMove);
-      el.removeEventListener('pointerup', onUp);
-      el.removeEventListener('pointercancel', onUp);
-      ghost.remove();
-
-      if (isOverViewport(ev.clientX, ev.clientY) && tok) {
-        const m = getState().map;
-        const raw = clientToStageCoords(ev.clientX, ev.clientY);
-        let pt = clampToStage(raw.x, raw.y, m);
-        if (m.snap) {
-          pt = clampToStage(snapCoord(pt.x, m.gridSize, tok.size || 1), snapCoord(pt.y, m.gridSize, tok.size || 1), m);
-        }
-        const reveal = $('#mapRevealOnDropCheck') ? $('#mapRevealOnDropCheck').checked : true;
-        tok.x = pt.x;
-        tok.y = pt.y;
-        tok.staged = false;
-        tok.hidden = !reveal;
-        saveState('all');
-        emitToast(reveal
-          ? `${combatant.name} ubicado en el mapa (visible si está en visión)`
-          : `${combatant.name} ubicado en el mapa (oculto · solo DM)`);
-      }
-    };
-
-    el.addEventListener('pointermove', onMove);
-    el.addEventListener('pointerup', onUp);
-    el.addEventListener('pointercancel', onUp);
-  });
-}
+export { attachReserveDrag } from './dm-map-reserve-drag.js';
 
 export function attachTokenDrag(el, combatant, tok) {
   el.addEventListener('pointerdown', e => {
+    if (e.button === 0 && isPinInteractionPickActive()) {
+      e.preventDefault();
+      e.stopPropagation();
+      handlePinPickTargetClick(combatant, e.clientX, e.clientY);
+      return;
+    }
     if (uiState.mapTool !== 'pan' || e.button !== 0) return;
     e.stopPropagation();
     el.setPointerCapture(e.pointerId);
@@ -113,6 +51,7 @@ export function attachTokenDrag(el, combatant, tok) {
       const badge = $('#mapDragDistance');
       badge.hidden = false;
       badge.textContent = `${combatant.name}: ${formatMeters(dist.meters)} m (${dist.squares} casillas)`;
+      refreshDmDungeonFogThrottled(getState());
       broadcastStateThrottled();
     };
 
@@ -133,7 +72,6 @@ export function attachTokenDrag(el, combatant, tok) {
           emitToast(`Objetivo marcado: ${combatant.name}`);
           return;
         }
-        uiState.mapCombat.sideTab = 'summary';
         inspectCombatant(combatant.id);
         return;
       }

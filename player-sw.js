@@ -1,5 +1,5 @@
-// Service Worker para Ronda 2.0 — Guía Móvil de Jugadores (network-first siempre fresco)
-const CACHE_NAME = 'ronda-player-v6';
+// Service Worker para Ronda — Guía Móvil de Jugadores (network-first siempre fresco)
+const CACHE_NAME = 'ronda-player-v9';
 const ASSETS = [
   './player.html',
   './player-manifest.webmanifest',
@@ -30,7 +30,6 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Always bypass browser HTTP cache when online so phones get GitHub Pages updates immediately
   event.respondWith(
     fetch(req, { cache: 'no-store' })
       .then(res => {

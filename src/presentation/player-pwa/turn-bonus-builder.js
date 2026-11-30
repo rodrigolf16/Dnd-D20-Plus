@@ -63,7 +63,7 @@ export function buildBonusMoves(c, res, attackWeapons) {
       title: 'Acción astuta',
       costLabel: 'Adicional',
       preview: 'Correr / Destrabar / Esconder',
-      desc: 'Usa tu acción adicional para Correr, Destrabarse o Esconderte (Sigilo CD 15 → Invisible).',
+      desc: 'Usá tu acción adicional para Correr, Destrabarte o Esconderte (Sigilo CD 15 → Invisible).',
       available: res.bonus
     });
   }

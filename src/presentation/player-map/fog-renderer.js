@@ -3,6 +3,7 @@ import { drawFogStrokePath } from '../shared/map-render-utils.js';
 
 let exploredCanvas = null;
 let exploredMapKey = '';
+let lightMaskCanvas = null;
 
 function ensureExploredCanvas(w, h, mapKey) {
   if (!exploredCanvas || exploredCanvas.width !== w || exploredCanvas.height !== h || exploredMapKey !== mapKey) {
@@ -11,6 +12,17 @@ function ensureExploredCanvas(w, h, mapKey) {
     exploredCanvas.height = h;
     exploredMapKey = mapKey;
   }
+}
+
+function ensureLightMaskCanvas(w, h) {
+  if (!lightMaskCanvas || lightMaskCanvas.width !== w || lightMaskCanvas.height !== h) {
+    lightMaskCanvas = document.createElement('canvas');
+    lightMaskCanvas.width = w;
+    lightMaskCanvas.height = h;
+  }
+  const lctx = lightMaskCanvas.getContext('2d');
+  lctx.clearRect(0, 0, w, h);
+  return lctx;
 }
 
 function clipSourcePolygon(ctx, s) {
@@ -25,6 +37,36 @@ function clipSourcePolygon(ctx, s) {
   return true;
 }
 
+function paintVisionSourcesOnMask(lctx, sources, gs) {
+  sources.forEach(s => {
+    if (s.dimPx <= 0) {
+      if (s.selfOnly) {
+        const selfR = Math.max(14, Math.round(gs * (s.tokenSize || 1) * 0.48));
+        const g = lctx.createRadialGradient(s.x, s.y, selfR * 0.35, s.x, s.y, selfR);
+        g.addColorStop(0, 'rgba(255,255,255,0.78)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        lctx.fillStyle = g;
+        lctx.beginPath();
+        lctx.arc(s.x, s.y, selfR, 0, Math.PI * 2);
+        lctx.fill();
+      }
+      return;
+    }
+    lctx.save();
+    clipSourcePolygon(lctx, s);
+    const innerR = Math.max(4, Math.min(s.brightPx || s.dimPx * 0.45, s.dimPx * 0.85));
+    const grad = lctx.createRadialGradient(s.x, s.y, innerR * 0.65, s.x, s.y, s.dimPx);
+    grad.addColorStop(0, s.isDarkvisionOnly ? 'rgba(255,255,255,0.9)' : 'rgba(255,255,255,1)');
+    grad.addColorStop(0.68, s.isDarkvisionOnly ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.92)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    lctx.fillStyle = grad;
+    lctx.beginPath();
+    lctx.arc(s.x, s.y, s.dimPx, 0, Math.PI * 2);
+    lctx.fill();
+    lctx.restore();
+  });
+}
+
 export function renderFogOfWar(st, sources) {
   const canvas = $('#playerFogCanvas');
   const m = st.map;
@@ -37,88 +79,53 @@ export function renderFogOfWar(st, sources) {
 
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0, 0, w, h);
-
   if (m.fogEnabled === false) return;
 
   const light = m.lighting || 'day';
+  const isDungeon = !!m.dmDungeonVision;
   const walls = Array.isArray(m.walls) ? m.walls : [];
   const fogStrokes = Array.isArray(m.fogStrokes) ? m.fogStrokes : [];
-  const hasAutoFog = light !== 'day' || !!m.fogInDaylight || walls.length > 0;
-
+  const hasAutoFog = isDungeon || light !== 'day' || !!m.fogInDaylight || walls.length > 0;
   if (!hasAutoFog && !fogStrokes.length) return;
 
   if (hasAutoFog) {
-    const mapKey = `${w}x${h}:${m.rotation || 0}:${(m.bgImage || '').slice(0, 40)}:${m.fogResetStamp || 0}`;
-    ensureExploredCanvas(w, h, mapKey);
+    const gs = m.gridSize || 56;
+    const lctx = ensureLightMaskCanvas(w, h);
+    paintVisionSourcesOnMask(lctx, sources, gs);
 
-    if (m.fogMemory) {
+    const useMemory = isDungeon && m.fogMemory !== false;
+    if (useMemory) {
+      const mapKey = `${w}x${h}:${m.rotation || 0}:${(m.bgImage || '').slice(0, 40)}:${m.fogResetStamp || 0}`;
+      ensureExploredCanvas(w, h, mapKey);
       const ectx = exploredCanvas.getContext('2d');
-      ectx.fillStyle = '#ffffff';
-      sources.forEach(s => {
-        if (s.dimPx <= 0) return;
-        ectx.save();
-        clipSourcePolygon(ectx, s);
-        ectx.beginPath();
-        ectx.arc(s.x, s.y, s.dimPx, 0, Math.PI * 2);
-        ectx.fill();
-        ectx.restore();
-      });
+      ectx.drawImage(lightMaskCanvas, 0, 0);
     }
 
-    const fogAlpha = light === 'day' ? 0.9 : light === 'dim' ? 0.66 : light === 'night' ? 0.94 : 0.985;
+    const fogAlpha = isDungeon ? 0.985 : (light === 'day' ? 0.56 : light === 'dim' ? 0.6 : 0.66);
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = `rgba(6, 8, 7, ${fogAlpha})`;
     ctx.fillRect(0, 0, w, h);
 
-    if (m.fogMemory) {
+    if (useMemory) {
+      ctx.save();
       ctx.globalCompositeOperation = 'destination-out';
-      ctx.globalAlpha = light === 'darkness' ? 0.25 : 0.36;
+      ctx.globalAlpha = light === 'darkness' ? 0.34 : 0.42;
+      ctx.filter = 'blur(6px)';
       ctx.drawImage(exploredCanvas, 0, 0);
-      ctx.globalAlpha = 1;
+      ctx.restore();
     }
 
+    // Soft feathered carving eliminates harsh jagged cutouts and produces natural cave lighting
+    ctx.save();
     ctx.globalCompositeOperation = 'destination-out';
-    const gs = m.gridSize || 56;
-    sources.forEach(s => {
-      if (s.dimPx <= 0) {
-        if (s.selfOnly) {
-          // 0m darkvision in total darkness: keep only the token's own disc faintly visible (never a 3x3 area!)
-          const selfR = Math.max(14, Math.round(gs * (s.tokenSize || 1) * 0.44));
-          ctx.save();
-          const grad = ctx.createRadialGradient(s.x, s.y, selfR * 0.45, s.x, s.y, selfR);
-          grad.addColorStop(0, 'rgba(0,0,0,0.68)');
-          grad.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(s.x, s.y, selfR, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-        return;
-      }
-      ctx.save();
-      clipSourcePolygon(ctx, s);
-      if (light === 'day' && walls.length) {
-        ctx.fillStyle = 'rgba(0,0,0,1)';
-        ctx.fillRect(0, 0, w, h);
-      } else {
-        const innerR = Math.max(4, Math.min(s.brightPx || s.dimPx * 0.35, s.dimPx * 0.92));
-        const grad = ctx.createRadialGradient(s.x, s.y, innerR * 0.72, s.x, s.y, s.dimPx);
-        grad.addColorStop(0, s.isDarkvisionOnly ? 'rgba(0,0,0,0.86)' : 'rgba(0,0,0,1)');
-        grad.addColorStop(0.68, s.isDarkvisionOnly ? 'rgba(0,0,0,0.72)' : 'rgba(0,0,0,0.92)');
-        grad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.dimPx, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-    });
+    ctx.filter = 'blur(9px)';
+    ctx.drawImage(lightMaskCanvas, 0, 0);
+    ctx.restore();
 
     ctx.globalCompositeOperation = 'source-over';
     if (light === 'night' || light === 'darkness') {
       sources.forEach(s => {
-        if (!s.hasCarriedLight) return;
+        if (!s.hasCarriedLight || s.dimPx <= 0) return;
         ctx.save();
         clipSourcePolygon(ctx, s);
         const warm = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.dimPx);

@@ -8,3 +8,8 @@
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Skills UI/UX descargadas de terceros (uso local)
+.agents/ui-ux-skills/
+.agents/skills/*
+!.agents/skills/clean-architecture/

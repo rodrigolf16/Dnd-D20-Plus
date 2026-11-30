@@ -1,20 +1,33 @@
 import { formatMeters } from '../../domain/shared/formatters.js';
 import { getMapHeightMeters, getMapWidthMeters, setMapWidthMeters } from '../../domain/map/map-scale.js';
 import { rotateMap90 } from '../../domain/map/map-rotation.js';
-import { clampToStage } from '../../domain/map/map-geometry.js';
-import { openDmMapTab, openPlayerMapTab } from '../../infrastructure/extension/chrome-bridge.js';
+import { weldNearbyWallEndpoints } from '../../domain/map/wall-geometry.js';
+import { openPlayerMapTab } from '../../infrastructure/extension/chrome-bridge.js';
 import { broadcastStateThrottled, emitToast, getState, notify, saveState, uiState } from '../../application/store/encounter-store.js';
-import { addMapMarker, realignPlacedTokens, syncPlayerCamera } from '../../application/use-cases/map-actions.js';
-import { $, closeDialog, openDialog } from '../shared/dom.js';
+import { realignPlacedTokens } from '../../application/use-cases/map-actions.js';
+import { cyclePlayerTurnsPanel, fitPlayerCamera, syncPlayerCamera } from '../../application/use-cases/tv-remote-actions.js';
+import { $ } from '../shared/dom.js';
 import { applyGridOverlayStyle } from '../shared/map-render-utils.js';
 import { wireBgBoxDragAndResize, wireBgImageUploadAndControls } from './dm-map-bg-editor.js';
+import { wireMapMarkerInlineForm } from './dm-map-marker-inline.js';
 import { wireViewportPointerAndWheel } from './dm-map-pointer-tools.js';
+import { initMapPrepController } from './dm-map-prep-controller.js';
+import { initMapTurnsPanelEvents } from './dm-map-turns-panel.js';
 import { fitMapToViewport, setMapTool, zoomMapAroundCenter } from './dm-map-viewport.js';
+import { resetWallDraft, undoLastWallSegmentOrCurve } from './dm-map-wall-tool.js';
+import { autoDetectWallsFromMapImage } from './dm-map-wall-auto.js';
+import { initMapPresetsUi } from './dm-map-presets-ui.js';
+import { initMapContextMenu } from './dm-map-context-menu.js';
 
 export function initDmMapController() {
   wireBgBoxDragAndResize();
   wireBgImageUploadAndControls();
+  wireMapMarkerInlineForm();
   wireViewportPointerAndWheel();
+  initMapPrepController();
+  initMapTurnsPanelEvents();
+  initMapPresetsUi();
+  initMapContextMenu();
 
   const handleRotate = clockwise => {
     const m = getState().map;
@@ -28,6 +41,8 @@ export function initDmMapController() {
 
   $('#mapClearBgBtn').addEventListener('click', () => {
     const m = getState().map;
+    if (!m.bgImage) return;
+    if (!confirm('¿Quitar la imagen de fondo del mapa?')) return;
     m.bgImage = ''; m.bgScale = 1; m.bgOffsetX = 0; m.bgOffsetY = 0;
     m.width = 1280; m.height = 840; m.natWidth = 1280; m.natHeight = 840; m.rotation = 0;
     if (uiState.mapTool === 'edit-bg') uiState.mapTool = 'pan';
@@ -90,19 +105,33 @@ export function initDmMapController() {
   $('#mapResetViewBtn').addEventListener('click', () => { fitMapToViewport(); saveState(); });
   $('#mapMeasureBtn').addEventListener('click', () => setMapTool('measure'));
 
-  $('#mapWallDrawBtn')?.addEventListener('click', () => setMapTool('wall'));
-  $('#mapWallEraseBtn')?.addEventListener('click', () => setMapTool('wall-erase'));
-  $('#mapWallUndoBtn')?.addEventListener('click', () => {
+  $('#mapWallAutoBtn')?.addEventListener('click', () => {
+    resetWallDraft();
+    autoDetectWallsFromMapImage($('#mapWallAutoThreshold')?.value || 28);
+  });
+  $('#mapWallAutoThreshold')?.addEventListener('input', e => {
+    if ($('#mapWallAutoThresholdVal')) $('#mapWallAutoThresholdVal').textContent = String(e.target.value);
+  });
+  $('#mapWallFreehandBtn')?.addEventListener('click', () => { resetWallDraft(); setMapTool('wall-freehand'); });
+  $('#mapWallDrawBtn')?.addEventListener('click', () => { resetWallDraft(); setMapTool('wall'); });
+  $('#mapWallCurveBtn')?.addEventListener('click', () => { resetWallDraft(); setMapTool('wall-curve'); });
+  $('#mapWallEraseBtn')?.addEventListener('click', () => { resetWallDraft(); setMapTool('wall-erase'); });
+  $('#mapWallWeldBtn')?.addEventListener('click', () => {
     const m = getState().map;
-    if (!m.walls?.length) { emitToast('No hay paredes para deshacer'); return; }
-    m.walls.pop();
+    const count = weldNearbyWallEndpoints(m.walls || [], 14);
+    if (!count) { emitToast('No se encontraron huecos cercanos para soldar'); return; }
     saveState('map');
-    emitToast('Última pared eliminada');
+    emitToast(`🔗 ${count} ${count === 1 ? 'esquina soldada' : 'esquinas soldadas'} sin fugas de visión`);
+  });
+  $('#mapWallUndoBtn')?.addEventListener('click', () => {
+    resetWallDraft();
+    undoLastWallSegmentOrCurve();
   });
   $('#mapWallClearBtn')?.addEventListener('click', () => {
     const m = getState().map;
     if (!m.walls?.length) return;
     if (!confirm(`¿Eliminar las ${m.walls.length} paredes del mapa?`)) return;
+    resetWallDraft();
     m.walls = [];
     saveState('map');
     emitToast('Todas las paredes eliminadas');
@@ -129,32 +158,6 @@ export function initDmMapController() {
 
   $('#mapResetPinsBtn').addEventListener('click', realignPlacedTokens);
 
-  const openNewMarker = () => {
-    $('#markerLabelInput').value = '';
-    $('#markerIconSelect').value = '📍';
-    $('#markerColorSelect').value = '#d3b878';
-    $('#markerDmOnlyCheck').checked = false;
-    openDialog($('#mapMarkerDialog'));
-  };
-  $('#mapAddMarkerBtn').addEventListener('click', openNewMarker);
-  $('#mapAddMarkerSideBtn').addEventListener('click', openNewMarker);
-  $('#saveMapMarkerBtn').addEventListener('click', () => {
-    const m = getState().map;
-    const vp = $('#mapViewport');
-    const center = vp && vp.clientWidth
-      ? clampToStage((vp.clientWidth / 2 - m.panX) / m.zoom, (vp.clientHeight / 2 - m.panY) / m.zoom, m)
-      : { x: m.width / 2, y: m.height / 2 };
-    addMapMarker({
-      label: $('#markerLabelInput').value.trim() || 'Punto de interés',
-      icon: $('#markerIconSelect').value,
-      color: $('#markerColorSelect').value,
-      dmOnly: $('#markerDmOnlyCheck').checked,
-      x: center.x,
-      y: center.y
-    });
-    closeDialog($('#mapMarkerDialog'));
-  });
-
   $('#mapLightingSelect').addEventListener('change', e => {
     getState().map.lighting = e.target.value;
     saveState('map');
@@ -162,6 +165,15 @@ export function initDmMapController() {
   });
   $('#mapFogToggle').addEventListener('change', e => { getState().map.fogEnabled = e.target.checked; saveState('map'); });
   $('#mapFogMemoryToggle').addEventListener('change', e => { getState().map.fogMemory = e.target.checked; saveState(); });
+  const setDungeonVision = on => {
+    getState().map.dmDungeonVision = !!on;
+    saveState('map');
+    emitToast(on
+      ? '🏰 Modo Mazmorra: lo no recorrido queda desconocido y lo ya pasado queda explorado'
+      : 'Modo normal: lo que está fuera de visión o detrás de paredes queda oscurecido pero visible');
+  };
+  $('#mapDungeonVisionBtn')?.addEventListener('click', () => setDungeonVision(!getState().map.dmDungeonVision));
+  $('#mapDmDungeonToggle')?.addEventListener('change', e => setDungeonVision(e.target.checked));
   $('#mapShowVisionRingsToggle').addEventListener('change', e => { getState().map.showVisionRings = e.target.checked; saveState('map'); });
   $('#mapShowEnemyVisionToggle')?.addEventListener('change', e => { getState().map.showEnemyVisionRings = e.target.checked; saveState('map'); });
   $('#mapResetFogBtn').addEventListener('click', () => {
@@ -170,23 +182,12 @@ export function initDmMapController() {
     emitToast('Niebla de guerra reiniciada en la pantalla de jugadores');
   });
 
-  $('#syncPlayerCameraBtn').addEventListener('click', syncPlayerCamera);
-  $('#openPlayerMapBtn').addEventListener('click', () => {
+  $('#syncPlayerCameraBtn')?.addEventListener('click', syncPlayerCamera);
+  $('#fitPlayerCameraBtn')?.addEventListener('click', fitPlayerCamera);
+  $('#togglePlayerTurnsBtn')?.addEventListener('click', cyclePlayerTurnsPanel);
+  $('#openPlayerMapBtn')?.addEventListener('click', () => {
     saveState();
     openPlayerMapTab();
     emitToast('Abriendo Pantalla de Jugadores (con Niebla de Guerra)…');
-  });
-  $('#openDmMapTabBtn').addEventListener('click', () => {
-    saveState();
-    openDmMapTab();
-  });
-
-  $('#mapSideTabSummary')?.addEventListener('click', () => {
-    uiState.mapCombat.sideTab = 'summary';
-    notify('map');
-  });
-  $('#mapSideTabTools')?.addEventListener('click', () => {
-    uiState.mapCombat.sideTab = 'mapTools';
-    notify('map');
   });
 }

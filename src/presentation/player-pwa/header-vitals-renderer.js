@@ -1,7 +1,35 @@
 import { formatMeters, signed } from '../../domain/shared/formatters.js';
-import { getLevel } from '../../domain/combat/combatant-stats.js';
+import { getAbilityMod, getLevel, getSkillBonus } from '../../domain/combat/combatant-stats.js';
 import { $, showToast } from '../shared/dom.js';
 import { isLiveConnected, pwaState } from './pwa-state.js';
+
+function renderResourceChip(sel, available, synced) {
+  const el = $(sel);
+  if (!el) return;
+  el.classList.toggle('used', !available);
+  el.setAttribute('aria-disabled', synced ? 'true' : 'false');
+  const mark = el.querySelector('.res-mark');
+  if (mark) mark.textContent = available ? '✓' : '✕';
+}
+
+function buildConditionBadges(c, res) {
+  const badges = [];
+  if (c.hp <= 0) {
+    const ds = c.deathSaves || { successes: 0, failures: 0, stable: false };
+    badges.push({ text: `☠ 0 PG · Salv. Muerte: ${ds.successes}✓ / ${ds.failures}✕${ds.stable ? ' (Estable)' : ''}`, cls: 'rage' });
+  }
+  if (c.heroicInspiration) badges.push({ text: '★ Inspiración Heroica', cls: 'conc' });
+  if (c.exhaustion > 0) badges.push({ text: `😮‍💨 Cansancio Nv.${c.exhaustion} (-${c.exhaustion * 2} d20)`, cls: 'rage' });
+  if (c.raging) badges.push({ text: '🔥 En Furia (sin conjuros)', cls: 'rage' });
+  if (c.largeFormActive) badges.push({ text: '⬆ Forma grande (2×2)', cls: 'conc' });
+  if (c.wildShaped) badges.push({ text: '🐺 Forma salvaje', cls: 'conc' });
+  if (c.markedTargetName) badges.push({ text: `◎ Marca: ${c.markedTargetName}`, cls: '' });
+  if (c.concentration?.spell) badges.push({ text: `✦ Conc.: ${c.concentration.spell}`, cls: 'conc' });
+  if (c.steadyAimActive) badges.push({ text: '🎯 Puntería certera', cls: '' });
+  if (res.spellSlotSpent) badges.push({ text: '✧ Espacio 1/turno usado (solo trucos)', cls: 'conc' });
+  (c.conditions || []).forEach(cond => badges.push({ text: cond, cls: '' }));
+  return badges;
+}
 
 export function renderPlayerHeaderAndVitals(c, res) {
   $('#topCharName').textContent = c.name;
@@ -25,27 +53,23 @@ export function renderPlayerHeaderAndVitals(c, res) {
   }
 
   const turnBanner = $('#turnBanner');
+  const turnSub = $('#turnBannerSub');
   const payload = pwaState.livePayload;
   if (payload && payload.activeTurnId) {
     const isMine = payload.activeTurnId === c.id;
-    turnBanner.hidden = false;
-    turnBanner.classList.toggle('is-my-turn', isMine);
+    const showTopBanner = isMine || !!payload.paused;
+    turnBanner.hidden = !showTopBanner;
+    turnBanner.classList.toggle('is-my-turn', isMine && !payload.paused);
     $('#turnBannerBadge').textContent = `RONDA ${payload.round || 1}`;
-    $('#turnBannerTitle').textContent = isMine
-      ? '⚔ ¡ES TU TURNO!'
-      : `⏳ Turno de ${payload.activeTurnName || 'otro combatiente'}`;
-    $('#turnBannerSub').textContent = payload.paused
-      ? 'Encuentro en pausa por el DM'
-      : isMine
-        ? 'Tocá un movimiento abajo para ver exactamente qué dados físicos agarrar.'
-        : res.reaction
-          ? 'Tu Reacción está lista si ocurre algo fuera de tu turno.'
-          : 'Reacción ya usada hasta tu próximo turno.';
+    $('#turnBannerTitle').textContent = payload.paused
+      ? '⏸ Encuentro en pausa'
+      : '⚔ ¡Es tu turno!';
+    turnSub.hidden = !payload.paused;
+    turnSub.textContent = payload.paused ? 'El DM está preparando la escena.' : '';
 
     const turnKey = `${payload.round}:${payload.activeTurnId}`;
     if (isMine && turnKey !== pwaState.lastNotifiedTurnKey && isLiveConnected()) {
       pwaState.lastNotifiedTurnKey = turnKey;
-      pwaState.planAhead = false;
       if (navigator.vibrate) {
         try { navigator.vibrate([120, 60, 120]); } catch {}
       }
@@ -61,44 +85,39 @@ export function renderPlayerHeaderAndVitals(c, res) {
   const hpBar = $('#pHpBar');
   hpBar.style.width = `${pct}%`;
   hpBar.className = 'hp-fill' + (pct <= 25 ? ' hp-low' : pct <= 55 ? ' hp-mid' : '');
-  $('#pStatAc').textContent = c.ac ?? '—';
-  $('#pStatSpeed').textContent = `${formatMeters(c.speed || 9, true)} m`;
-  $('#pStatInit').textContent = signed(c.initiative || 0);
+
+  const acEl = $('#pStatAc');
+  if (acEl) acEl.textContent = c.ac ?? '—';
+  const spdEl = $('#pStatSpeed');
+  if (spdEl) spdEl.textContent = `${formatMeters(c.speed || 9, true)} m`;
+  const initEl = $('#pStatInit');
+  if (initEl) initEl.textContent = signed(c.initiative || 0);
+  const ppEl = $('#pStatPp');
+  if (ppEl) {
+    const perc = getSkillBonus(c, 'Percepción') ?? c.perception ?? getAbilityMod(c, 'Sab');
+    ppEl.textContent = String(10 + (Number(perc) || 0));
+  }
 
   const condWrap = $('#pConditionPills');
   condWrap.replaceChildren();
-  const badges = [];
-  if (c.hp <= 0) {
-    const ds = c.deathSaves || { successes: 0, failures: 0, stable: false };
-    badges.push({ text: `☠ 0 PG · Salv. Muerte: ${ds.successes}✓ / ${ds.failures}✕${ds.stable ? ' (Estable)' : ''}`, cls: 'rage' });
-  }
-  if (c.heroicInspiration) badges.push({ text: '★ Inspiración Heroica', cls: 'conc' });
-  if (c.exhaustion > 0) badges.push({ text: `😮‍💨 Cansancio Nv.${c.exhaustion} (-${c.exhaustion * 2} d20)`, cls: 'rage' });
-  if (c.raging) badges.push({ text: '🔥 En Furia (sin conjuros)', cls: 'rage' });
-  if (c.largeFormActive) badges.push({ text: '⬆ Forma grande (2×2)', cls: 'conc' });
-  if (c.wildShaped) badges.push({ text: '🐺 Forma salvaje (Luna)', cls: 'conc' });
-  if (c.markedTargetName) badges.push({ text: `◎ Marca: ${c.markedTargetName}`, cls: '' });
-  if (c.concentration?.spell) badges.push({ text: `✦ Conc.: ${c.concentration.spell}`, cls: 'conc' });
-  if (c.steadyAimActive) badges.push({ text: '🎯 Puntería certera', cls: '' });
-  if (res.spellSlotSpent) badges.push({ text: '✧ Espacio 1/turno usado (solo trucos/gratis)', cls: 'conc' });
-  (c.conditions || []).forEach(cond => badges.push({ text: cond, cls: '' }));
+  const badges = buildConditionBadges(c, res);
+  condWrap.hidden = badges.length === 0;
+  badges.forEach(b => {
+    const s = document.createElement('span');
+    s.className = `status-tag ${b.cls}`.trim();
+    s.textContent = b.text;
+    condWrap.append(s);
+  });
 
-  if (badges.length) {
-    condWrap.hidden = false;
-    badges.forEach(b => {
-      const s = document.createElement('span');
-      s.className = `status-tag ${b.cls}`.trim();
-      s.textContent = b.text;
-      condWrap.append(s);
-    });
-  } else {
-    condWrap.hidden = true;
+  const resBar = $('#resourcesBar');
+  if (resBar) {
+    resBar.classList.toggle('is-synced', res.synced);
+    resBar.classList.toggle('has-local-reset', !res.synced);
   }
-
-  $('#resAction').classList.toggle('used', !res.action);
-  $('#resBonus').classList.toggle('used', !res.bonus);
-  $('#resMovement').classList.toggle('used', !res.movement);
-  $('#resReaction').classList.toggle('used', !res.reaction);
+  renderResourceChip('#resAction', res.action, res.synced);
+  renderResourceChip('#resBonus', res.bonus, res.synced);
+  renderResourceChip('#resMovement', res.movement, res.synced);
+  renderResourceChip('#resReaction', res.reaction, res.synced);
   $('#resMoveLabel').textContent = `${formatMeters(res.movementMeters, true)} m`;
   $('#resetLocalTurnBtn').hidden = res.synced;
 

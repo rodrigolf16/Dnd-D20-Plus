@@ -3,7 +3,7 @@ import {
   hydrateCombatant,
   nextNumberedEnemyName
 } from '../../domain/combat/combatant-lifecycle.js';
-import { ensureMapState } from '../../domain/map/map-geometry.js';
+import { ensureMapState, findFreeCellNear } from '../../domain/map/map-geometry.js';
 import { getDefaultEnemyDarkvisionMeters } from '../../domain/map/enemy-vision-rules.js';
 import { findAutoEnemyImageUrl } from '../../infrastructure/browser/enemy-image-search.js';
 import { byId, emitToast, getState, saveState, viewed } from '../store/encounter-store.js';
@@ -52,33 +52,46 @@ export function createEnemies(spec) {
       usedNames.add(enemyName.toLowerCase());
     }
 
+    const baseWeapons = Array.isArray(spec.weapons) && spec.weapons.length
+      ? spec.weapons.map((w, idx) => (idx === 0 ? { ...w, attack: spec.atk, damage: spec.dmg } : { ...w }))
+      : [{ name: 'Ataque principal', attack: spec.atk, damage: spec.dmg, type: 'daño', equipped: true }];
+
     const enemy = hydrateCombatant({
       id: `enemy-${stamp}-${i}`,
       name: enemyName,
       avatar: spec.avatar,
       owner: 'Adversario',
       type: 'enemy',
-      species: 'Enemigo',
+      species: spec.species || 'Enemigo',
+      size: spec.size || 'Mediano',
       level: 1,
-      className: 'Adversario',
+      className: spec.className || 'Adversario',
       hp: spec.hp,
       maxHp: spec.maxHp,
       ac: spec.ac,
       initiative: spec.initMod,
       initiativeRoll: spec.initRoll,
       speed: spec.speed,
-      weapons: [{ name: 'Ataque principal', attack: spec.atk, damage: spec.dmg, type: 'daño' }]
+      stats: spec.stats ? { ...spec.stats } : undefined,
+      features: Array.isArray(spec.features) ? spec.features.map(f => (typeof f === 'string' ? f : f?.name)).filter(Boolean) : undefined,
+      weapons: baseWeapons
     });
 
-    const defaultDv = getDefaultEnemyDarkvisionMeters(enemy);
+    const defaultDv = Number.isFinite(Number(spec.darkvision)) && Number(spec.darkvision) >= 0
+      ? Number(spec.darkvision)
+      : getDefaultEnemyDarkvisionMeters(enemy);
+    const tokSize = Math.max(1, Math.min(4, Number(spec.tokenSize) || 1));
     state.combatants.push(enemy);
     if (spec.stageInReserve) {
-      state.map.tokens[enemy.id] = { x: 0, y: 0, size: 1, hidden: true, staged: true, darkvision: defaultDv, light: 'none' };
+      state.map.tokens[enemy.id] = { x: 0, y: 0, size: tokSize, hidden: true, staged: true, darkvision: defaultDv, light: 'none' };
+    } else if (spec.stagePt && Number.isFinite(spec.stagePt.x) && Number.isFinite(spec.stagePt.y)) {
+      const pt = findFreeCellNear(state.map, spec.stagePt.x, spec.stagePt.y, tokSize, enemy.id, true);
+      state.map.tokens[enemy.id] = { x: pt.x, y: pt.y, size: tokSize, hidden: false, staged: false, darkvision: defaultDv, light: 'none' };
     } else {
       const gs = state.map.gridSize || 56;
       const col = Math.max(2, Math.floor((state.map.width || 1280) / gs) - 2 - Math.floor(i / 5));
       const row = 2 + (i % 5);
-      state.map.tokens[enemy.id] = { x: col * gs + gs / 2, y: row * gs + gs / 2, size: 1, hidden: false, staged: false, darkvision: defaultDv, light: 'none' };
+      state.map.tokens[enemy.id] = { x: col * gs + gs / 2, y: row * gs + gs / 2, size: tokSize, hidden: false, staged: false, darkvision: defaultDv, light: 'none' };
     }
     created.push(enemy);
   }
@@ -97,7 +110,7 @@ export function createEnemies(spec) {
   if (!spec.avatar) fetchAutoEnemyImages(created);
 }
 
-export function cloneEnemy(id) {
+export function cloneEnemy(id, { placeAdjacent = false } = {}) {
   const state = getState();
   const src = byId(id);
   if (!src || src.type !== 'enemy') return null;
@@ -108,9 +121,16 @@ export function cloneEnemy(id) {
     state.combatants.sort((a, b) => (b.initiativeRoll ?? -999) - (a.initiativeRoll ?? -999));
   }
   const srcTok = state.map.tokens[src.id];
-  state.map.tokens[copy.id] = {
-    x: 0, y: 0, size: srcTok?.size || 1, hidden: true, staged: true, darkvision: srcTok?.darkvision ?? 0, light: 'none'
-  };
+  const sz = srcTok?.size || 1;
+  if (placeAdjacent && srcTok && !srcTok.staged) {
+    const pt = findFreeCellNear(state.map, srcTok.x, srcTok.y, sz, copy.id, false);
+    state.map.tokens[copy.id] = { x: pt.x, y: pt.y, size: sz, hidden: !!srcTok.hidden, staged: false, darkvision: srcTok.darkvision ?? 0, light: 'none' };
+    addLog('DM', `duplica a ${src.name} → ${copy.name}`, `${copy.hp} PG · CA ${copy.ac} · Al lado en el mapa`, '⧉');
+    saveState('all');
+    emitToast(`⧉ ${copy.name} duplicado al lado de ${src.name}`);
+    return copy;
+  }
+  state.map.tokens[copy.id] = { x: 0, y: 0, size: sz, hidden: true, staged: true, darkvision: srcTok?.darkvision ?? 0, light: 'none' };
   addLog('DM', `clona a ${src.name} → ${copy.name}`, `${copy.hp} PG · CA ${copy.ac} · En reserva del mapa`, '⧉');
   saveState('all');
   emitToast(`${copy.name} clonado en la Reserva del DM (arrástralo al mapa)`);
@@ -144,7 +164,8 @@ export function removeCombatant(id, confirmFn) {
 }
 
 export function updateCombatantFromForm(form) {
-  const c = viewed();
+  const c = form.id ? byId(form.id) : viewed();
+  if (!c) return;
   const prevSpeed = Number(c.speed) || 9;
   c.name = form.name || c.name;
   c.level = Math.max(1, Math.min(20, form.level || 1));
@@ -156,6 +177,15 @@ export function updateCombatantFromForm(form) {
   c.speed = parseSpeedValue(form.speed, prevSpeed);
   c.initiative = form.initiative || 0;
   if (form.avatar) c.avatar = form.avatar;
+  if (form.stats && Object.keys(form.stats).length) c.stats = { ...(c.stats || {}), ...form.stats };
+  if (form.atkName || form.atkDmg || Number.isFinite(form.atkBonus)) {
+    if (!Array.isArray(c.weapons) || !c.weapons.length) c.weapons = [{ name: 'Ataque principal', attack: 4, damage: '1d6+2', type: 'daño', equipped: true }];
+    if (form.atkName) c.weapons[0].name = form.atkName;
+    if (Number.isFinite(form.atkBonus)) c.weapons[0].attack = form.atkBonus;
+    if (form.atkDmg) c.weapons[0].damage = form.atkDmg;
+  }
+  const tok = getState().map?.tokens?.[c.id];
+  if (tok && Number.isFinite(form.darkvision)) tok.darkvision = Math.max(0, form.darkvision);
   if (c.speed !== prevSpeed) {
     c.turnMovement = Math.min(c.speed, c.turnMovement + Math.max(0, c.speed - prevSpeed));
     c.turnState.movement = c.turnMovement > 0;

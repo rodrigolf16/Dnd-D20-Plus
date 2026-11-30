@@ -1,0 +1,148 @@
+/* Etapa 3 — Vista Encuentro / Combate en Ventana Única 100dvh (3 Columnas + Ventana Flotante) */
+
+body:not(.bg3-map-mode) { height: 100dvh; overflow: hidden; }
+
+body:not(.bg3-map-mode) .app-shell,
+body:not(.bg3-map-mode) .main {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body:not(.bg3-map-mode) .content {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 6px 10px 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body:not(.bg3-map-mode) .initiative-strip { display: none; }
+
+/* Cabecera compacta de 1 línea con reserva para el botón flotante ☰ */
+.enc-top-bar {
+  margin: 0 0 6px 44px;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+
+.enc-top-bar-info { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.enc-top-bar .eyebrow { flex-shrink: 0; font-size: 10.5px; }
+.enc-top-bar .eyebrow .sep { color: #8f9987; }
+.enc-top-bar h1 {
+  margin: 0;
+  font: 600 16px var(--serif);
+  color: #efefe5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.enc-compact-summary {
+  display: none;
+  font: 600 11.5px var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: #dce5cd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.enc-top-bar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.enc-top-btn { height: 30px; padding: 0 10px; font-size: 11.5px; }
+body.bg3-map-mode .enc-top-bar { display: none; }
+
+body:not(.bg3-map-mode) .swap-banner,
+body:not(.bg3-map-mode) .inspect-banner,
+body:not(.bg3-map-mode) .mobile-action-banner {
+  padding: 7px 12px;
+  margin-bottom: 6px;
+  flex-shrink: 0;
+}
+
+/* Grid principal 3 columnas en notebook sin scroll de página */
+.enc-workspace-v3 {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(340px, 1.32fr) minmax(290px, 1.02fr) minmax(260px, 0.88fr);
+  gap: 8px;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.enc-col-turn,
+.enc-workbench,
+.enc-turns-col {
+  background: var(--panel);
+  border: 1px solid #3c4635;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.enc-compact-bar,
+.enc-compact-foot { display: none; }
+
+/* Modo ventana flotante (?shell=compact) */
+body.shell-compact .enc-top-bar { display: flex !important; margin: 0 0 6px 44px; }
+body.shell-compact .enc-top-bar .eyebrow,
+body.shell-compact .enc-top-bar h1,
+body.shell-compact #encDetachBtn { display: none; }
+body.shell-compact .enc-compact-summary { display: block; }
+body.shell-compact .enc-workspace-v3 { display: flex; flex-direction: column; gap: 6px; }
+body.shell-compact .enc-compact-bar { display: flex; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
+body.shell-compact .enc-compact-foot { display: flex; gap: 6px; flex-shrink: 0; }
+body.shell-compact .enc-turns-col .turns-panel-foot,
+body.shell-compact .enc-tool-tabs { display: none; }
+body.shell-compact .enc-col-turn,
+body.shell-compact .enc-workbench,
+body.shell-compact .enc-turns-col { flex: 1; }
+
+body.shell-compact .enc-workspace-v3[data-compact-pane="turn"] .enc-workbench,
+body.shell-compact .enc-workspace-v3[data-compact-pane="turn"] .enc-turns-col,
+body.shell-compact .enc-workspace-v3[data-compact-pane="turns"] .enc-col-turn,
+body.shell-compact .enc-workspace-v3[data-compact-pane="turns"] .enc-workbench,
+body.shell-compact .enc-workspace-v3[data-compact-pane="dice"] .enc-col-turn,
+body.shell-compact .enc-workspace-v3[data-compact-pane="dice"] .enc-turns-col,
+body.shell-compact .enc-workspace-v3[data-compact-pane="uses"] .enc-col-turn,
+body.shell-compact .enc-workspace-v3[data-compact-pane="uses"] .enc-turns-col,
+body.shell-compact .enc-workspace-v3[data-compact-pane="compendium"] .enc-col-turn,
+body.shell-compact .enc-workspace-v3[data-compact-pane="compendium"] .enc-turns-col,
+body.shell-compact .enc-workspace-v3[data-compact-pane="log"] .enc-col-turn,
+body.shell-compact .enc-workspace-v3[data-compact-pane="log"] .enc-turns-col { display: none; }
+
+@media (max-width: 980px) {
+  .enc-top-bar .eyebrow, .enc-top-bar h1 { display: none; }
+  .enc-compact-summary { display: block; }
+  .enc-workspace-v3 { display: flex; flex-direction: column; gap: 6px; }
+  .enc-compact-bar { display: flex; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
+  .enc-compact-foot { display: flex; gap: 6px; flex-shrink: 0; }
+  .enc-turns-col .turns-panel-foot, .enc-tool-tabs { display: none; }
+  .enc-col-turn, .enc-workbench, .enc-turns-col { flex: 1; }
+  .enc-workspace-v3[data-compact-pane="turn"] .enc-workbench,
+  .enc-workspace-v3[data-compact-pane="turn"] .enc-turns-col,
+  .enc-workspace-v3[data-compact-pane="turns"] .enc-col-turn,
+  .enc-workspace-v3[data-compact-pane="turns"] .enc-workbench,
+  .enc-workspace-v3[data-compact-pane="dice"] .enc-col-turn,
+  .enc-workspace-v3[data-compact-pane="dice"] .enc-turns-col,
+  .enc-workspace-v3[data-compact-pane="uses"] .enc-col-turn,
+  .enc-workspace-v3[data-compact-pane="uses"] .enc-turns-col,
+  .enc-workspace-v3[data-compact-pane="compendium"] .enc-col-turn,
+  .enc-workspace-v3[data-compact-pane="compendium"] .enc-turns-col,
+  .enc-workspace-v3[data-compact-pane="log"] .enc-col-turn,
+  .enc-workspace-v3[data-compact-pane="log"] .enc-turns-col { display: none; }
+}

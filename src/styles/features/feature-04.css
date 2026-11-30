@@ -129,47 +129,4 @@
   appearance: textfield;
 }
 
-/* SPELL PICKER, SHEET & INITIATIVE EDITOR */
-.spell-picker-list {
-  display: grid;
-  gap: 8px;
-  max-height: 55vh;
-  overflow: auto;
-  margin: 14px 0;
-}
-
-.spell-picker-option {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 3px 12px;
-  text-align: left;
-  background: #1b2119;
-  border: 1px solid #343d2e;
-  border-radius: 8px;
-  padding: 11px 13px;
-}
-
-.spell-picker-option:hover {
-  border-color: #71835d;
-  background: #222a1f;
-}
-
-.spell-picker-option b {
-  font: 600 15px var(--serif);
-  color: #e1e6d8;
-}
-
-.spell-picker-option small {
-  color: #979f90;
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.spell-picker-option span {
-  grid-column: 2;
-  grid-row: 1 / 3;
-  color: #bfd293;
-  font-size: 12px;
-}
 

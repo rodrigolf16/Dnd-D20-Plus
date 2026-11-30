@@ -37,7 +37,6 @@ export function computeVisionSources(st) {
   const m = st.map;
   const light = m.lighting || 'day';
   const walls = Array.isArray(m.walls) ? m.walls : [];
-  const maxMapSpanPx = Math.hypot(m.width || 1280, m.height || 840) + 40;
   const sources = [];
 
   (st.combatants || []).forEach(c => {
@@ -51,19 +50,27 @@ export function computeVisionSources(st) {
     let dimPx = 0;
     let selfOnly = false;
 
+    let visionMeters = 0;
     if (light === 'day') {
-      brightPx = walls.length ? maxMapSpanPx : Math.max(metersToPx(36, m), metersToPx(dv, m), metersToPx(carried.bright, m));
-      dimPx = walls.length ? maxMapSpanPx : Math.max(metersToPx(48, m), metersToPx(carried.dim, m));
+      // Always honor real map scale (metersToPx) so grid scale (1.5m/3m/6m) matches sight accurately
+      visionMeters = m.dmDungeonVision
+        ? Math.max(15, dv, carried.dim)
+        : Math.max(24, dv, carried.dim);
+      brightPx = metersToPx(Math.max(visionMeters * 0.65, carried.bright), m);
+      dimPx = metersToPx(visionMeters, m);
     } else if (light === 'dim') {
+      visionMeters = Math.max(carried.dim, dv > 0 ? dv : 6);
       brightPx = metersToPx(Math.max(carried.bright, dv > 0 ? dv * 0.75 : 0), m);
-      dimPx = metersToPx(Math.max(carried.dim, dv > 0 ? dv : 6), m);
+      dimPx = metersToPx(visionMeters, m);
     } else if (light === 'night') {
+      visionMeters = Math.max(carried.dim, dv > 0 ? dv : 1.5);
       brightPx = metersToPx(carried.bright, m);
-      dimPx = metersToPx(Math.max(carried.dim, dv > 0 ? dv : 1.5), m);
+      dimPx = metersToPx(visionMeters, m);
     } else {
       // Total darkness (dungeon/cave): strictly darkvision or carried light; 0m darkvision sees 0m!
+      visionMeters = Math.max(carried.dim, dv);
       brightPx = metersToPx(carried.bright, m);
-      dimPx = metersToPx(Math.max(carried.dim, dv), m);
+      dimPx = metersToPx(visionMeters, m);
       if (dimPx <= 0) selfOnly = true;
     }
 
@@ -72,10 +79,13 @@ export function computeVisionSources(st) {
       : null;
 
     sources.push({
+      combatantId: c.id,
       x: tok.x,
       y: tok.y,
       brightPx,
       dimPx,
+      visionMeters,
+      darkvisionMeters: dv,
       selfOnly,
       tokenSize: Number(tok.size) || 1,
       polygon,
@@ -125,7 +135,7 @@ export function isPointVisibleToPlayers(x, y, st, sources) {
   }
 
   if (!fogOn) return true;
-  if (light === 'day' && !m.fogInDaylight && !walls.length) return true;
+  if (light === 'day' && !m.fogInDaylight && !m.dmDungeonVision && !walls.length) return true;
 
   for (const s of sources) {
     if (s.dimPx <= 0) continue;

@@ -1,19 +1,20 @@
 .mini-seg {
   display: inline-flex;
-  gap: 3px;
+  gap: 4px;
   background: #111510;
-  padding: 2px;
-  border-radius: 8px;
+  padding: 3px;
+  border-radius: 9px;
   border: 1px solid var(--border);
 }
 
 .mini-seg-btn {
+  min-height: 34px;
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  padding: 4px 8px;
+  padding: 5px 9px;
   border-radius: 6px;
 }
 
@@ -37,6 +38,7 @@
 
 .spotlight-dice {
   font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
   font-size: 20px;
   font-weight: 700;
   color: var(--green);
@@ -46,8 +48,8 @@
 .check-spotlight small {
   display: block;
   margin-top: 4px;
-  font-size: 11.5px;
-  color: var(--muted);
+  font-size: 12px;
+  color: #cdd6c4;
 }
 
 .abilities-grid {
@@ -57,6 +59,7 @@
 }
 
 .ability-btn {
+  min-height: 68px;
   padding: 10px 8px;
   border-radius: 12px;
   border: 1px solid var(--border);
@@ -64,6 +67,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
 }
 
@@ -71,17 +75,18 @@
 .save-btn.selected,
 .skill-btn.selected {
   border-color: var(--green);
-  background: rgba(186, 210, 139, 0.14);
+  background: #202d19;
 }
 
 .ability-btn small {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   color: var(--muted);
 }
 
 .ability-btn b {
   font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
   font-size: 18px;
   color: var(--green);
 }
@@ -89,17 +94,19 @@
 .ability-btn i {
   font-style: normal;
   font-family: var(--mono);
-  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-size: 11.5px;
   color: var(--muted);
 }
 
 .saves-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 7px;
+  gap: 8px;
 }
 
 .save-btn {
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -112,27 +119,29 @@
 
 .save-btn b {
   font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
   font-size: 15px;
   color: var(--gold);
 }
 
 .skill-search {
-  width: 165px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 8px;
+  width: 175px;
+  min-height: 38px;
+  padding: 0 11px;
+  border-radius: 9px;
   border: 1px solid var(--border-strong);
   background: var(--panel);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .skills-list {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 6px;
+  gap: 7px;
 }
 
 .skill-btn {
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -149,13 +158,11 @@
 
 .skill-btn b {
   font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
   font-size: 15px;
   color: var(--green);
 }
 
-/* =========================================================================
-   TAB 4: SHEET & INITIATIVE ORDER
-   ========================================================================= */
 .init-order-list {
   display: flex;
   flex-direction: column;
@@ -170,6 +177,5 @@
   padding: 9px 12px;
   border-radius: 11px;
   border: 1px solid var(--border);
-  background: var(--panel);
+  background: #131712;
 }
-

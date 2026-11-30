@@ -107,13 +107,18 @@ export function applyAllInitiatives() {
     freshTurn(c, 1);
   });
   const first = state.combatants.find(c => !state.skipDefeated || !c.defeated) || state.combatants[0];
-  if (first) {
-    state.activeTurnId = first.id;
-    state.viewedId = first.id;
-  }
+  if (first) { state.activeTurnId = first.id; state.viewedId = first.id; }
   addLog('DM', 'carga y ordena las iniciativas físicas', state.combatants.map(c => `${c.name} (${c.initiativeRoll ?? '—'})`).join(' · '), '✎');
   saveState('all');
   emitToast('Iniciativas ordenadas de mayor a menor');
+}
+
+export function saveInitiativeOrder() {
+  const state = getState();
+  state.initiativeRolled = true;
+  addLog('DM', 'guarda el orden manual de iniciativa', state.combatants.map(c => `${c.name} (${c.initiativeRoll ?? '—'})`).join(' · '), '✎');
+  saveState('all');
+  emitToast('Orden de iniciativa guardado');
 }
 
 export function recoverUses(rest) {
@@ -134,15 +139,10 @@ export function recoverUses(rest) {
   let hpMsg = '';
   if (rest === 'long') {
     if (c.hp < c.maxHp) { c.hp = c.maxHp; hpMsg = ` · PG restaurados (${c.hp}/${c.maxHp})`; }
-    c.tempHp = 0;
-    c.exhaustion = Math.max(0, (c.exhaustion || 0) - 1);
+    c.tempHp = 0; c.exhaustion = Math.max(0, (c.exhaustion || 0) - 1);
     c.deathSaves = { successes: 0, failures: 0, stable: false };
-    c.raging = false;
-    c.wildShaped = false;
-    c.largeFormActive = false;
-    c.concentration = null;
-    c.markedTargetId = null;
-    c.conditions = [];
+    c.raging = false; c.wildShaped = false; c.largeFormActive = false;
+    c.concentration = null; c.markedTargetId = null; c.conditions = [];
     freshTurn(c, 1);
   }
   addLog(c.name, rest === 'long' ? 'completa un Descanso largo' : 'completa un Descanso corto', `${recovered} contador${recovered === 1 ? '' : 'es'} recuperado${recovered === 1 ? '' : 's'}${hpMsg}`, '☾');
@@ -183,4 +183,16 @@ export function toggleEncounterPause() {
   state.paused = !state.paused;
   saveState('header');
   emitToast(state.paused ? 'Encuentro pausado' : 'Encuentro reanudado');
+}
+
+export function resetCombatRounds() {
+  const state = getState();
+  state.round = 1;
+  state.livePreview = null;
+  state.combatants.forEach(c => { c.actedThisCombat = false; freshTurn(c, 1); });
+  const first = state.combatants.find(c => !state.skipDefeated || !c.defeated) || state.combatants[0];
+  if (first) { state.activeTurnId = first.id; state.viewedId = first.id; ensureValidTarget(state, first.id); }
+  addLog('DM', 'reinicia las rondas del combate', `Vuelve a Ronda 1${first ? ` · Turno de ${first.name}` : ''}`, '↺');
+  saveState('all');
+  emitToast(`↺ Combate reiniciado a Ronda 1${first ? ` · Turno de ${first.name}` : ''}`);
 }

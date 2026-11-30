@@ -1,0 +1,153 @@
+/* Menú contextual de clic derecho y selector de objetivo en el Mapa Táctico DM */
+.map-ctx-menu {
+  position: fixed;
+  z-index: 95;
+  min-width: 236px;
+  max-width: 308px;
+  max-height: min(76vh, 460px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border-radius: 11px;
+  border: 1px solid #63705a;
+  background: rgba(18, 22, 16, 0.98);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.map-ctx-menu[hidden],
+.map-pick-arrow-svg[hidden],
+.map-pick-arrow-label[hidden] { display: none; }
+
+.map-ctx-head {
+  padding: 5px 8px 7px;
+  border-bottom: 1px solid #2e3729;
+  margin-bottom: 3px;
+}
+.map-ctx-head b {
+  display: block;
+  font-size: 13px;
+  color: #edf0e4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.map-ctx-head small {
+  display: block;
+  margin-top: 1px;
+  font: 600 11px var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.map-ctx-item {
+  width: 100%;
+  min-height: 31px;
+  padding: 5px 8px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #e4e9dc;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.map-ctx-item:hover,
+.map-ctx-item:focus-visible {
+  background: #232d1e;
+  border-color: var(--border);
+  color: #f4f7ec;
+  outline: 2px solid var(--focus-ring);
+  outline-offset: -2px;
+}
+.map-ctx-item.is-danger { color: #f3a698; }
+.map-ctx-item.is-danger:hover,
+.map-ctx-item.is-danger:focus-visible {
+  background: #351d1a;
+  border-color: #c86d5f;
+  color: #ffd0c8;
+}
+.map-ctx-item.is-positive { color: #9de8a9; }
+.map-ctx-item.is-positive:hover,
+.map-ctx-item.is-positive:focus-visible {
+  background: #1b3120;
+  border-color: #5ea96c;
+  color: #cefad5;
+}
+
+.map-ctx-ico { width: 18px; text-align: center; flex-shrink: 0; font-size: 13px; }
+.map-ctx-sep { height: 1px; margin: 4px; background: #2e3729; }
+.map-ctx-section {
+  padding: 4px 8px 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #9ea896;
+}
+.map-ctx-lbl { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.map-ctx-sub { flex-shrink: 0; margin-left: auto; font: 600 10.5px var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+.map-ctx-note { padding: 8px 10px; font-size: 12px; line-height: 1.4; color: #b7bfae; }
+
+#mapViewport.pin-pick-mode,
+#mapViewport.pin-pick-mode .map-token { cursor: crosshair; }
+
+#mapViewport.pin-pick-mode .map-token:not(.is-pick-actor):hover .map-token-disc {
+  box-shadow: 0 0 0 4px rgba(157, 232, 169, 0.92), 0 0 22px rgba(157, 232, 169, 0.65);
+  transform: scale(1.1);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+#mapViewport.pin-pick-mode .map-token.enemy-token:not(.is-pick-actor):hover .map-token-disc {
+  box-shadow: 0 0 0 4px rgba(235, 108, 92, 0.95), 0 0 24px rgba(235, 108, 92, 0.72);
+}
+.map-token.is-pick-actor .map-token-disc {
+  box-shadow: 0 0 0 3px #e5c67a, 0 0 18px rgba(229, 198, 122, 0.7);
+}
+
+.map-pick-arrow-svg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 14;
+  overflow: visible;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
+}
+.map-pick-arrow-line { stroke: #e5c67a; stroke-linecap: round; }
+.map-pick-arrow-head,
+.map-pick-arrow-origin { fill: #e5c67a; }
+
+.map-pick-arrow-svg[data-tone="ally"] .map-pick-arrow-line { stroke: #79df8d; }
+.map-pick-arrow-svg[data-tone="ally"] .map-pick-arrow-head,
+.map-pick-arrow-svg[data-tone="ally"] .map-pick-arrow-origin { fill: #79df8d; }
+
+.map-pick-arrow-svg[data-tone="enemy"] .map-pick-arrow-line { stroke: #f07464; }
+.map-pick-arrow-svg[data-tone="enemy"] .map-pick-arrow-head,
+.map-pick-arrow-svg[data-tone="enemy"] .map-pick-arrow-origin { fill: #f07464; }
+
+.map-pick-arrow-svg[data-tone="blocked"] .map-pick-arrow-line { stroke: #f0a854; }
+.map-pick-arrow-svg[data-tone="blocked"] .map-pick-arrow-head,
+.map-pick-arrow-svg[data-tone="blocked"] .map-pick-arrow-origin { fill: #f0a854; }
+
+.map-pick-arrow-label {
+  position: absolute;
+  z-index: 15;
+  pointer-events: none;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid #e5c67a;
+  background: rgba(16, 20, 14, 0.94);
+  color: #f4f1df;
+  font: 700 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.72);
+}
+.map-pick-arrow-label[data-tone="ally"] { border-color: #79df8d; color: #ccf7d5; }
+.map-pick-arrow-label[data-tone="enemy"] { border-color: #f07464; color: #ffd4ce; }
+.map-pick-arrow-label[data-tone="blocked"] { border-color: #f0a854; color: #ffe2bc; }

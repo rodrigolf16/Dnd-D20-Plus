@@ -1,19 +1,39 @@
 import { copyToClipboard } from '../../infrastructure/browser/clipboard.js';
-import { emitToast, getState, notify, uiState } from '../../application/store/encounter-store.js';
+import {
+  launchDualScreenWorkspace,
+  openDetachedView,
+  openPlayerMapTab
+} from '../../infrastructure/extension/chrome-bridge.js';
+import { emitToast, notify, uiState } from '../../application/store/encounter-store.js';
 import { buildInitiativeSummaryText } from '../../application/use-cases/combat-log.js';
-import { toggleEncounterPause } from '../../application/use-cases/turn-flow.js';
-import { $, $$, closeDialog, openDialog } from '../shared/dom.js';
+import { resetCombatRounds, toggleEncounterPause } from '../../application/use-cases/turn-flow.js';
+import { $, $$, closeDialog } from '../shared/dom.js';
+import { openTableHub } from './system-modals-controller.js';
+import { refreshOpenDetachedBadges } from './detached-view-controller.js';
+
+export function setSidebarOpen(open) {
+  const isOpen = !!open;
+  document.body.classList.toggle('sidebar-open', isOpen);
+  const backdrop = $('#sidebarBackdrop');
+  const toggleBtn = $('#sidebarToggleBtn');
+  const sidebar = $('#dmSidebar');
+  if (backdrop) backdrop.hidden = !isOpen;
+  if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(isOpen));
+  if (sidebar) sidebar.setAttribute('aria-hidden', String(!isOpen));
+  if (isOpen) refreshOpenDetachedBadges();
+}
 
 export function setMainView(view, onEnterMap) {
   uiState.currentMainView = view === 'map' ? 'map' : 'encounter';
-  document.body.classList.toggle('bg3-map-mode', uiState.currentMainView === 'map');
-  $('#encounterView').hidden = uiState.currentMainView !== 'encounter';
-  $('#mapView').hidden = uiState.currentMainView !== 'map';
-  $('#encounterNav').classList.toggle('active', uiState.currentMainView === 'encounter');
-  $('#mapNav').classList.toggle('active', uiState.currentMainView === 'map');
-  if (uiState.currentMainView === 'map' && onEnterMap) {
-    onEnterMap();
-  }
+  const isMap = uiState.currentMainView === 'map';
+  document.body.classList.toggle('bg3-map-mode', isMap);
+  $('#encounterView').hidden = isMap;
+  $('#mapView').hidden = !isMap;
+  $('#encounterNav')?.classList.toggle('active', !isMap);
+  $('#mapNav')?.classList.toggle('active', isMap);
+  $('#mapNav')?.setAttribute('aria-current', isMap ? 'page' : 'false');
+  $('#encounterNav')?.setAttribute('aria-current', !isMap ? 'page' : 'false');
+  if (isMap && onEnterMap) onEnterMap();
 }
 
 export function wireNavigationEvents(onEnterMap) {
@@ -22,56 +42,62 @@ export function wireNavigationEvents(onEnterMap) {
     if (d) closeDialog(d);
   }));
 
-  $('#brandHome').addEventListener('click', e => {
+  const closeAnd = fn => () => {
+    setSidebarOpen(false);
+    fn();
+  };
+
+  $('#sidebarToggleBtn')?.addEventListener('click', () => {
+    setSidebarOpen(!document.body.classList.contains('sidebar-open'));
+  });
+  $('#sidebarCloseBtn')?.addEventListener('click', () => setSidebarOpen(false));
+  $('#sidebarBackdrop')?.addEventListener('click', () => setSidebarOpen(false));
+
+  $('#brandHome')?.addEventListener('click', e => {
     e.preventDefault();
+    setSidebarOpen(false);
+    setMainView('map', onEnterMap);
+  });
+  $('#encounterNav')?.addEventListener('click', closeAnd(() => {
     setMainView('encounter', onEnterMap);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+  $('#mapNav')?.addEventListener('click', closeAnd(() => setMainView('map', onEnterMap)));
+
+  $('#launchDualScreenBtn')?.addEventListener('click', closeAnd(() => launchDualScreenWorkspace()));
+  $('#openTvFromSidebarBtn')?.addEventListener('click', closeAnd(() => openPlayerMapTab()));
+  $$('#dmSidebar [data-detach-view]').forEach(btn => {
+    btn.addEventListener('click', closeAnd(() => {
+      openDetachedView(btn.dataset.detachView);
+      setTimeout(refreshOpenDetachedBadges, 250);
+    }));
   });
-  $('#encounterNav').addEventListener('click', () => {
-    setMainView('encounter', onEnterMap);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
-  $('#mapNav').addEventListener('click', () => setMainView('map', onEnterMap));
-  $('#charactersNav').addEventListener('click', () => openDialog($('#importDialog')));
 
-  const openN20Modal = () => {
-    $('#n20UrlInput').value = getState().nivel20.url || 'https://nivel20.com';
-    openDialog($('#nivel20Dialog'));
-  };
-  $('#nivel20Nav').addEventListener('click', openN20Modal);
-  $('#nivel20TopBtn').addEventListener('click', openN20Modal);
-  $('#manualsNav').addEventListener('click', () => openDialog($('#manualDialog')));
-  $('#helpBtn').addEventListener('click', () => openDialog($('#helpDialog')));
+  $('#charactersNav')?.addEventListener('click', closeAnd(() => openTableHub('import')));
+  $('#nivel20Nav')?.addEventListener('click', closeAnd(() => openTableHub('nivel20')));
+  $('#manualsNav')?.addEventListener('click', closeAnd(() => openTableHub('import')));
+  $('#helpBtn')?.addEventListener('click', closeAnd(() => openTableHub('help')));
+  $('#campaignBtn')?.addEventListener('click', closeAnd(() => openTableHub('settings')));
+  $('#mobileSyncTopBtn')?.addEventListener('click', () => setSidebarOpen(false));
 
-  const openSettings = () => {
-    $('#skipDefeatedCheck').checked = !!getState().skipDefeated;
-    openDialog($('#settingsDialog'));
-  };
-  $('#settingsBtnTop').addEventListener('click', openSettings);
-  $('#campaignBtn').addEventListener('click', openSettings);
-  $('#userOptionsBtn').addEventListener('click', openSettings);
-
-  $('#shareBtn').addEventListener('click', () => {
+  $('#shareBtn')?.addEventListener('click', closeAnd(() => {
     copyToClipboard(buildInitiativeSummaryText()).then(ok => ok && emitToast('Resumen de iniciativa copiado'));
-  });
-  $('#finishBtn').addEventListener('click', toggleEncounterPause);
+  }));
+  $('#resetRoundsBtn')?.addEventListener('click', closeAnd(() => {
+    if (!confirm('¿Reiniciar las rondas a Ronda 1? Se mantienen el mapa, paredes, vida y enemigos.')) return;
+    resetCombatRounds();
+  }));
+  $('#finishBtn')?.addEventListener('click', closeAnd(toggleEncounterPause));
 
-  $('#swapInitiativeBtn').addEventListener('click', () => {
+  $('#swapInitiativeBtn')?.addEventListener('click', () => {
     uiState.swapMode = !uiState.swapMode;
     uiState.swapFirstId = null;
-    $('#swapBannerText').textContent = 'Haz clic en el primer combatiente en la barra de iniciativa y luego en el segundo para intercambiar sus puestos.';
+    $('#swapBannerText').textContent = 'Hacé clic en el primer combatiente en la lista de iniciativa y luego en el segundo para intercambiar sus puestos.';
     notify('headerAndInit');
   });
-  $('#cancelSwapBtn').addEventListener('click', () => {
+  $('#cancelSwapBtn')?.addEventListener('click', () => {
     uiState.swapMode = false;
     uiState.swapFirstId = null;
     notify('headerAndInit');
-  });
-
-  document.addEventListener('keydown', e => {
-    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
-    if ($$('dialog[open]').length) return;
-    if (e.key === '1') setMainView('map', onEnterMap);
-    if (e.key === '2') setMainView('encounter', onEnterMap);
   });
 }

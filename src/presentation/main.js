@@ -17,9 +17,12 @@ import { renderActionGroups } from './renderers/action-groups-renderer.js';
 import { renderTargets } from './renderers/targets-renderer.js';
 import { renderLimitedUses, renderLog } from './renderers/uses-log-renderer.js';
 import { renderPhysicalDicePool } from './renderers/dice-pool-renderer.js';
-import { openActionModal, openSpellPicker, wireActionModalEvents } from './controllers/action-modal-controller.js';
+import { openActionModal, wireActionModalEvents } from './controllers/action-modal-controller.js';
 import { setMainView, wireNavigationEvents } from './controllers/navigation-controller.js';
+import { initDmKeyboardShortcuts } from './controllers/keyboard-shortcuts-controller.js';
+import { initDetachedMode, resolveDetachedMode } from './controllers/detached-view-controller.js';
 import { openHpDialog, openMovementDialog, wireCombatControlsEvents } from './controllers/combat-controls-controller.js';
+import { wireEncounterViewEvents } from './controllers/encounter-view-controller.js';
 import { wireCombatantModalsEvents } from './controllers/combatant-modals-controller.js';
 import { initEnemyDefeatedPrompt } from './controllers/enemy-defeated-controller.js';
 import { wireSystemModalsEvents } from './controllers/system-modals-controller.js';
@@ -32,8 +35,7 @@ mountDmApp();
 
 const actionHandlers = {
   openMovement: openMovementDialog,
-  openActionModal,
-  openSpellPicker
+  openActionModal
 };
 
 function renderAll() {
@@ -52,11 +54,22 @@ function renderAll() {
 function handleStoreUpdate(scope) {
   if (scope === 'all') { renderAll(); return; }
   if (scope === 'header') { renderTopAndSidebar(); return; }
-  if (scope === 'headerAndInit') { renderTopAndSidebar(); renderInitiative(); return; }
-  if (scope === 'initiative') { renderInitiative(); return; }
+  if (scope === 'headerAndInit') {
+    renderTopAndSidebar();
+    renderInitiative();
+    renderTargets(openHpDialog);
+    if (uiState.currentMainView === 'map') renderMapView();
+    return;
+  }
+  if (scope === 'initiative') {
+    renderInitiative();
+    renderTargets(openHpDialog);
+    if (uiState.currentMainView === 'map') renderMapView();
+    return;
+  }
   if (scope === 'character') { renderCharacter(c => renderActionGroups(c, actionHandlers)); renderCompendiumPanel(); return; }
   if (scope === 'actions') { renderActionGroups(viewed(), actionHandlers); return; }
-  if (scope === 'targets') { renderTargets(openHpDialog); return; }
+  if (scope === 'targets') { renderTargets(openHpDialog); renderPhysicalDicePool(); return; }
   if (scope === 'uses') { renderLimitedUses(); return; }
   if (scope === 'usesAndActions') { renderLimitedUses(); renderActionGroups(viewed(), actionHandlers); return; }
   if (scope === 'log') { renderLog(); return; }
@@ -66,9 +79,10 @@ function handleStoreUpdate(scope) {
   renderAll();
 }
 
+const detachedMode = resolveDetachedMode();
 const onEnterMapView = () => {
   renderMapView();
-  if (!uiState.mapInitializedView) {
+  if (!uiState.mapInitializedView && !detachedMode) {
     uiState.mapInitializedView = true;
     requestAnimationFrame(() => fitMapToViewport());
   }
@@ -78,6 +92,8 @@ subscribe(handleStoreUpdate);
 subscribeToast(msg => showToast(msg, '#toast'));
 
 wireNavigationEvents(onEnterMapView);
+initDmKeyboardShortcuts({ onEnterMap: onEnterMapView });
+wireEncounterViewEvents();
 wireCompendiumEvents();
 wireCombatControlsEvents();
 wireActionModalEvents();
@@ -85,9 +101,12 @@ wireCombatantModalsEvents();
 initEnemyDefeatedPrompt();
 wireSystemModalsEvents();
 initDmMapController();
-initMobileSyncController();
-initStoreSync();
+if (!detachedMode) initMobileSyncController();
+initStoreSync({ isDetached: !!detachedMode });
 renderAll();
-const viewParam = new URLSearchParams(location.search).get('view');
-setMainView(viewParam === 'encounter' ? 'encounter' : 'map', onEnterMapView);
-saveState();
+if (!initDetachedMode(detachedMode, onEnterMapView)) {
+  const params = new URLSearchParams(location.search);
+  const viewParam = params.get('view');
+  setMainView(viewParam === 'encounter' ? 'encounter' : 'map', onEnterMapView);
+  saveState();
+}

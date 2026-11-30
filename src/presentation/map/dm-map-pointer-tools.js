@@ -1,14 +1,11 @@
 import { formatMeters } from '../../domain/shared/formatters.js';
-import { pointToSegmentDist } from '../../domain/map/map-walls.js';
 import {
   broadcastStateThrottled,
-  emitToast,
   getState,
-  notify,
   saveState,
   uiState
 } from '../../application/store/encounter-store.js';
-import { $, $$ } from '../shared/dom.js';
+import { $ } from '../shared/dom.js';
 import { renderDmManualFogCanvas } from './dm-map-overlays.js';
 import {
   applyStageTransform,
@@ -16,6 +13,14 @@ import {
   clientToStageCoords,
   zoomMapAroundPoint
 } from './dm-map-viewport.js';
+import {
+  confirmWallDraft,
+  eraseWallAtPoint,
+  handleWallPointerDown,
+  handleWallPointerMove,
+  hasActiveWallDraft
+} from './dm-map-wall-tool.js';
+import { startFreehandWallDrag } from './dm-map-wall-freehand.js';
 
 function startMeasureDrag(vp, e) {
   const p0 = clientToStageCoords(e.clientX, e.clientY);
@@ -45,38 +50,6 @@ function startMeasureDrag(vp, e) {
     vp.removeEventListener('pointerup', onEnd);
     vp.removeEventListener('pointercancel', onEnd);
     setTimeout(() => { svg.hidden = true; badge.hidden = true; }, 1600);
-  };
-  vp.addEventListener('pointermove', onMove);
-  vp.addEventListener('pointerup', onEnd);
-  vp.addEventListener('pointercancel', onEnd);
-}
-
-function startWallDrawDrag(vp, e) {
-  const m = getState().map;
-  const clampWall = p => ({ x: Math.max(0, Math.min(m.width, Math.round(p.x))), y: Math.max(0, Math.min(m.height, Math.round(p.y))) });
-  const p0 = clampWall(clientToStageCoords(e.clientX, e.clientY));
-  let p1 = { ...p0 };
-  const preview = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-  preview.setAttribute('x1', String(p0.x)); preview.setAttribute('y1', String(p0.y));
-  preview.setAttribute('x2', String(p1.x)); preview.setAttribute('y2', String(p1.y));
-  preview.setAttribute('class', 'dm-wall-preview');
-  $('#mapWallsSvg')?.append(preview);
-
-  const onMove = ev => {
-    p1 = clampWall(clientToStageCoords(ev.clientX, ev.clientY));
-    preview.setAttribute('x2', String(p1.x));
-    preview.setAttribute('y2', String(p1.y));
-  };
-  const onEnd = ev => {
-    vp.releasePointerCapture(ev.pointerId);
-    vp.removeEventListener('pointermove', onMove);
-    vp.removeEventListener('pointerup', onEnd);
-    vp.removeEventListener('pointercancel', onEnd);
-    preview.remove();
-    if (Math.hypot(p1.x - p0.x, p1.y - p0.y) >= 10) {
-      m.walls.push({ x1: p0.x, y1: p0.y, x2: p1.x, y2: p1.y });
-      saveState('map');
-    }
   };
   vp.addEventListener('pointermove', onMove);
   vp.addEventListener('pointerup', onEnd);
@@ -113,32 +86,40 @@ function startFogBrushDrag(vp, e, mode) {
 
 export function wireViewportPointerAndWheel() {
   const vp = $('#mapViewport');
+  vp.addEventListener('pointermove', e => handleWallPointerMove(e));
+
+  vp.addEventListener('contextmenu', e => {
+    if ((uiState.mapTool === 'wall' || uiState.mapTool === 'wall-curve') && hasActiveWallDraft()) {
+      e.preventDefault();
+      confirmWallDraft();
+    }
+  });
+
+  vp.addEventListener('dblclick', e => {
+    if (uiState.mapTool === 'wall' && hasActiveWallDraft()) {
+      e.preventDefault();
+      confirmWallDraft();
+    }
+  });
+
   vp.addEventListener('pointerdown', e => {
     if (e.button !== 0) return;
     if (e.target.closest('#mapActionDock, .map-scale-bar')) return;
     if (uiState.mapTool === 'pan' && e.target.closest('.map-token, .map-marker-pin')) return;
     if (uiState.mapTool === 'edit-bg' && e.target.closest('#mapBgBox')) return;
-    vp.setPointerCapture(e.pointerId);
 
-    if (uiState.mapTool === 'measure') { startMeasureDrag(vp, e); return; }
-    if (uiState.mapTool === 'wall') { startWallDrawDrag(vp, e); return; }
-    if (uiState.mapTool === 'wall-erase') {
-      vp.releasePointerCapture(e.pointerId);
-      const m = getState().map;
-      const pt = clientToStageCoords(e.clientX, e.clientY);
-      const threshold = Math.max(12, 16 / (m.zoom || 1));
-      let bestIdx = -1; let bestDist = Infinity;
-      (m.walls || []).forEach((w, idx) => {
-        const d = pointToSegmentDist(pt.x, pt.y, w.x1, w.y1, w.x2, w.y2);
-        if (d < bestDist) { bestDist = d; bestIdx = idx; }
-      });
-      if (bestIdx >= 0 && bestDist <= threshold) {
-        m.walls.splice(bestIdx, 1);
-        saveState('map');
-        emitToast('Pared eliminada');
-      }
+    if (uiState.mapTool === 'wall' || uiState.mapTool === 'wall-curve') {
+      handleWallPointerDown(e);
       return;
     }
+    if (uiState.mapTool === 'wall-erase') {
+      eraseWallAtPoint(e.clientX, e.clientY);
+      return;
+    }
+
+    vp.setPointerCapture(e.pointerId);
+    if (uiState.mapTool === 'wall-freehand') { startFreehandWallDrag(vp, e); return; }
+    if (uiState.mapTool === 'measure') { startMeasureDrag(vp, e); return; }
     if (uiState.mapTool === 'fog-cover' || uiState.mapTool === 'fog-reveal') {
       startFogBrushDrag(vp, e, uiState.mapTool === 'fog-reveal' ? 'reveal' : 'cover');
       return;
@@ -173,12 +154,4 @@ export function wireViewportPointerAndWheel() {
     const rect = vp.getBoundingClientRect();
     zoomMapAroundPoint(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - rect.left, e.clientY - rect.top);
   }, { passive: false });
-
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && uiState.currentMainView === 'map' && uiState.mapTool !== 'pan' && !$$('dialog[open]').length) {
-      uiState.mapTool = 'pan';
-      notify('map');
-      emitToast('Modo normal activado');
-    }
-  });
 }

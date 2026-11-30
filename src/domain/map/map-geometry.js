@@ -22,6 +22,7 @@ export function defaultMapState() {
     lighting: 'day',
     fogEnabled: true,
     fogMemory: true,
+    dmDungeonVision: false,
     showVisionRings: true,
     showEnemyVisionRings: true,
     fogResetStamp: 0,
@@ -85,4 +86,28 @@ export function computeDistanceMeters(x1, y1, x2, y2, map) {
   const dy = Math.abs(y2 - y1) / gs;
   const squares = Math.max(dx, dy);
   return Math.round(squares * mps * 10) / 10;
+}
+
+export function findFreeCellNear(map, baseX, baseY, tokenSize = 1, excludeId = null, includeOrigin = false) {
+  const gs = getGridSizePx(map);
+  const step = gs * Math.max(1, Number(tokenSize) || 1);
+  const placed = Object.entries(map?.tokens || {})
+    .filter(([id, t]) => id !== excludeId && t && !t.staged)
+    .map(([, t]) => t);
+  const rings = [
+    ...(includeOrigin ? [[0, 0]] : []),
+    [1, 0], [-1, 0], [0, 1], [0, -1],
+    [1, 1], [-1, 1], [1, -1], [-1, -1],
+    [2, 0], [-2, 0], [0, 2], [0, -2],
+    [2, 1], [-2, 1], [1, 2], [-1, 2]
+  ];
+  let fallback = clampToStage(baseX + step, baseY, map);
+  for (const [ox, oy] of rings) {
+    const raw = clampToStage(baseX + ox * step, baseY + oy * step, map);
+    const pt = map?.snap ? snapCoords(raw.x, raw.y, map) : raw;
+    if (ox === rings[0][0] && oy === rings[0][1]) fallback = pt;
+    const occupied = placed.some(p => Math.hypot(p.x - pt.x, p.y - pt.y) < gs * 0.45);
+    if (!occupied) return pt;
+  }
+  return fallback;
 }

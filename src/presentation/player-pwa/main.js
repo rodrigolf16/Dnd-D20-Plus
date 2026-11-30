@@ -8,17 +8,14 @@ import {
   saveLastRoomCode,
   saveSelectedCharId
 } from '../../infrastructure/storage/player-pwa-storage.js';
-import { $, $$, showToast } from '../shared/dom.js';
+import { $, $$ } from '../shared/dom.js';
 import { mountPlayerApp } from './templates/mount-player-app.js';
 import {
   getAllCharacters,
-  getLocalTracker,
   getSelectedCharacter,
   getTurnResources,
   isLiveConnected,
-  persistLocalTrackers,
-  pwaState,
-  resetLocalTurnTracker
+  pwaState
 } from './pwa-state.js';
 import { renderPicker, showScreen } from './picker-renderer.js';
 import { renderPlayerHeaderAndVitals } from './header-vitals-renderer.js';
@@ -29,6 +26,7 @@ import { renderSpellsTab } from './spells-tab-renderer.js';
 import { renderInventoryTab, wireInventoryFormEvents } from './inventory-tab-renderer.js';
 import { renderChecksTab, renderSheetTab, renderSpotlight } from './checks-sheet-renderer.js';
 import { initPlayerSyncController, updateSyncBadges } from './sync-controller.js';
+import { wirePlayerShellEvents } from './shell-events-controller.js';
 
 mountPlayerApp();
 
@@ -38,6 +36,7 @@ function renderTurnTab(c, res) {
   renderTurnChooser(c, res, move => {
     pwaState.selectedMove = move;
     pwaState.waitingForDm = false;
+    pwaState.quickSwapOpen = false;
     if (move.autoRollMode) pwaState.rollMode = move.autoRollMode;
     if (isLiveConnected()) {
       const tgt = (c.visibleTargets || []).find(t => t.id === pwaState.selectedTargetId) || null;
@@ -48,7 +47,7 @@ function renderTurnTab(c, res) {
     }
     renderTurnTab(c, res);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  });
+  }, renderPlayerApp);
   lastActiveDiceMeta = renderActiveMovePanel(c, () => renderTurnTab(c, res));
 }
 
@@ -79,6 +78,7 @@ function selectCharacter(id) {
   pwaState.selectedCharId = id;
   pwaState.selectedMove = null;
   pwaState.waitingForDm = false;
+  pwaState.quickSwapOpen = false;
   saveSelectedCharId(id);
   const c = getSelectedCharacter();
   if (c) {
@@ -108,8 +108,14 @@ const liveClient = initPlayerSyncController({
 
 function switchTab(tab) {
   pwaState.activeTab = tab;
-  $$('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  $$('.nav-tab').forEach(t => {
+    const active = t.dataset.tab === tab;
+    t.classList.toggle('active', active);
+    t.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
   $$('.tab-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === tab));
+  const c = getSelectedCharacter();
+  if (c) renderTurnTab(c, getTurnResources(c));
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -119,59 +125,14 @@ wireTurnWizardEvents({
   onRenderApp: renderPlayerApp,
   onRenderTurn: renderTurnTab
 });
-wireInventoryFormEvents(getSelectedCharacter, renderPlayerApp, tab => { switchTab(tab); renderPlayerApp(); });
-
-$('#switchCharBtn').addEventListener('click', () => {
-  showScreen('picker');
-  renderPicker(selectCharacter);
-});
-
-$$('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-
-$$('.res-chip').forEach(btn => btn.addEventListener('click', () => {
-  const c = getSelectedCharacter();
-  if (!c) return;
-  if (isLiveConnected()) {
-    showToast('Estos recursos se actualizan en vivo desde el panel del DM', '#playerToast', 2800);
-    return;
-  }
-  const loc = getLocalTracker(c);
-  const k = btn.dataset.res;
-  loc[k] = !loc[k];
-  if (k === 'action') loc.attacksRemaining = loc.action ? loc.maxAttacks : 0;
-  if (k === 'movement') loc.movementMeters = loc.movement ? (Number(c.speed) || 9) : 0;
-  persistLocalTrackers();
-  renderPlayerApp();
-}));
-
-$('#resetLocalTurnBtn').addEventListener('click', () => {
-  const c = getSelectedCharacter();
-  if (!c) return;
-  resetLocalTurnTracker(c);
-  pwaState.selectedMove = null;
-  renderPlayerApp();
-  showToast('Recursos restaurados para tu nuevo turno', '#playerToast', 2800);
-});
-
-$('#togglePlanAheadBtn')?.addEventListener('click', () => {
-  pwaState.planAhead = !pwaState.planAhead;
-  renderPlayerApp();
-});
-
-$$('.filter-chip').forEach(btn => btn.addEventListener('click', () => {
-  pwaState.spellFilter = btn.dataset.spellFilter;
-  const c = getSelectedCharacter();
-  if (c) renderSpellsTab(c, activateSpellInTurnTab);
-}));
-
-$$('.mini-seg-btn').forEach(btn => btn.addEventListener('click', () => {
-  pwaState.checkMode = btn.dataset.checkMode;
-  renderSpotlight();
-}));
-
-$('#skillSearch').addEventListener('input', () => {
-  const c = getSelectedCharacter();
-  if (c) renderChecksTab(c);
+wireInventoryFormEvents(getSelectedCharacter, renderPlayerApp);
+wirePlayerShellEvents({
+  onSelectPicker: () => { showScreen('picker'); renderPicker(selectCharacter); },
+  onSwitchTab: switchTab,
+  onRenderApp: renderPlayerApp,
+  onRenderSpells: c => renderSpellsTab(c, activateSpellInTurnTab),
+  onRenderChecks: renderChecksTab,
+  onRenderSpotlight: renderSpotlight
 });
 
 if ('serviceWorker' in navigator && /^https?:$/i.test(location.protocol)) {

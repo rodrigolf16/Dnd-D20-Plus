@@ -1,28 +1,22 @@
-/* Ronda 2.0 — Modo Juego Táctico 2D estilo Baldur's Gate 3 (BG3) — Aprovechamiento Máximo de Pantalla */
+/* Modo Mapa Táctico 2D — Chips de economía, tiles de acción y anillos de movimiento */
 body.bg3-map-mode .page-heading { display: none; }
-body.bg3-map-mode .topbar { min-height: 46px; padding: 6px 14px; }
 body.bg3-map-mode .content { max-width: none; width: 100%; margin: 0; padding: 6px 10px 8px; }
 body.bg3-map-mode .initiative-strip { margin-bottom: 6px; padding: 5px 10px; gap: 10px; }
 body.bg3-map-mode .turn-chip { min-height: 44px; padding: 4px 9px 6px; }
 body.bg3-map-mode .map-workspace { grid-template-columns: minmax(0, 1fr) 332px; gap: 8px; align-items: stretch; }
-body.bg3-map-mode .map-viewport,
-body.bg3-map-mode .map-sidepanel { height: clamp(410px, calc(100vh - 275px), 840px); min-height: 390px; }
-body.bg3-map-mode .map-sidepanel { overflow-y: auto; padding-right: 2px; }
+body.bg3-map-mode .map-viewport { height: clamp(410px, calc(100vh - 275px), 840px); min-height: 390px; }
 
-.map-quick-top-bar {
-  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px;
-}
 .dm-share-pill {
-  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px;
-  font: 600 12px var(--sans); cursor: pointer; user-select: none; border: 1px solid #486336;
-  background: #1a2715; color: #cde8a4; transition: all 0.15s;
+  display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: var(--radius-pill);
+  font: 600 12px var(--sans); cursor: pointer; user-select: none; border: 1px solid #597a42;
+  background: #1a2715; color: #cde8a4;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 .dm-share-pill.is-prep {
   border-color: #9e6b34; background: #2b1d10; color: #f6ca8d;
 }
 .dm-share-pill input { accent-color: #a9d172; width: 15px; height: 15px; }
 .mini-map-btn { height: 30px; padding: 0 10px; font-size: 11.5px; }
-.quick-opacity-slider { margin-left: auto; height: 30px; }
 
 /* Anillo azul de distancia de movimiento + aura de turno activo */
 .move-range-ring {
@@ -45,92 +39,33 @@ body.bg3-map-mode .map-sidepanel { overflow-y: auto; padding-right: 2px; }
   opacity: 0.9;
 }
 
-/* Barra Inferior estilo Baldur's Gate 3 */
-.bg3-hotbar {
-  margin-top: 8px;
-  background: linear-gradient(180deg, #1b2019 0%, #121510 100%);
-  border: 2px solid #49422e;
-  border-radius: 14px;
-  padding: 10px 12px;
-  display: grid;
-  grid-template-columns: 196px minmax(0, 1fr) 136px;
-  gap: 12px;
-  align-items: center;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(235, 213, 148, 0.16);
-}
-
-.bg3-portrait-col { display: flex; align-items: center; gap: 10px; }
-.bg3-portrait-ring {
-  position: relative; width: 62px; height: 62px; border-radius: 50%;
-  border: 3px solid var(--gold); background: #21281d; flex-shrink: 0;
-  display: grid; place-items: center; overflow: hidden; box-shadow: 0 0 16px rgba(211, 184, 120, 0.3);
-}
-.bg3-portrait-ring img { width: 100%; height: 100%; object-fit: cover; }
-.bg3-ac-badge {
-  position: absolute; bottom: -2px; right: -2px; padding: 1px 5px; border-radius: 999px;
-  background: #172026; border: 1px solid #88b8cc; color: #d5eef7; font: 700 10px var(--mono);
-}
-.bg3-actor-meta { min-width: 0; }
-.bg3-actor-meta b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bg3-actor-meta small { display: block; font: 10px var(--mono); color: var(--muted); }
-.bg3-hp-pill { font: 700 11px var(--mono); color: var(--green); margin-top: 2px; }
-.bg3-hp-pill.low { color: var(--red); }
-
-.bg3-center-col { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-.bg3-resources-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-.bg3-gems { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-
 .bg3-gem {
-  display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px;
-  font: 600 11px var(--mono); border: 1px solid #35412d; background: #171c15; color: var(--text);
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: var(--radius-pill);
+  font: 600 11px var(--mono); font-variant-numeric: tabular-nums;
+  border: 1px solid var(--border); background: #171c15; color: var(--text);
 }
-.bg3-gem.action { border-color: #4f7e3d; color: #c8e59d; background: #1c2a17; }
+.bg3-gem.action { border-color: #5c8f48; color: #c8e59d; background: #1c2a17; }
 .bg3-gem.bonus { border-color: #b56d2c; color: #f4be82; background: #2b1d11; }
-.bg3-gem.reaction { border-color: #7c5ca8; color: #d8c2f8; background: #22192d; }
-.bg3-gem.move { border-color: #4b7e96; color: #a7d9ee; background: #152229; }
-.bg3-gem.spent { opacity: 0.38; text-decoration: line-through; filter: grayscale(0.7); }
+.bg3-gem.reaction { border-color: #8464b3; color: #d8c2f8; background: #22192d; }
+.bg3-gem.move { border-color: #548ba6; color: #a7d9ee; background: #152229; }
+.bg3-gem.spent { opacity: 0.62; text-decoration: line-through; }
 .bg3-gem.clickable { cursor: pointer; }
 
-.bg3-quick-dice { display: flex; gap: 4px; align-items: center; }
 .bg3-die-btn {
-  padding: 3px 7px; border-radius: 6px; border: 1px solid #594f35; background: #221e14;
-  color: #ebd594; font: 700 10px var(--mono);
+  padding: 3px 7px; border-radius: var(--radius-sm); border: 1px solid #6c5f3f; background: #221e14;
+  color: #ebd594; font: 700 10px var(--mono); font-variant-numeric: tabular-nums;
 }
 .bg3-die-btn:hover { border-color: var(--gold); background: #302818; }
 
-.bg3-tabs-bar { display: flex; gap: 5px; flex-wrap: wrap; }
-.bg3-tiles-grid { display: flex; flex-wrap: wrap; gap: 5px; max-height: 76px; overflow-y: auto; padding-right: 2px; }
-
 .bg3-tile {
-  min-width: 112px; max-width: 178px; padding: 6px 8px; border-radius: 8px;
-  border: 1px solid #3b4435; background: linear-gradient(180deg, #21271e 0%, #171c15 100%);
+  min-width: 112px; max-width: 178px; padding: 6px 8px; border-radius: var(--radius-md);
+  border: 1px solid var(--border); background: linear-gradient(180deg, #21271e 0%, #171c15 100%);
   color: var(--text); text-align: left; display: flex; flex-direction: column; gap: 2px;
   transition: transform 0.1s, border-color 0.12s;
 }
 .bg3-tile:hover { border-color: var(--gold); transform: translateY(-1px); }
 .bg3-tile.selected { border-color: #ffe066; background: linear-gradient(180deg, #322a16 0%, #231d0f 100%); box-shadow: 0 0 12px rgba(235, 200, 96, 0.28); }
-.bg3-tile.disabled { opacity: 0.44; border-style: dashed; }
+.bg3-tile.disabled { opacity: 0.58; border-style: dashed; }
 .bg3-tile-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; }
-.bg3-tile-sub { font: 10px var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bg3-tile-sub { font: 10px var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bg3-tile-mastery { font: 600 9px var(--mono); color: var(--gold); }
-
-.bg3-end-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-.bg3-end-turn-btn {
-  width: 96px; height: 96px; border-radius: 50%;
-  border: 3px solid #d3b878;
-  background: radial-gradient(circle at 35% 30%, #4d3d1c 0%, #272010 70%, #19140a 100%);
-  color: #f8e8b8; font-family: var(--serif); font-size: 13px; font-weight: 700; line-height: 1.15;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55), inset 0 0 12px rgba(211, 184, 120, 0.28);
-  transition: transform 0.12s, box-shadow 0.15s;
-}
-.bg3-end-turn-btn:hover { transform: scale(1.04); box-shadow: 0 8px 24px rgba(211, 184, 120, 0.35); }
-.bg3-end-turn-btn span { font-size: 20px; }
-.bg3-end-mini-row { display: flex; gap: 4px; }
-.bg3-end-mini-row button { padding: 3px 7px; border-radius: 6px; border: 1px solid var(--border); background: var(--panel2); font: 10px var(--mono); }
-
-@media (max-width: 1120px) {
-  .bg3-hotbar { grid-template-columns: 1fr; }
-  .bg3-end-col { flex-direction: row; justify-content: space-between; }
-  .bg3-end-turn-btn { width: auto; height: 42px; border-radius: 999px; flex-direction: row; padding: 0 16px; }
-}

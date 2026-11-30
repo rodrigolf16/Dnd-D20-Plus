@@ -1,10 +1,10 @@
 import { clampBgScale, computeStageDimensionsForImage, rotateMap90 } from '../../domain/map/map-rotation.js';
-import { clampAllPlacedItemsToStage, clampToStage, ensureMapState, snapCoords } from '../../domain/map/map-geometry.js';
+import { clampAllPlacedItemsToStage, clampToStage, ensureMapState, findFreeCellNear, snapCoords } from '../../domain/map/map-geometry.js';
 import { getGridSizePx, metersToPx } from '../../domain/map/map-scale.js';
 import { isBlockedByWalls } from '../../domain/map/map-walls.js';
 import { getDefaultDarkvisionMeters } from '../../domain/map/vision-rules.js';
 import { getDefaultEnemyDarkvisionMeters } from '../../domain/map/enemy-vision-rules.js';
-import { emitToast, getState, postVttMessage, saveState } from '../store/encounter-store.js';
+import { emitToast, getState, saveState } from '../store/encounter-store.js';
 
 export function ensureTokenPositions() {
   const state = getState();
@@ -155,8 +155,30 @@ export function addMapMarker({ label, icon, color, dmOnly, x, y }) {
   emitToast(`Pin «${label}» colocado en el mapa`);
 }
 
-export function syncPlayerCamera() {
-  const m = getState().map;
-  postVttMessage({ type: 'SYNC_CAMERA', camera: { zoom: m.zoom, panX: m.panX, panY: m.panY } });
-  emitToast('Cámara sincronizada con la Pantalla de Jugadores');
+export function placeReserveEnemyAt(combatantId, x, y, reveal = true) {
+  const state = getState();
+  const c = state.combatants.find(xItem => xItem.id === combatantId);
+  const m = state.map;
+  const tok = m?.tokens?.[combatantId];
+  if (!c || !m || !tok) return false;
+  const raw = clampToStage(x, y, m);
+  const pt = m.snap ? snapCoords(raw.x, raw.y, m) : raw;
+  tok.x = pt.x;
+  tok.y = pt.y;
+  tok.staged = false;
+  tok.hidden = !reveal;
+  saveState('all');
+  emitToast(reveal ? `📍 ${c.name} colocado en el mapa` : `📍 ${c.name} colocado en el mapa (oculto · solo DM)`);
+  return true;
+}
+
+export function placeReserveEnemyOnMap(combatantId, reveal = true) {
+  const state = getState();
+  const m = state.map;
+  const baseX = Number.isFinite(m?.viewportCenter?.x) ? m.viewportCenter.x : (m?.width || 1280) / 2;
+  const baseY = Number.isFinite(m?.viewportCenter?.y) ? m.viewportCenter.y : (m?.height || 840) / 2;
+  const tok = m?.tokens?.[combatantId];
+  if (!m || !tok) return false;
+  const pt = findFreeCellNear(m, baseX, baseY, tok.size || 1, combatantId, true);
+  return placeReserveEnemyAt(combatantId, pt.x, pt.y, reveal);
 }

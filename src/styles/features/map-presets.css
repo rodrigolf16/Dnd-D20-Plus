@@ -1,0 +1,135 @@
+/* Ranuras de Mapas Preparados (5 escenas guardadas en Preparar mapa) */
+.map-presets-strip {
+  margin-top: 2px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.map-presets-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.map-presets-hint {
+  font-size: 11px;
+  color: #a4ad9d;
+}
+
+.map-presets-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.map-preset-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: #131712;
+  min-width: 0;
+}
+
+.map-preset-card.is-empty {
+  border-style: dashed;
+  background: #10140f;
+}
+
+.map-preset-card.is-active {
+  border-color: var(--green);
+  background: #1a2416;
+}
+
+.map-preset-thumb {
+  position: relative;
+  height: 58px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0d100c;
+  display: grid;
+  place-items: center;
+}
+
+.map-preset-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.map-preset-num {
+  font: 700 18px var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: #9ba892;
+}
+
+.map-preset-active-pill {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(18, 28, 15, 0.92);
+  border: 1px solid var(--green);
+  color: #e4f2c4;
+  font: 700 10px var(--mono);
+}
+
+.map-preset-info {
+  min-width: 0;
+}
+
+.map-preset-info b {
+  display: block;
+  font-size: 12px;
+  color: #edf0e4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-preset-info small {
+  display: block;
+  font-size: 10.5px;
+  color: #a4ad9d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.map-preset-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: auto;
+}
+
+.map-preset-btn {
+  flex: 1;
+  min-height: 26px;
+  padding: 3px 6px;
+  font-size: 11px;
+}
+
+.map-preset-ico-btn {
+  min-width: 24px;
+  min-height: 26px;
+  padding: 2px 5px;
+  font-size: 11px;
+}
+
+.map-preset-ico-btn.danger-ico {
+  color: #f0a194;
+}
+
+@media (max-width: 1180px) {
+  .map-presets-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}

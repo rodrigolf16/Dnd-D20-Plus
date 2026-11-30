@@ -47,14 +47,14 @@ export function wireTurnWizardEvents({ liveClient, getActiveDiceMeta, onRenderAp
       if (sent) {
         pwaState.waitingForDm = true;
         onRenderApp();
-        showToast('📤 Movimiento enviado al DM — tirá los dados físicos y cantale el resultado', '#playerToast', 3200);
+        showToast('📤 Avisado al DM — tirá los dados físicos y cantale el resultado', '#playerToast', 3200);
       }
     } else {
       consumeLocalMove(c, move);
       pwaState.selectedMove = null;
       pwaState.waitingForDm = false;
       onRenderApp();
-      showToast(`✓ ${move.title} marcado · revisá tus opciones restantes`, '#playerToast', 2600);
+      showToast(`✓ ${move.title} marcada · revisá tus opciones restantes`, '#playerToast', 2600);
     }
   });
 

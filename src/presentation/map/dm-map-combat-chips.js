@@ -68,23 +68,31 @@ export function renderHudActionChips({ chips, c, state, ts, actionAvail, clearTa
         }
       }));
     });
-    stowedList.forEach(({ w }) => {
-      chips.append(makeBg3Tile({
-        icon: '🔄',
-        label: `Equipar: ${w.name}`,
-        meta: ts.bonus ? 'Gasta Acción Adicional' : 'Sin Adicional disponible',
-        disabled: !ts.bonus,
-        title: 'Cambiar a esta arma en mano consumiendo tu Acción Adicional',
-        onClick: () => {
-          if (!ts.bonus) { emitToast('Ya gastaste la Acción Adicional este turno'); return; }
-          w.equipped = true;
-          c.turnState.bonus = false;
-          addLog(c.name, `equipó ${w.name} en mano`, 'Acción Adicional gastada', '✋');
-          saveState('all');
-          emitToast(`✋ ${c.name} equipó ${w.name} (Acción Adicional)`);
-        }
-      }));
-    });
+    if (stowedList.length) {
+      const det = document.createElement('details');
+      det.className = 'left-stowed-details';
+      const sum = document.createElement('summary');
+      sum.textContent = `Otras armas (${stowedList.length} sin equipar)`;
+      det.append(sum);
+      stowedList.forEach(({ w }) => {
+        det.append(makeBg3Tile({
+          icon: '🔄',
+          label: `Equipar: ${w.name}`,
+          meta: ts.bonus ? 'Gasta Acción Adicional' : 'Sin Adicional disponible',
+          disabled: !ts.bonus,
+          title: 'Cambiar a esta arma en mano consumiendo tu Acción Adicional',
+          onClick: () => {
+            if (!ts.bonus) { emitToast('Ya gastaste la Acción Adicional este turno'); return; }
+            w.equipped = true;
+            c.turnState.bonus = false;
+            addLog(c.name, `equipó ${w.name} en mano`, 'Acción Adicional gastada', '✋');
+            saveState('all');
+            emitToast(`✋ ${c.name} equipó ${w.name} (Acción Adicional)`);
+          }
+        }));
+      });
+      chips.append(det);
+    }
     if (hasMellarAccess(c)) {
       const nickCheck = canUseNickAttack(c);
       const nickIdx = (c.weapons || []).findIndex(w => /mellar/i.test(w.mastery || ''));

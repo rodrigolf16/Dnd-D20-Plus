@@ -3,30 +3,61 @@ import { ABILITY_NAMES, FEATURE_DESCRIPTIONS } from '../../data/rules/features.j
 import { normalizeText, signed } from '../../domain/shared/formatters.js';
 import { getAbilityMod } from '../../domain/combat/combatant-stats.js';
 import { $, $$ } from '../shared/dom.js';
-import { createGuideCard, pwaState } from './pwa-state.js';
+import { createGuideCard, getSelectedCharacter, isLiveConnected, pwaState } from './pwa-state.js';
+import { buildFreeDiceStrip, dispatchMobile3dRoll } from './mobile-dice-sender.js';
 
 const ABILITY_SHORT = { Fue: 'FUE', Des: 'DES', Con: 'CON', Int: 'INT', Sab: 'SAB', Car: 'CAR' };
+let spotlightRollWired = false;
 
 export function renderSpotlight() {
   $$('.mini-seg-btn').forEach(b => b.classList.toggle('active', b.dataset.checkMode === pwaState.checkMode));
   const sel = pwaState.selectedCheck;
-  $('#spotlightKicker').textContent = `${sel.kind.toUpperCase()} · TIRA EN LA MESA`;
+  $('#spotlightKicker').textContent = `${sel.kind.toUpperCase()} · TIRÁ EN LA MESA`;
   $('#spotlightName').textContent = sel.label;
   const b = signed(sel.bonus);
   if (pwaState.checkMode === 'advantage') {
     $('#spotlightDice').textContent = `2 × d20 (mayor) ${b}`;
-    $('#spotlightHint').textContent = `Agarra 2 dados de 20 caras, quédate el resultado más alto y suma ${b}.`;
+    $('#spotlightHint').textContent = `Agarrá 2 dados de 20 caras, quedate el más alto y sumá ${b}.`;
   } else if (pwaState.checkMode === 'disadvantage') {
     $('#spotlightDice').textContent = `2 × d20 (menor) ${b}`;
-    $('#spotlightHint').textContent = `Agarra 2 dados de 20 caras, quédate el resultado más bajo y suma ${b}.`;
+    $('#spotlightHint').textContent = `Agarrá 2 dados de 20 caras, quedate el más bajo y sumá ${b}.`;
   } else {
     $('#spotlightDice').textContent = `1 × d20 ${b}`;
-    $('#spotlightHint').textContent = `Agarra 1 dado de 20 caras y suma ${b} al número que salga.`;
+    $('#spotlightHint').textContent = `Agarrá 1 dado de 20 caras y sumá ${b} al número que salga.`;
+  }
+
+  const rollBtn = $('#spotlightRollTvBtn');
+  if (rollBtn) {
+    rollBtn.textContent = isLiveConnected() ? `🎲 Tirar ${sel.label} en el TV` : `🎲 Tirar ${sel.label} en 3D`;
+    if (!spotlightRollWired) {
+      spotlightRollWired = true;
+      rollBtn.addEventListener('click', () => {
+        const c = getSelectedCharacter();
+        const cur = pwaState.selectedCheck;
+        if (!c || !cur) return;
+        const qty = pwaState.checkMode === 'normal' ? 1 : 2;
+        const dice = Array.from({ length: qty }, () => ({ sides: 20, count: 1, value: 1 + Math.floor(Math.random() * 20) }));
+        dispatchMobile3dRoll({
+          characterId: c.id,
+          rollKind: 'check',
+          dice,
+          modifier: Number(cur.bonus) || 0,
+          label: `${c.name} · ${cur.label}`,
+          rollMode: pwaState.checkMode,
+          theme: cur.kind === 'Salvación' ? 'crimson' : 'gold'
+        });
+      });
+    }
   }
 }
 
 export function renderChecksTab(c) {
   renderSpotlight();
+
+  const freeWrap = $('#freeDiceWrap');
+  if (freeWrap) {
+    freeWrap.replaceChildren(buildFreeDiceStrip(c));
+  }
 
   const abGrid = $('#abilitiesGrid');
   abGrid.replaceChildren();
@@ -83,14 +114,14 @@ export function renderSheetTab(c) {
   const payload = pwaState.livePayload;
   if (payload && Array.isArray(payload.initiativeOrder) && payload.initiativeOrder.length) {
     initSec.hidden = false;
-    $('#liveInitRound').textContent = `Ronda ${payload.round || 1}`;
+    $('#liveInitRound').textContent = `· Ronda ${payload.round || 1}`;
     const list = $('#liveInitList');
     list.replaceChildren();
     payload.initiativeOrder.forEach(item => {
       const row = document.createElement('div');
       row.className = `init-row${item.active ? ' active' : ''}${item.defeated ? ' defeated' : ''}`;
       row.innerHTML = `<div class="init-row-left"><span class="init-num">${item.initRoll ?? '—'}</span><b></b></div><span class="mini-tag">${item.active ? 'Turno actual' : item.type === 'enemy' ? 'Adversario' : 'Aliado'}</span>`;
-      row.querySelector('b').textContent = item.name + (item.id === c.id ? ' (Tú)' : '');
+      row.querySelector('b').textContent = item.name + (item.id === c.id ? ' (Vos)' : '');
       list.append(row);
     });
   } else {
@@ -112,7 +143,7 @@ export function renderSheetTab(c) {
   const fRoot = $('#featuresList');
   fRoot.replaceChildren();
   [...(c.feats || []).map(f => ({ name: f, tag: 'Dote' })), ...(c.features || []).map(f => ({ name: f, tag: 'Rasgo' }))].forEach(t => {
-    const desc = FEATURE_DESCRIPTIONS[String(t.name).toLowerCase()] || 'Rasgo de tu ficha en Nivel20.';
+    const desc = FEATURE_DESCRIPTIONS[String(t.name).toLowerCase()] || 'Rasgo de tu ficha de personaje.';
     fRoot.append(createGuideCard({ icon: t.tag === 'Dote' ? '◆' : '✦', title: t.name, tag: t.tag, desc }));
   });
 
@@ -130,7 +161,6 @@ export function renderSheetTab(c) {
   };
   addBlock('Trasfondo', c.background || `${c.species || ''} · ${c.className || ''}`);
   if (c.companion) addBlock('Compañero', c.companion);
-  if (c.equipment?.length) addBlock('Equipo', c.equipment);
   if (c.proficiencies?.length) addBlock('Competencias', c.proficiencies);
   if (c.languages?.length) addBlock('Idiomas', c.languages);
 }

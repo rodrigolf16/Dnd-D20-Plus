@@ -14,7 +14,7 @@ import {
   updatePhysicalActionCards
 } from './action-modal-view.js';
 
-export function configureAttackDialog(c, attackMode) {
+export function configureAttackDialog(c, attackMode, preferredWeaponName = '') {
   const kickerMap = {
     nick: 'PARTE DE ATACAR · MELLAR (NICK)',
     offhand: 'ACCIÓN ADICIONAL · MANO SECUNDARIA',
@@ -23,7 +23,7 @@ export function configureAttackDialog(c, attackMode) {
   };
   $('#dialogKicker').textContent = kickerMap[attackMode] || 'ACCIÓN · ATACAR';
   $('#dialogDesc').textContent = 'Indica al jugador los dados físicos a tirar y anota aquí el d20 y el daño obtenido.';
-  populateWeaponOptions(attackMode);
+  populateWeaponOptions(attackMode, preferredWeaponName);
   populateTargetOptions(false);
   setRollMode(c.turnRecklessActive || c.steadyAimActive ? 'advantage' : 'normal');
 
@@ -56,8 +56,8 @@ export function configureAttackDialog(c, attackMode) {
   }
 
   $('#critToggle').hidden = false;
-  $('#physicalAtkInputLabel').textContent = 'Anota el d20 físico natural (1–20):';
-  $('#physicalDmgInputLabel').textContent = 'Anota el daño físico total (se restará de los PG del objetivo):';
+  $('#physicalAtkInputLabel').textContent = 'Anotá el d20 físico natural (1–20):';
+  $('#physicalDmgInputLabel').textContent = 'Anotá el daño físico total (se restará de los PG del objetivo):';
   $('#resolveAction').innerHTML = 'Registrar ataque <span>✓</span>';
   updatePhysicalActionCards();
 }
@@ -70,13 +70,13 @@ export function configureSpecialActionDialog(c, cfg) {
     populateSpellSlotOptions('Marca del cazador', c);
     const oldTarget = c.markedTargetId ? byId(c.markedTargetId) : null;
     if (oldTarget && oldTarget.hp > 0) {
-      $('#dialogDesc').textContent = `Tiene marcada a ${oldTarget.name}. Puedes soltarla o cambiarla gastando un uso/espacio.`;
+      $('#dialogDesc').textContent = `Tiene marcada a ${oldTarget.name}. Podés soltarla o cambiarla gastando un uso/espacio.`;
       $('#spellSlotField').hidden = false; $('#cancelMarkBtn').hidden = false; $('#resolveAction').innerHTML = 'Cambiar Marca <span>✓</span>';
     } else if (oldTarget && oldTarget.hp <= 0) {
-      $('#dialogDesc').textContent = `${oldTarget.name} cayó a 0 PG. Traslada la marca gratis con su acción adicional.`;
+      $('#dialogDesc').textContent = `${oldTarget.name} cayó a 0 PG. Trasladá la marca gratis con su acción adicional.`;
       $('#cancelMarkBtn').hidden = false; $('#resolveAction').innerHTML = 'Trasladar Marca gratis <span>✓</span>';
     } else {
-      $('#dialogDesc').textContent = 'Elige objetivo: sus ataques contra él añadirán automáticamente +1d6 en los dados físicos.';
+      $('#dialogDesc').textContent = 'Elegí objetivo: sus ataques contra él añadirán automáticamente +1d6 en los dados físicos.';
       $('#spellSlotField').hidden = false; $('#resolveAction').innerHTML = 'Confirmar Marca <span>✓</span>';
     }
     if (!c.turnState.bonus) $('#resolveAction').disabled = true;
@@ -84,29 +84,29 @@ export function configureSpecialActionDialog(c, cfg) {
   }
   if (isPotion) {
     $('#dialogKicker').textContent = 'ACCIÓN ADICIONAL · POCIÓN DE CURACIÓN';
-    $('#dialogDesc').textContent = 'Tira 2×d4 + 2 físicos en la mesa y anota el total para sumarlo a los PG.';
+    $('#dialogDesc').textContent = 'Tirá 2×d4 + 2 físicos en la mesa y anotá el total para sumarlo a los PG.';
     populateTargetOptions(true);
     $('#physicalActionCards').hidden = false; $('#physicalDamageCard').hidden = false;
     $('#n20DamageLabel').textContent = 'DADOS FÍSICOS DE CURACIÓN'; $('#n20DamageFormula').textContent = '2d4+2';
     $('#n20DamageQty').textContent = '2 dados físicos'; $('#n20DamageSub').textContent = '2 × d4 (+2) · Poción de curación';
-    $('#physicalDmgInputLabel').textContent = 'Anota la curación total obtenida (se sumará a PG):';
+    $('#physicalDmgInputLabel').textContent = 'Anotá la curación total obtenida (se sumará a PG):';
     $('#resolveAction').innerHTML = 'Registrar curación <span>✚</span>';
     return;
   }
   if (isHide) {
     const stealth = getSkillBonus(c, 'Sigilo') ?? getAbilityMod(c, 'Des');
     $('#dialogKicker').textContent = 'ACCIÓN · ESCONDERSE (SIGILO)';
-    $('#dialogDesc').textContent = 'Tira 1×d20 físico + Sigilo (CD 15 en D&D 2024 para quedar Oculto) y anota el d20.';
+    $('#dialogDesc').textContent = 'Tirá 1×d20 físico + Sigilo (CD 15 en D&D 2024 para quedar Oculto) y anotá el d20.';
     $('#physicalActionCards').hidden = false; $('#physicalAttackCard').hidden = false;
     $('#n20AttackLabel').textContent = 'PRUEBA DE SIGILO (DADO FÍSICO)'; $('#n20AttackFormula').textContent = `1d20${signed(stealth)}`;
     $('#n20AttackQty').textContent = '1 dado físico'; $('#n20AttackSub').textContent = `1 × d20 (${signed(stealth)}) · CD 15`;
-    $('#physicalAtkInputLabel').textContent = 'Anota el d20 físico natural (1–20):';
+    $('#physicalAtkInputLabel').textContent = 'Anotá el d20 físico natural (1–20):';
     $('#resolveAction').innerHTML = 'Registrar Esconderse <span>✓</span>';
     return;
   }
   if (cunningAction) {
     $('#dialogKicker').textContent = 'ACCIÓN ADICIONAL · ACCIÓN ASTUTA';
-    $('#dialogDesc').textContent = 'Elige qué acción astuta realiza:';
+    $('#dialogDesc').textContent = 'Elegí qué acción astuta realiza:';
     $('#spellSlotField').hidden = false;
     const sel = $('#spellSlotSelect'); sel.replaceChildren();
     sel.add(new Option('Correr (+velocidad al movimiento)', 'dash'));
@@ -128,7 +128,7 @@ export function configureSpecialActionDialog(c, cfg) {
       if (meta.attack) {
         $('#physicalAttackCard').hidden = false; $('#n20AttackLabel').textContent = 'ATAQUE DE CONJURO (DADO FÍSICO)';
         $('#n20AttackFormula').textContent = `1d20${signed(c.spells?.attack || 0)}`; $('#n20AttackQty').textContent = '1 dado físico';
-        $('#n20AttackSub').textContent = `1 × d20 (${signed(c.spells?.attack || 0)})`; $('#physicalAtkInputLabel').textContent = 'Anota el d20 físico natural (1–20):';
+        $('#n20AttackSub').textContent = `1 × d20 (${signed(c.spells?.attack || 0)})`; $('#physicalAtkInputLabel').textContent = 'Anotá el d20 físico natural (1–20):';
       }
       if (meta.damage || meta.heal) {
         const castAbility = c.className.includes('Bardo') ? 'Car' : c.className.includes('Mago') ? 'Int' : 'Sab';
@@ -136,7 +136,7 @@ export function configureSpecialActionDialog(c, cfg) {
         $('#physicalDamageCard').hidden = false; $('#n20DamageLabel').textContent = meta.heal ? 'DADOS FÍSICOS DE CURACIÓN' : 'DADOS FÍSICOS DE DAÑO DEL CONJURO';
         $('#n20DamageFormula').textContent = info.formula; $('#n20DamageQty').textContent = `${info.totalDice} ${info.totalDice === 1 ? 'dado físico' : 'dados físicos'}`;
         $('#n20DamageSub').textContent = `${info.breakdown}${meta.dmgType ? ` · ${meta.dmgType}` : ''}`;
-        $('#physicalDmgInputLabel').textContent = meta.heal ? 'Anota la curación total obtenida (se sumará a PG):' : 'Anota el daño físico total (si impactó / falló salv., se restará de PG):';
+        $('#physicalDmgInputLabel').textContent = meta.heal ? 'Anotá la curación total obtenida (se sumará a PG):' : 'Anotá el daño físico total (si impactó / falló salv., se restará de PG):';
       }
     }
     $('#resolveAction').innerHTML = 'Registrar conjuro <span>✓</span>';
@@ -149,7 +149,7 @@ export function configureSpecialActionDialog(c, cfg) {
     $('#physicalActionCards').hidden = false; $('#physicalDamageCard').hidden = false;
     $('#n20DamageLabel').textContent = 'DADOS FÍSICOS A TIRAR'; $('#n20DamageFormula').textContent = info.formula;
     $('#n20DamageQty').textContent = `${info.totalDice} ${info.totalDice === 1 ? 'dado físico' : 'dados físicos'}`;
-    $('#n20DamageSub').textContent = info.breakdown; $('#physicalDmgInputLabel').textContent = 'Anota el resultado total obtenido:';
+    $('#n20DamageSub').textContent = info.breakdown; $('#physicalDmgInputLabel').textContent = 'Anotá el resultado total obtenido:';
   }
   $('#resolveAction').innerHTML = 'Registrar actividad <span>✓</span>';
 }

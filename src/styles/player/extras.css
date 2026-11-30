@@ -1,5 +1,5 @@
 .field-label input {
-  height: 44px;
+  min-height: 46px;
   padding: 0 12px;
   border-radius: 10px;
   border: 1px solid var(--border-strong);
@@ -13,6 +13,7 @@
 
 .dialog-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 16px;
 }
@@ -20,15 +21,15 @@
 .btn-primary,
 .btn-outline {
   flex: 1;
-  min-height: 42px;
+  min-height: 44px;
   border-radius: 10px;
   font-weight: 700;
   font-size: 13.5px;
-  padding: 0 12px;
+  padding: 0 13px;
 }
 
 .btn-primary {
-  border: 0;
+  border: 1px solid var(--green);
   background: var(--green);
   color: var(--green-dark);
 }
@@ -42,20 +43,23 @@
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));
+  bottom: calc(var(--nav-h) + var(--dock-h) + 12px + env(safe-area-inset-bottom));
   transform: translate(-50%, 16px);
   opacity: 0;
   pointer-events: none;
   z-index: 60;
-  max-width: 90vw;
-  padding: 9px 14px;
-  border-radius: 10px;
+  max-width: min(92vw, 460px);
+  padding: 10px 14px;
+  border-radius: 11px;
   border: 1px solid var(--border-strong);
   background: #20271d;
   color: var(--text);
   font-size: 13px;
   font-weight: 600;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
@@ -64,11 +68,28 @@
   transform: translate(-50%, 0);
 }
 
+.toast.has-action {
+  pointer-events: auto;
+}
+
+.toast-action-btn {
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--green);
+  background: var(--green);
+  color: var(--green-dark);
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 @media (max-width: 390px) {
   .dice-steps {
     grid-template-columns: 1fr;
   }
-  .vitals-row {
-    grid-template-columns: 1.35fr repeat(3, 1fr);
+  .inv-add-row {
+    grid-template-columns: 1fr 60px 108px;
   }
 }

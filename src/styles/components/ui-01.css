@@ -20,8 +20,7 @@
   color: #a9b8bd;
 }
 
-.inspect-banner-actions,
-.head-btn-group {
+.inspect-banner-actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
@@ -37,25 +36,6 @@
 .turn-column,
 .right-column {
   min-width: 0;
-}
-
-.section-head,
-.action-heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.section-head {
-  margin: 0 0 12px;
-}
-
-.section-head h2,
-.action-heading h2 {
-  font: 600 23px var(--serif);
-  margin: 4px 0 0;
 }
 
 .level-tag {

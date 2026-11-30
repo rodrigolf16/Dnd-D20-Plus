@@ -1,4 +1,5 @@
 // Background service worker for Ronda DM Chrome Extension (Manifest V3)
+importScripts('./window-manager.js');
 
 const NIVEL20_EXTRACTOR_FILES = [
   'src/extension/nivel20/image-utils.js',
@@ -13,44 +14,73 @@ chrome.runtime.onInstalled.addListener(() => {
   }
 });
 
-function focusOrCreateTab(targetUrl, sendResponse) {
-  chrome.tabs.query({ url: targetUrl }, tabs => {
-    if (tabs && tabs.length > 0) {
-      chrome.tabs.update(tabs[0].id, { active: true });
-      chrome.windows.update(tabs[0].windowId, { focused: true });
-    } else {
-      chrome.tabs.create({ url: targetUrl });
-    }
-    sendResponse({ ok: true });
-  });
-}
-
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  if (message?.type === 'RONDA_OPEN_FULL_TAB') {
-    focusOrCreateTab(chrome.runtime.getURL('index.html?view=encounter'), sendResponse);
+  const type = message?.type;
+  if (type === 'RONDA_LAUNCH_DUAL_SCREEN') {
+    Promise.all([
+      openOrFocusMainDmTab('map'),
+      openOrFocusStandalonePopup('player-map.html', { width: 1280, height: 800 })
+    ])
+      .then(() => sendResponse({ ok: true }))
+      .catch(err => sendResponse({ ok: false, error: err?.message }));
     return true;
   }
-  if (message?.type === 'RONDA_OPEN_DM_MAP_TAB') {
-    chrome.tabs.create({ url: chrome.runtime.getURL('index.html?view=map') });
-    sendResponse({ ok: true });
+  if (type === 'RONDA_OPEN_FULL_TAB') {
+    openOrFocusMainDmTab('encounter').then(() => sendResponse({ ok: true }));
     return true;
   }
-  if (message?.type === 'RONDA_OPEN_PLAYER_MAP_TAB') {
-    focusOrCreateTab(chrome.runtime.getURL('player-map.html'), sendResponse);
+  if (type === 'RONDA_OPEN_DM_MAP_TAB') {
+    openOrFocusMainDmTab('map').then(() => sendResponse({ ok: true }));
     return true;
   }
-  if (message?.type === 'RONDA_OPEN_MOBILE_GUIDE_TAB') {
-    chrome.tabs.create({ url: chrome.runtime.getURL('player.html') });
-    sendResponse({ ok: true });
+  if (type === 'RONDA_FOCUS_MAIN_DM') {
+    openOrFocusMainDmTab(message.view || 'map').then(() => sendResponse({ ok: true }));
     return true;
   }
-  if (message?.type === 'RONDA_SYNC_FROM_NIVEL20') {
+  if (type === 'RONDA_OPEN_PLAYER_MAP_TAB') {
+    openOrFocusStandalonePopup('player-map.html', { width: 1280, height: 800 })
+      .then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  if (type === 'RONDA_OPEN_MOBILE_GUIDE_TAB') {
+    openOrFocusStandalonePopup('player.html', { width: 430, height: 840 })
+      .then(() => sendResponse({ ok: true }));
+    return true;
+  }
+  if (type === 'RONDA_OPEN_DETACHED_VIEW') {
+    const keyOrPath = message.key || message.path || 'encounter';
+    openOrFocusDetachedWindow(keyOrPath, message.width, message.height)
+      .then(() => sendResponse({ ok: true }))
+      .catch(err => sendResponse({ ok: false, error: err?.message }));
+    return true;
+  }
+  if (type === 'RONDA_GET_WORKSPACE_STATUS') {
+    getWorkspaceStatus().then(sendResponse);
+    return true;
+  }
+  if (type === 'RONDA_SYNC_FROM_NIVEL20') {
     syncActiveNivel20Tab(message.tabId)
       .then(result => sendResponse(result))
       .catch(err => sendResponse({ ok: false, error: err?.message || 'No se pudo leer la pestaña de Nivel20' }));
     return true;
   }
+  if (type === 'RONDA_FETCH_NIVEL20_URL') {
+    fetchNivel20Html(message.url)
+      .then(sendResponse)
+      .catch(err => sendResponse({ ok: false, error: err?.message || 'No se pudo descargar la ficha de Nivel20' }));
+    return true;
+  }
 });
+
+async function fetchNivel20Html(rawUrl) {
+  const url = new URL(String(rawUrl || ''));
+  if (url.protocol !== 'https:' || !/(^|\.)nivel20\.com$/i.test(url.hostname)) {
+    return { ok: false, error: 'Solo se permiten enlaces de nivel20.com' };
+  }
+  const res = await fetch(url.href, { credentials: 'omit' });
+  if (!res.ok) return { ok: false, error: `Nivel20 respondió HTTP ${res.status}` };
+  return { ok: true, html: await res.text(), finalUrl: res.url || url.href };
+}
 
 async function resolveNivel20Tab(explicitTabId) {
   if (explicitTabId) {

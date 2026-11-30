@@ -3,11 +3,12 @@ import { hpClass } from '../../domain/shared/formatters.js';
 import { computeVisionSources, isPointVisibleToPlayers } from '../../domain/map/vision-rules.js';
 import { collectRealLightSources, isUmbralInvisible } from '../../domain/map/enemy-vision-rules.js';
 import { $ } from '../shared/dom.js';
-import { applyBgImageRotation, applyGridOverlayStyle } from '../shared/map-render-utils.js';
+import { applyBgImageRotation, applyGridOverlayStyle, renderMapStatusLegend } from '../shared/map-render-utils.js';
 import { renderFogOfWar } from './fog-renderer.js';
-import { LIGHT_LABELS, renderUpcomingTurns } from './turns-sidebar-renderer.js';
-import { renderPlayerActionBar } from './player-action-bar.js';
+import { LIGHT_SHORT, renderUpcomingTurns } from './turns-sidebar-renderer.js';
+import { renderFloatingTurnChip, renderPlayerLiveCallout } from './player-action-bar.js';
 import { renderPlayerActiveOverlay } from './player-range-overlay.js';
+import { announceTurnIfChanged, hideTurnAnnouncement } from './turn-banner-controller.js';
 
 export function renderPlayerMap(state, camera, onUpdateTurnsVis) {
   if (!state || !state.map) {
@@ -19,9 +20,12 @@ export function renderPlayerMap(state, camera, onUpdateTurnsVis) {
   const prepEl = $('#playerPrepOverlay');
   if (m.shareWithPlayers === false) {
     if (prepEl) prepEl.hidden = false;
-    $('#playerTurnBanner').textContent = 'Escena en preparación por el DM…';
+    if ($('#playerTurnBanner')) $('#playerTurnBanner').textContent = 'Escena en preparación…';
     $('#playerStage').style.visibility = 'hidden';
-    renderPlayerActionBar(state, null, []);
+    renderPlayerLiveCallout(state, null, []);
+    renderFloatingTurnChip(state, null, '');
+    renderMapStatusLegend($('#playerStatusLegend'), null);
+    hideTurnAnnouncement();
     onUpdateTurnsVis(false);
     return;
   }
@@ -30,14 +34,14 @@ export function renderPlayerMap(state, camera, onUpdateTurnsVis) {
   const gs = m.gridSize || 56;
   const light = m.lighting || 'day';
 
-  $('#playerCampaignName').textContent = CAMPAIGN.name || 'Las Grietas de Aethelgard';
+  if ($('#playerCampaignName')) $('#playerCampaignName').textContent = CAMPAIGN.name || 'Las Grietas de Aethelgard';
   const act = state.combatants.find(c => c.id === state.activeTurnId);
   const actHiddenEnemy = act && act.type === 'enemy' && (!!m.tokens?.[act.id]?.hidden || !!m.tokens?.[act.id]?.staged);
-  $('#playerTurnBanner').textContent = act
-    ? `Turno actual: ${act.type === 'enemy' ? (actHiddenEnemy ? 'Adversario' : act.name) : act.name}`
-    : 'Encuentro en curso';
-  $('#playerLightBadge').textContent = LIGHT_LABELS[light] || LIGHT_LABELS.day;
-  $('#playerRoundBadge').textContent = `RONDA ${state.round || 1}`;
+  if ($('#playerTurnBanner')) {
+    $('#playerTurnBanner').textContent = act
+      ? `Turno actual: ${act.type === 'enemy' ? (actHiddenEnemy ? 'Adversario' : act.name) : act.name}`
+      : 'Encuentro en curso';
+  }
 
   const bgImg = $('#playerBgImg');
   if (m.bgImage) {
@@ -64,6 +68,7 @@ export function renderPlayerMap(state, camera, onUpdateTurnsVis) {
   layer.replaceChildren();
 
   const previewTargetId = state.livePreview?.actorId === act?.id ? state.livePreview?.targetId : '';
+  const shownIcons = new Set();
 
   state.combatants.forEach(c => {
     const tok = m.tokens?.[c.id];
@@ -71,7 +76,7 @@ export function renderPlayerMap(state, camera, onUpdateTurnsVis) {
     const isEnemy = c.type === 'enemy';
     if (isEnemy && !isPointVisibleToPlayers(tok.x, tok.y, state, sources)) return;
 
-    const px = Math.max(30, Math.round(gs * (c.largeFormActive ? 2 : (Number(tok.size) || 1)) * 0.92));
+    const px = Math.max(32, Math.round(gs * (c.largeFormActive ? 2 : (Number(tok.size) || 1)) * 0.92));
     const isUmbral = !isEnemy && isUmbralInvisible(c, tok, state, lightSources);
     const el = document.createElement('div');
     el.className = 'map-token player-readonly-token';
@@ -110,6 +115,7 @@ export function renderPlayerMap(state, camera, onUpdateTurnsVis) {
       const down = document.createElement('span');
       down.className = 'map-token-down-pill';
       down.textContent = '☠';
+      shownIcons.add('☠');
       el.append(down);
     }
 
@@ -122,14 +128,21 @@ export function renderPlayerMap(state, camera, onUpdateTurnsVis) {
       const uPill = document.createElement('span');
       uPill.className = 'map-token-umbral-pill';
       uPill.textContent = '👻';
+      shownIcons.add('👻');
       el.append(uPill);
     }
 
     const isMarked = state.combatants.some(x => x.markedTargetId === c.id);
-    if (isMarked || c.raging || (tok.light && tok.light !== 'none')) {
+    const hasConc = !isEnemy && Boolean(c.concentration?.spell);
+    const hasCond = !isEnemy && Array.isArray(c.conditions) && c.conditions.length > 0;
+    if (isMarked || c.raging || (tok.light && tok.light !== 'none') || hasConc || hasCond) {
+      const ico = tok.light && tok.light !== 'none'
+        ? '🔥'
+        : c.raging ? '⚡' : isMarked ? '◎' : hasConc ? '✧' : '!';
       const b = document.createElement('span');
       b.className = 'map-token-badge';
-      b.textContent = tok.light && tok.light !== 'none' ? '🔥' : c.raging ? '⚡' : '◎';
+      b.textContent = ico;
+      shownIcons.add(ico);
       el.append(b);
     }
     layer.append(el);
@@ -150,7 +163,10 @@ export function renderPlayerMap(state, camera, onUpdateTurnsVis) {
   });
 
   renderPlayerActiveOverlay(state, act, m, sources);
-  renderPlayerActionBar(state, act, sources);
+  renderPlayerLiveCallout(state, act, sources);
   renderFogOfWar(state, sources);
   renderUpcomingTurns(state, sources);
+  renderFloatingTurnChip(state, act, LIGHT_SHORT[light] || LIGHT_SHORT.day);
+  renderMapStatusLegend($('#playerStatusLegend'), shownIcons);
+  announceTurnIfChanged(state, act, sources);
 }

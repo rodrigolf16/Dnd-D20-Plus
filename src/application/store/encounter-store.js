@@ -7,6 +7,7 @@ const vttChannel = createVttChannel();
 const listeners = new Set();
 const toastListeners = new Set();
 const enemyDefeatedListeners = new Set();
+const vttControlListeners = new Set();
 
 let state = loadEncounterState();
 let broadcastTimer = null;
@@ -14,6 +15,10 @@ let mobileHost = null;
 
 export const uiState = {
   currentMainView: 'map',
+  detachedMode: null,
+  detachedCompanionTab: 'dice-log',
+  detachedDiceSubTab: 'log',
+  detachedReserveSubTab: 'reserve',
   mapTool: 'pan',
   mapFogBrushRadius: 52,
   mapInitializedView: false,
@@ -26,7 +31,12 @@ export const uiState = {
     unarmedMode: null,
     targetId: null,
     cover: 'none',
-    sideTab: 'summary'
+    sideTab: 'summary',
+    prepOpen: false,
+    prepTab: 'scene',
+    leftCollapsed: false,
+    rightCollapsed: false,
+    diceOpen: false
   },
   swapMode: false,
   swapFirstId: null,
@@ -35,7 +45,13 @@ export const uiState = {
   rollMode: 'normal',
   hpDialogTargetId: null,
   dicePool: { 20: 0, 12: 0, 10: 0, 8: 0, 6: 0, 4: 0 },
-  poolModifier: 0
+  poolModifier: 0,
+  lastPhysicalRoll: null,
+  encounterUi: {
+    actionTab: 'weapons',
+    toolTab: 'dice',
+    compactPane: 'turn'
+  }
 };
 
 export function getState() {
@@ -101,6 +117,11 @@ export function postVttMessage(msg) {
   vttChannel.post(msg);
 }
 
+export function subscribeVttControl(fn) {
+  vttControlListeners.add(fn);
+  return () => vttControlListeners.delete(fn);
+}
+
 export function broadcastStateNow() {
   if (!state) return;
   vttChannel.post({ type: 'STATE_UPDATE', state });
@@ -124,18 +145,24 @@ export function saveState(notifyScope = null) {
   if (notifyScope) notify(notifyScope);
 }
 
-export function initStoreSync() {
+export function initStoreSync({ isDetached = false } = {}) {
   vttChannel.subscribe(msg => {
     if (!msg) return;
     if (msg.type === 'REQUEST_STATE') {
-      broadcastStateNow();
+      if (!isDetached) broadcastStateNow();
     } else if (msg.type === 'STATE_UPDATE' && msg.state && Array.isArray(msg.state.combatants)) {
       msg.state.combatants.forEach(hydrateCombatant);
       ensureMapState(msg.state);
       state = msg.state;
       notify('all');
+    } else if (['MAP_TOOL_SELECT', 'MAP_CENTER_POINT', 'DM_SWITCH_VIEW'].includes(msg.type)) {
+      vttControlListeners.forEach(fn => fn(msg));
     }
   });
+
+  if (isDetached) {
+    vttChannel.post({ type: 'REQUEST_STATE' });
+  }
 
   if (!state.map.bgImage) {
     restoreChromeMapBg(bgImage => {

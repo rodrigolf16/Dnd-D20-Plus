@@ -1,0 +1,175 @@
+/* =========================================================================
+   ETAPA 4: CONTENEDORES DE MODALES, DRAWERS LATERALES Y POPOVERS
+   ========================================================================= */
+
+dialog.dm-modal,
+dialog.dm-drawer,
+dialog.dm-popover {
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #606f55;
+  background: #181c16;
+  color: var(--text);
+  overscroll-behavior: contain;
+}
+
+dialog.dm-modal {
+  width: min(520px, calc(100% - 24px));
+  max-height: calc(100dvh - 28px);
+  border-radius: 12px;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.72);
+}
+
+dialog.dm-modal.dm-modal-hub {
+  width: min(590px, calc(100% - 24px));
+}
+
+dialog.dm-modal.mobile-sync-dialog {
+  width: min(600px, calc(100% - 24px));
+}
+
+dialog.dm-modal::backdrop {
+  background: rgba(8, 10, 8, 0.62);
+  backdrop-filter: blur(2px);
+}
+
+/* RIGHT SLIDE-OVER DRAWERS (NO BACKDROP BLUR — MAP STAYS VISIBLE) */
+dialog.dm-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  margin: 0;
+  width: min(440px, 100%);
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 12px 0 0 12px;
+  border-right: 0;
+  box-shadow: -14px 0 44px rgba(0, 0, 0, 0.65);
+  z-index: 92;
+}
+
+dialog.dm-drawer.dm-drawer-sheet {
+  width: min(520px, 100%);
+}
+
+/* FLOATING COMPACT POPOVERS (HP & MOVEMENT — NO SCREEN LOCK) */
+dialog.dm-popover {
+  position: fixed;
+  inset: auto 18px 18px auto;
+  margin: 0;
+  width: min(350px, calc(100% - 24px));
+  max-height: calc(100dvh - 36px);
+  border-radius: 12px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.75);
+  z-index: 95;
+}
+
+/* STICKY HEADER / SCROLLABLE BODY / STICKY FOOTER */
+.dm-shell-form {
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  height: 100%;
+}
+
+.dm-shell-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 18px 10px;
+  border-bottom: 1px solid #30382b;
+  background: #141812;
+  flex-shrink: 0;
+}
+
+.dm-shell-head h2 {
+  font: 600 19px var(--serif);
+  margin: 2px 0 0;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.dm-shell-head .dialog-close {
+  position: static;
+  min-width: 30px;
+  min-height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  padding: 0;
+  font-size: 20px;
+  line-height: 1;
+  color: #aeb6a5;
+  flex-shrink: 0;
+}
+
+.dm-shell-head .dialog-close:hover {
+  background: #252d21;
+  color: #edf1e4;
+}
+
+.dm-shell-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 18px;
+}
+
+.dm-shell-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 11px 18px;
+  border-top: 1px solid #30382b;
+  background: #141812;
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+.dm-shell-foot.edit-dialog-footer {
+  justify-content: space-between;
+}
+
+/* WCAG NON-TEXT BORDERS, FOCUS-VISIBLE, DISABLED & TABULAR-NUMS */
+dialog .field-label input,
+dialog .field-label select,
+dialog .physical-inline-input input,
+dialog .init-edit-row input {
+  border-color: #627157;
+  font-variant-numeric: tabular-nums;
+}
+
+dialog input:focus-visible,
+dialog select:focus-visible,
+dialog button:focus-visible,
+dialog summary:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+dialog .primary-btn:disabled {
+  opacity: 1;
+  background: #2b3227;
+  color: #9ba592;
+  border: 1px solid #4c5644;
+}
+
+dialog .init-move-btns button:disabled {
+  opacity: 1;
+  background: #181c16;
+  color: #8b9484;
+  border-color: #363e31;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  dialog.dm-drawer,
+  dialog.dm-popover,
+  .enemy-defeated-bar {
+    transition: none !important;
+    animation: none !important;
+  }
+}

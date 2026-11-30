@@ -10,23 +10,47 @@ import { $ } from '../shared/dom.js';
 
 export function renderTopAndSidebar() {
   const state = getState();
-  $('#campaignTitle').textContent = CAMPAIGN.name;
-  $('#breadcrumbName').textContent = CAMPAIGN.name;
-  $('#campaignSidebarName').textContent = CAMPAIGN.name;
-  $('#encounterStatusLabel').textContent = state.paused ? 'ENCUENTRO EN PAUSA' : 'ENCUENTRO EN CURSO';
-  $('#liveDot').classList.toggle('paused', !!state.paused);
-  $('#finishBtn').innerHTML = state.paused ? '▶ <span>Reanudar encuentro</span>' : 'Ⅱ <span>Pausar encuentro</span>';
-  $('#roundLabel').textContent = `RONDA ${state.round}`;
-  $('#eyebrowRound').textContent = `RONDA ${state.round}`;
-  $('#swapInitiativeBtn').classList.toggle('active-swap', uiState.swapMode);
-  $('#swapBanner').hidden = !uiState.swapMode;
+  const titleEl = $('#campaignTitle');
+  const sideNameEl = $('#campaignSidebarName');
+  const statusEl = $('#encounterStatusLabel');
+  const finishBtn = $('#finishBtn');
+  const roundEl = $('#roundLabel');
+  const eyebrowRoundEl = $('#eyebrowRound');
+
+  if (titleEl) titleEl.textContent = CAMPAIGN.name;
+  if (sideNameEl) sideNameEl.textContent = CAMPAIGN.name;
+  if (statusEl) statusEl.textContent = state.paused ? 'ENCUENTRO EN PAUSA' : 'ENCUENTRO EN CURSO';
+  $('#liveDot')?.classList.toggle('paused', !!state.paused);
+  $('#headingLiveDot')?.classList.toggle('paused', !!state.paused);
+  if (finishBtn) {
+    finishBtn.innerHTML = state.paused
+      ? '<span aria-hidden="true">▶</span> <span class="nav-text">Reanudar encuentro</span>'
+      : '<span aria-hidden="true">Ⅱ</span> <span class="nav-text">Pausar encuentro</span>';
+  }
+  if (roundEl) roundEl.textContent = `RONDA ${state.round}`;
+  if (eyebrowRoundEl) eyebrowRoundEl.textContent = `RONDA ${state.round}`;
+  const turnsRoundEl = $('#encTurnsRoundBadge');
+  if (turnsRoundEl) turnsRoundEl.textContent = `R${state.round}`;
+  const detachedTurnEl = $('#detachedTurnPill');
+  if (detachedTurnEl) {
+    const active = activeTurnCombatant();
+    detachedTurnEl.textContent = `R${state.round} · ${active?.name || 'Listo'}`;
+  }
+  $('#swapInitiativeBtn')?.classList.toggle('active-swap', uiState.swapMode);
+  $('#encSwapInitBtn')?.classList.toggle('tool-active', uiState.swapMode);
+  const swapBanner = $('#swapBanner');
+  if (swapBanner) swapBanner.hidden = !uiState.swapMode;
 }
 
 export function renderInspectBanner() {
   const banner = $('#inspectBanner');
+  if (!banner) return;
   const viewingActive = isViewingActiveTurn();
   banner.hidden = viewingActive;
   if (!viewingActive) {
-    $('#inspectBannerDetail').textContent = `Estás viendo a ${viewed().name}, pero el turno actual es de ${activeTurnCombatant().name}. Puedes registrar su Reacción o ajustar PG sin alterar el orden.`;
+    const detail = $('#inspectBannerDetail');
+    if (detail) {
+      detail.textContent = `Estás viendo a ${viewed().name}, pero el turno actual es de ${activeTurnCombatant().name}. Podés registrar su Reacción o ajustar PG sin alterar el orden.`;
+    }
   }
 }

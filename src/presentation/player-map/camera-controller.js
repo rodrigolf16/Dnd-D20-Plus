@@ -27,9 +27,8 @@ export function createPlayerCamera(getState, onTurnsVisibilityUpdate) {
     const m = state.map;
     const w = m.width || 1280;
     const h = m.height || 840;
-    const isFs = !!document.fullscreenElement;
-    const pad = isFs ? 6 : 16;
-    const maxFitZoom = isFs ? 3.5 : 2.4;
+    const pad = 8;
+    const maxFitZoom = 3.5;
     viewZoom = Math.max(0.2, Math.min(maxFitZoom, Math.min((vp.clientWidth - pad * 2) / w, (vp.clientHeight - pad * 2) / h)));
     viewPanX = Math.round((vp.clientWidth - w * viewZoom) / 2);
     viewPanY = Math.round((vp.clientHeight - h * viewZoom) / 2);
@@ -54,14 +53,15 @@ export function createPlayerCamera(getState, onTurnsVisibilityUpdate) {
     else document.exitFullscreen?.().catch(() => {});
   }
 
-  function revealFullscreenHudTemporarily() {
-    if (!document.fullscreenElement) return;
+  function revealHudTemporarily() {
     document.body.classList.add('hud-reveal');
     clearTimeout(hudRevealTimer);
     hudRevealTimer = setTimeout(() => {
       const hud = $('#playerMapHud');
-      if (hud && !hud.matches(':hover')) document.body.classList.remove('hud-reveal');
-    }, 2400);
+      if (hud && !hud.matches(':hover') && !hud.matches(':focus-within')) {
+        document.body.classList.remove('hud-reveal');
+      }
+    }, 2600);
   }
 
   function syncFullscreenState() {
@@ -121,16 +121,20 @@ export function createPlayerCamera(getState, onTurnsVisibilityUpdate) {
     $('#pFitBtn').addEventListener('click', () => { userMovedCamera = false; fitCamera(); });
     $('#pFullscreenBtn').addEventListener('click', toggleFullscreen);
     $('#pToggleTurnsBtn')?.addEventListener('click', onCycleTurns);
-    $('#fsHoverZone')?.addEventListener('mouseenter', revealFullscreenHudTemporarily);
+    $('#fsHoverZone')?.addEventListener('mouseenter', revealHudTemporarily);
     $('#playerMapHud')?.addEventListener('mouseenter', () => clearTimeout(hudRevealTimer));
     $('#playerMapHud')?.addEventListener('mouseleave', () => {
-      if (document.fullscreenElement) hudRevealTimer = setTimeout(() => document.body.classList.remove('hud-reveal'), 900);
+      hudRevealTimer = setTimeout(() => document.body.classList.remove('hud-reveal'), 900);
     });
     document.addEventListener('fullscreenchange', syncFullscreenState);
     document.addEventListener('keydown', e => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
       if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFullscreen(); }
-      if (e.key === 't' || e.key === 'T') { e.preventDefault(); onCycleTurns(); }
+      else if (e.key === 't' || e.key === 'T') { e.preventDefault(); onCycleTurns(); }
+      else if (e.key === '0') { e.preventDefault(); userMovedCamera = false; fitCamera(); }
+      else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAroundCenter(1.15); }
+      else if (e.key === '-') { e.preventDefault(); zoomAroundCenter(1 / 1.15); }
     });
     window.addEventListener('resize', () => {
       onTurnsVisibilityUpdate(false);
@@ -144,10 +148,16 @@ export function createPlayerCamera(getState, onTurnsVisibilityUpdate) {
     wireControls,
     isUserMoved: () => userMovedCamera,
     syncFromDm(cam) {
+      const vp = $('#playerViewport');
       userMovedCamera = true;
-      viewZoom = cam.zoom || 1;
-      viewPanX = cam.panX || 0;
-      viewPanY = cam.panY || 0;
+      viewZoom = Math.max(0.2, Math.min(3.5, Number(cam.zoom) || 1));
+      if (vp && vp.clientWidth > 0 && Number.isFinite(cam.centerX) && Number.isFinite(cam.centerY)) {
+        viewPanX = Math.round(vp.clientWidth / 2 - cam.centerX * viewZoom);
+        viewPanY = Math.round(vp.clientHeight / 2 - cam.centerY * viewZoom);
+      } else {
+        viewPanX = cam.panX || 0;
+        viewPanY = cam.panY || 0;
+      }
       applyCamera();
     },
     resetFit() {

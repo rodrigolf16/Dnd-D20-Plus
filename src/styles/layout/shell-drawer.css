@@ -1,0 +1,190 @@
+/* Etapa 1 — Shell DM sin Topbar + Sidebar Drawer plegable con botón */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.app-shell {
+  display: block;
+  min-height: 100dvh;
+}
+
+/* Botón flotante compacto para mostrar/ocultar la Sidebar */
+.sidebar-fab {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 70;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid #637357;
+  background: rgba(20, 24, 18, 0.94);
+  color: #dce3d1;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  line-height: 1;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(6px);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.sidebar-fab:hover {
+  border-color: var(--green);
+  background: #21291d;
+  color: #f0f4e7;
+}
+
+.sidebar-fab .live-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(6, 8, 6, 0.56);
+  backdrop-filter: blur(2px);
+}
+
+/* Sidebar convertida en Drawer ocultable sobre demanda */
+.app-shell .sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 90;
+  width: 268px;
+  height: 100dvh;
+  min-height: 100dvh;
+  padding: 14px 12px;
+  background: #121611;
+  border-right: 1px solid #2d3528;
+  box-shadow: 12px 0 36px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform: translateX(-104%);
+  visibility: hidden;
+  transition: transform 0.18s ease, visibility 0.18s ease;
+}
+
+body.sidebar-open .app-shell .sidebar {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #242a20;
+}
+
+.app-shell .sidebar .brand { margin: 0; font-size: 19px; }
+
+.sidebar-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid #617056;
+  background: #191e17;
+  color: #c7cfc0;
+  font-size: 18px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.sidebar-close-btn:hover { border-color: var(--green); color: #f0f4e8; }
+
+.sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: #36402f transparent;
+}
+
+.app-shell .sidebar .nav-label { margin: 12px 8px 6px; display: block; }
+.app-shell .sidebar .nav-label:first-child { margin-top: 2px; }
+
+.app-shell .sidebar .nav-item {
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  justify-content: flex-start;
+  font-size: 12.5px;
+  margin: 2px 0;
+}
+
+.app-shell .sidebar .nav-item.nav-highlight {
+  border-color: #4b6138;
+  background: #1a2416;
+  color: #d7e8b5;
+}
+
+.app-shell .sidebar .nav-item.nav-highlight:hover {
+  border-color: var(--green);
+  background: #22301b;
+}
+
+.app-shell .sidebar .nav-text,
+.app-shell .sidebar .nav-item kbd,
+.app-shell .sidebar .brand > span:last-child,
+.app-shell .sidebar .campaign > div:nth-child(2),
+.app-shell .sidebar .campaign > span {
+  display: inline-block;
+}
+
+.app-shell .sidebar .sidebar-bottom {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid #242a20;
+}
+
+.app-shell .sidebar .campaign {
+  width: 100%;
+  height: auto;
+  margin-bottom: 0;
+  padding: 9px 10px;
+  justify-content: flex-start;
+}
+
+/* Espacio libre sin topbar + margen puntual solo en la primera fila para el botón ☰ */
+.content { padding: 12px 16px 36px; }
+body.bg3-map-mode .content { padding: 6px 10px 8px; }
+
+.content > .page-heading,
+body.bg3-map-mode .content > .initiative-strip {
+  margin-left: 44px;
+}
+
+/* Ganancia vertical inmediata (+46px) al eliminar la Topbar */
+body.bg3-map-mode .map-viewport,
+body.bg3-map-mode .map-sidepanel {
+  height: clamp(430px, calc(100vh - 222px), 900px);
+}
+
+/* Modo compacto para Side Panel o ventanas flotantes angostas (?shell=compact) */
+body.shell-compact .page-heading { display: none; }
+body.shell-compact .content { padding: 8px 10px 24px; }
+body.shell-compact .content > .initiative-strip { margin-left: 44px; padding: 8px 10px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .sidebar,
+  .sidebar-fab { transition: none; }
+}

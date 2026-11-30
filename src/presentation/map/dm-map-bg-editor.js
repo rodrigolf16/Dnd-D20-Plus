@@ -7,7 +7,7 @@ import {
   saveState,
   uiState
 } from '../../application/store/encounter-store.js';
-import { $, closeDialog, openDialog } from '../shared/dom.js';
+import { $ } from '../shared/dom.js';
 import {
   clientToStageCoords,
   fitMapToViewport,
@@ -119,7 +119,7 @@ export function wireBgImageUploadAndControls() {
           canvas.toDataURL('image/jpeg', 0.86),
           natW,
           natH,
-          s => `Mapa cargado (${s.width}×${s.height}px) · Usa «✎ Editar imagen» para moverlo o escalarlo`
+          s => `Mapa cargado (${s.width}×${s.height}px) · Usá «✎ Alinear imagen» para moverlo o escalarlo`
         );
       };
       img.src = String(reader.result || '');
@@ -128,37 +128,42 @@ export function wireBgImageUploadAndControls() {
     e.target.value = '';
   });
 
-  $('#mapUrlBtn').addEventListener('click', () => {
-    const bg = getState().map.bgImage;
-    $('#mapBgUrlInput').value = bg && !bg.startsWith('data:') ? bg : '';
-    openDialog($('#mapUrlDialog'));
-  });
+  const urlForm = $('#mapUrlInlineForm');
+  const urlInput = $('#mapBgUrlInput');
+  const hideUrlForm = () => { if (urlForm) urlForm.hidden = true; };
 
-  $('#applyMapUrlBtn').addEventListener('click', () => {
-    const url = $('#mapBgUrlInput').value.trim();
-    if (!url) { emitToast('Escribe una URL de imagen válida'); return; }
+  $('#mapUrlBtn').addEventListener('click', () => {
+    if (!urlForm) return;
+    if (!urlForm.hidden) { hideUrlForm(); return; }
+    const bg = getState().map.bgImage;
+    if (urlInput) urlInput.value = bg && !bg.startsWith('data:') ? bg : '';
+    urlForm.hidden = false;
+    requestAnimationFrame(() => urlInput?.focus({ preventScroll: true }));
+  });
+  $('#mapUrlCancelBtn')?.addEventListener('click', hideUrlForm);
+
+  const submitMapUrl = () => {
+    const url = urlInput?.value.trim() || '';
+    if (!url) { emitToast('Escribí una URL de imagen válida'); return; }
     const img = new Image();
     img.onload = () => {
-      applyLoadedMapImage(
-        url,
-        img.naturalWidth || img.width || 1280,
-        img.naturalHeight || img.height || 840,
-        () => 'Imagen aplicada · Usa «✎ Editar imagen» para moverla o escalarla'
-      );
-      closeDialog($('#mapUrlDialog'));
+      applyLoadedMapImage(url, img.naturalWidth || img.width || 1280, img.naturalHeight || img.height || 840,
+        () => 'Imagen aplicada · Usá «✎ Alinear imagen» para moverla o escalarla');
+      hideUrlForm();
     };
     img.onerror = () => {
       const m = getState().map;
-      m.bgImage = url;
-      m.bgScale = 1;
-      m.bgOffsetX = 0;
-      m.bgOffsetY = 0;
-      m.rotation = 0;
+      Object.assign(m, { bgImage: url, bgScale: 1, bgOffsetX: 0, bgOffsetY: 0, rotation: 0 });
       saveState('map');
-      closeDialog($('#mapUrlDialog'));
-      emitToast('URL aplicada (si no carga, revisa que sea un enlace directo a imagen)');
+      hideUrlForm();
+      emitToast('URL aplicada (si no carga, revisá que sea un enlace directo a imagen)');
     };
     img.src = url;
+  };
+  $('#applyMapUrlBtn').addEventListener('click', submitMapUrl);
+  urlInput?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); submitMapUrl(); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); hideUrlForm(); }
   });
 
   $('#mapEditBgBtn')?.addEventListener('click', () => setMapTool('edit-bg'));

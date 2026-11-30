@@ -1,5 +1,5 @@
 import { limitedUseKeyFor } from '../../domain/combat/combatant-features.js';
-import { getSpellMeta, spellActionType } from '../../domain/combat/spell-rules.js';
+import { spellActionType } from '../../domain/combat/spell-rules.js';
 import { copyToClipboard } from '../../infrastructure/browser/clipboard.js';
 import { byId, emitToast, getState, uiState, viewed } from '../../application/store/encounter-store.js';
 import { resolveAttackAction } from '../../application/use-cases/attack-resolver.js';
@@ -22,29 +22,6 @@ import {
 } from './action-modal-view.js';
 import { configureAttackDialog, configureSpecialActionDialog } from './action-modal-configurator.js';
 import { clearPendingMobileAction } from './mobile-action-handler.js';
-
-export function openSpellPicker(group) {
-  const c = viewed();
-  const spells = (c.spells?.names || []).filter(name => spellActionType(name, c) === group);
-  $('#spellPickerTitle').textContent = `Conjuros · ${group === 'bonus' ? 'acción adicional' : group === 'reaction' ? 'reacción' : group === 'other' ? 'ritual o lanzamiento largo' : 'acción'}`;
-  const list = $('#spellPickerList');
-  list.replaceChildren();
-  spells.forEach(name => {
-    const meta = getSpellMeta(name);
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'spell-picker-option';
-    btn.innerHTML = '<b></b><small></small><span>Elegir →</span>';
-    btn.querySelector('b').textContent = `${name}${meta.level === 0 ? ' (Truco)' : ` (Nv. ${meta.level})`}${meta.concentration ? ' · Conc.' : ''}`;
-    btn.querySelector('small').textContent = meta.desc;
-    btn.addEventListener('click', () => {
-      closeDialog($('#spellPickerDialog'));
-      openActionModal({ name, kind: 'spell', isMark: /marca del cazador/i.test(name) });
-    });
-    list.append(btn);
-  });
-  openDialog($('#spellPickerDialog'));
-}
 
 function validateActionAvailable(c, cfg) {
   const { name, kind, attackMode, isMark } = cfg;
@@ -98,10 +75,13 @@ export function openActionModal(actionCfg) {
   ['#recklessToggle', '#rageDamageToggle', '#frenzyToggle', '#dreadToggle', '#sneakToggle', '#critToggle'].forEach(sel => { $(sel).hidden = true; });
   $('#critDamageCheck').checked = false;
 
-  if (isAttack) configureAttackDialog(c, actionCfg.attackMode);
+  if (isAttack) configureAttackDialog(c, actionCfg.attackMode, actionCfg.weaponName || '');
   else configureSpecialActionDialog(c, actionCfg);
 
-  openDialog($('#actionDialog'));
+  const focusSelector = !$('#physicalAttackCard').hidden
+    ? '#physicalAtkInput'
+    : (!$('#physicalDamageCard').hidden ? '#physicalDmgInput' : '#resolveAction');
+  openDialog($('#actionDialog'), { mode: 'drawer', focusSelector });
 }
 
 export function wireActionModalEvents() {

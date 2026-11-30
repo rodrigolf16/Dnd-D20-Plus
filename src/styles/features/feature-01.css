@@ -27,12 +27,11 @@
   flex: 1;
   height: 34px;
   background: #121510;
-  border: 1px solid #343b30;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   padding: 0 10px;
   color: #e3e7d9;
   font: 12px var(--mono);
-  outline: 0;
 }
 
 .custom-roll input:focus {
@@ -118,46 +117,6 @@
   color: #e2e6d9;
   text-align: center;
   font: 12px var(--mono);
-  outline: 0;
-}
-
-.passive-note {
-  font-size: 12px;
-  line-height: 1.5;
-  color: #979f90;
-  margin: 4px 0 10px;
-}
-
-.manual-callout {
-  display: flex;
-  gap: 11px;
-  padding: 14px;
-  border: 1px solid #3c4330;
-  background: linear-gradient(125deg, #24291d, #1a1e17);
-  border-radius: 9px;
-}
-
-.book-icon {
-  color: var(--gold);
-  font-size: 20px;
-}
-
-.manual-callout b {
-  font: 600 14px var(--serif);
-}
-
-.manual-callout p {
-  font-size: 11px;
-  color: #9aa191;
-  line-height: 1.5;
-  margin: 4px 0 8px;
-}
-
-.manual-callout button {
-  border: 0;
-  background: none;
-  padding: 0;
-  color: #c7d79c;
-  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 

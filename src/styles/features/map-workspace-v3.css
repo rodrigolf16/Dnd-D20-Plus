@@ -1,0 +1,127 @@
+/* Etapa 2 — Layout Mapa Táctico DM: 3 Columnas en Ventana Única 100dvh */
+
+body.bg3-map-mode {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+body.bg3-map-mode .app-shell,
+body.bg3-map-mode .main,
+body.bg3-map-mode .content {
+  height: 100%;
+  min-height: 0;
+}
+
+body.bg3-map-mode .content {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 8px;
+  overflow: hidden;
+}
+
+/* En el Mapa Táctico la lista vertical derecha reemplaza la tira superior horizontal */
+body.bg3-map-mode .initiative-strip,
+body.bg3-map-mode .inspect-banner {
+  display: none !important;
+}
+
+body.bg3-map-mode .swap-banner,
+body.bg3-map-mode .mobile-action-banner {
+  margin: 0 0 6px 44px;
+  padding: 6px 10px;
+  flex-shrink: 0;
+}
+
+body.bg3-map-mode .map-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 6px;
+}
+
+/* Barra superior ultrafina con reserva para el botón flotante ☰ */
+.map-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-left: 44px;
+  min-height: 36px;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.map-top-bar::-webkit-scrollbar { display: none; }
+
+.map-top-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.map-zoom-cluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px;
+  border-radius: 7px;
+  border: 1px solid #3c4635;
+  background: #151913;
+}
+
+.mini-icon-btn {
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  border: 1px solid #41493a;
+  background: #1a2017;
+  color: var(--text);
+  font: 700 13px var(--mono);
+  display: inline-grid;
+  place-items: center;
+}
+
+.mini-icon-btn:hover {
+  border-color: var(--green);
+  background: #232c1e;
+}
+
+/* Grid Principal 3 Columnas — 100% alto restante sin scroll de página */
+body.bg3-map-mode .map-workspace {
+  display: grid;
+  grid-template-columns: 256px minmax(0, 1fr) 256px;
+  gap: 6px;
+  flex: 1;
+  min-height: 0;
+  height: auto;
+  align-items: stretch;
+}
+
+body.bg3-map-mode .map-workspace.left-collapsed {
+  grid-template-columns: 0 minmax(0, 1fr) 256px;
+}
+body.bg3-map-mode .map-workspace.left-collapsed .map-left-panel { display: none; }
+
+body.bg3-map-mode .map-workspace.right-collapsed {
+  grid-template-columns: 256px minmax(0, 1fr) 0;
+}
+body.bg3-map-mode .map-workspace.right-collapsed .map-right-panel { display: none; }
+
+body.bg3-map-mode .map-workspace.left-collapsed.right-collapsed {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body.bg3-map-mode .map-viewport {
+  height: 100%;
+  min-height: 0;
+}
+
+@media (max-width: 1240px) {
+  body.bg3-map-mode .map-workspace { grid-template-columns: 232px minmax(0, 1fr) 236px; }
+}

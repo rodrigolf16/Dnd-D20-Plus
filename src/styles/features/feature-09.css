@@ -75,11 +75,6 @@
   opacity: 0.45;
 }
 
-.map-lighting-bar {
-  background: linear-gradient(135deg, #191f16, #141812);
-  border-color: #36412f;
-}
-
 .map-select-label {
   display: inline-flex;
   align-items: center;
@@ -87,20 +82,19 @@
   font-size: 11px;
   color: #b7c2a6;
   padding: 4px 8px 4px 10px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: #121610;
-  border: 1px solid #353f2e;
+  border: 1px solid var(--border);
 }
 
 .map-select-label select {
   height: 26px;
   background: #1b2218;
-  border: 1px solid #44513a;
+  border: 1px solid var(--border);
   color: #e6eed5;
   border-radius: 5px;
   padding: 0 7px;
   font-size: 12px;
-  outline: 0;
 }
 
 .map-vision-svg {

@@ -38,6 +38,14 @@ export function applyStageTransform() {
   stage.style.transform = `translate(${m.panX}px, ${m.panY}px) scale(${m.zoom})`;
   $('#mapZoomLabel').textContent = `${Math.round(m.zoom * 100)}%`;
   renderScaleBar($('#dmScaleBar'), m, m.zoom);
+  const vp = $('#mapViewport');
+  if (vp && vp.clientWidth > 0 && vp.clientHeight > 0 && !uiState.detachedMode) {
+    const z = m.zoom || 1;
+    m.viewportCenter = {
+      x: Math.round((vp.clientWidth / 2 - m.panX) / z),
+      y: Math.round((vp.clientHeight / 2 - m.panY) / z)
+    };
+  }
 }
 
 export function fitMapToViewport() {
@@ -100,8 +108,10 @@ export function setMapTool(nextTool) {
     pan: 'Modo normal: arrastra pines o mueve el mapa',
     'edit-bg': 'Modo edición de imagen: arrastra el mapa o las esquinas doradas para escalar y alinear (Esc para salir)',
     measure: 'Regla activa: arrastra sobre el mapa para medir distancia en metros',
-    wall: 'Paredes activo: arrastra para trazar paredes que bloquean la visión (Esc para salir)',
-    'wall-erase': 'Borrador de paredes: haz clic sobre cualquier pared para quitarla',
+    wall: 'Pared recta: clic a clic con unión automática (clic derecho o Esc para cortar)',
+    'wall-curve': 'Pared curva estilo Paint: clicá inicio y fin, luego mové y clicá para doblar la curva',
+    'wall-freehand': 'Pared libre: arrastrá a mano alzada siguiendo la cueva y se suaviza automáticamente',
+    'wall-erase': 'Borrador de paredes: hacé clic sobre cualquier pared o curva para quitarla',
     'fog-cover': 'Pincel de niebla: arrastra sobre bosques o edificios para ocultarlos a los jugadores',
     'fog-reveal': 'Revelar área: arrastra para despejar niebla manualmente'
   };

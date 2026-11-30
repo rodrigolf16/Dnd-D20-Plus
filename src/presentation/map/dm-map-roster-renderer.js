@@ -1,10 +1,18 @@
 import { getDefaultDarkvisionMeters, isPointVisibleToPlayers } from '../../domain/map/vision-rules.js';
 import { getEnemyTokenDarkvision, hasUmbralInvisibility } from '../../domain/map/enemy-vision-rules.js';
-import { emitToast, getState, saveState } from '../../application/store/encounter-store.js';
+import { emitToast, getState, postVttMessage, saveState, uiState } from '../../application/store/encounter-store.js';
 import { cloneEnemy } from '../../application/use-cases/combatant-crud.js';
 import { inspectCombatant } from '../../application/use-cases/turn-flow.js';
 import { $ } from '../shared/dom.js';
 import { centerMapOnPoint } from './dm-map-viewport.js';
+
+function focusPointOnMap(x, y) {
+  if (uiState.detachedMode) {
+    postVttMessage({ type: 'MAP_CENTER_POINT', x, y });
+  } else {
+    centerMapOnPoint(x, y);
+  }
+}
 
 function buildVisionSubrow(c, tok, pcInfo = null) {
   const isEnemy = c.type === 'enemy';
@@ -78,13 +86,15 @@ export function renderMapRoster(visionSources, sightSummary = null) {
       av.textContent = c.name.slice(0, 1).toUpperCase();
     }
 
-    const info = document.createElement('div');
+    const info = document.createElement('button');
+    info.type = 'button';
     info.className = 'map-roster-info';
+    info.style.cssText = 'background:none;border:0;padding:0;text-align:left;';
     info.innerHTML = '<b></b><small></small>';
     info.querySelector('b').textContent = c.name;
     info.querySelector('small').textContent = buildSightNoteText(c, tok, isStaged, hiddenInDark, sightSummary);
     info.addEventListener('click', () => {
-      if (tok && !tok.staged) centerMapOnPoint(tok.x, tok.y);
+      if (tok && !tok.staged) focusPointOnMap(tok.x, tok.y);
       inspectCombatant(c.id);
     });
 
@@ -92,6 +102,7 @@ export function renderMapRoster(visionSources, sightSummary = null) {
     ctrls.className = 'map-roster-controls';
     const sizeSel = document.createElement('select');
     sizeSel.title = 'Tamaño del pin en casillas';
+    sizeSel.setAttribute('aria-label', `Tamaño de ${c.name}`);
     [1, 2, 3].forEach(sz => sizeSel.add(new Option(`${sz}×${sz}`, String(sz))));
     sizeSel.value = String(tok?.size || 1);
     sizeSel.addEventListener('change', e => { if (tok) tok.size = Number(e.target.value) || 1; saveState('map'); });
@@ -100,12 +111,14 @@ export function renderMapRoster(visionSources, sightSummary = null) {
     if (c.type === 'enemy') {
       const cloneBtn = document.createElement('button');
       cloneBtn.type = 'button'; cloneBtn.textContent = '⧉'; cloneBtn.title = 'Clonar adversario (en reserva)';
+      cloneBtn.setAttribute('aria-label', `Clonar a ${c.name}`);
       cloneBtn.addEventListener('click', () => cloneEnemy(c.id));
       ctrls.append(cloneBtn);
 
       if (!isStaged && tok) {
         const backBtn = document.createElement('button');
         backBtn.type = 'button'; backBtn.textContent = '↩'; backBtn.title = 'Quitar del mapa y devolver a la reserva (oculto)';
+        backBtn.setAttribute('aria-label', `Devolver a ${c.name} a la reserva`);
         backBtn.addEventListener('click', () => {
           tok.staged = true; tok.hidden = true;
           saveState('map');
@@ -120,6 +133,7 @@ export function renderMapRoster(visionSources, sightSummary = null) {
       visBtn.type = 'button';
       visBtn.textContent = tok?.hidden ? '◌' : '👁';
       visBtn.title = tok?.hidden ? 'Mostrar a los jugadores (si está en visión)' : 'Ocultar a los jugadores (solo DM)';
+      visBtn.setAttribute('aria-label', tok?.hidden ? `Mostrar a ${c.name}` : `Ocultar a ${c.name}`);
       if (tok?.hidden) visBtn.className = 'pin-hidden-btn';
       visBtn.addEventListener('click', () => { if (tok) tok.hidden = !tok.hidden; saveState('map'); });
       ctrls.append(visBtn);
@@ -138,7 +152,7 @@ export function renderMapMarkersList() {
   if (!m.markers.length) {
     const empty = document.createElement('p');
     empty.className = 'empty-targets';
-    empty.textContent = 'Sin pines libres. Pulsa «📍 Añadir pin libre» para marcar trampas, puertas o tesoros.';
+    empty.textContent = 'Sin pines libres. Pulsá «📍 Añadir pin libre» para marcar trampas, puertas o tesoros.';
     mkRoot.append(empty);
     return;
   }
@@ -151,16 +165,19 @@ export function renderMapMarkersList() {
     av.style.color = '#141812';
     av.textContent = mk.icon || '📍';
 
-    const info = document.createElement('div');
+    const info = document.createElement('button');
+    info.type = 'button';
     info.className = 'map-roster-info';
+    info.style.cssText = 'background:none;border:0;padding:0;text-align:left;';
     info.innerHTML = '<b></b><small>Pin libre · clic para centrar</small>';
     info.querySelector('b').textContent = mk.label;
-    info.addEventListener('click', () => centerMapOnPoint(mk.x, mk.y));
+    info.addEventListener('click', () => focusPointOnMap(mk.x, mk.y));
 
     const ctrls = document.createElement('div');
     ctrls.className = 'map-roster-controls';
     const del = document.createElement('button');
     del.type = 'button'; del.textContent = '×'; del.title = 'Eliminar pin';
+    del.setAttribute('aria-label', `Eliminar pin ${mk.label}`);
     del.addEventListener('click', () => { m.markers = m.markers.filter(x => x.id !== mk.id); saveState('map'); });
     ctrls.append(del);
     row.append(av, info, ctrls);

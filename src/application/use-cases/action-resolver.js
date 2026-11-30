@@ -130,6 +130,7 @@ export function resolveSpellAction({ c, name, target, slotKey, castLevel = null,
 
   if (['action', 'bonus', 'reaction'].includes(actType)) c.turnState[actType] = false;
   if (/^escudo$/i.test(name) && !c.conditions.includes('Escudo (+5 CA)')) c.conditions.push('Escudo (+5 CA)');
+  if (/^gu[ií]a$/i.test(name) && target && !target.conditions.includes('Guía (+1d4)')) target.conditions.push('Guía (+1d4)');
   if (meta.concentration) {
     if (c.concentration && /marca del cazador/i.test(c.concentration.spell)) c.markedTargetId = null;
     c.concentration = { spell: name, targetId: target?.id || null };
@@ -144,7 +145,8 @@ export function resolveSpellAction({ c, name, target, slotKey, castLevel = null,
   if (valRaw !== '' && Number.isFinite(Number(valRaw))) {
     const val = Math.max(0, Number(valRaw));
     if (meta.heal) { adjustHp(target || c, val, `${name} (${c.name})`); return true; }
-    if (meta.damage && target && val > 0) {
+    const isBuffDice = /bono/i.test(meta.dmgType || '');
+    if (meta.damage && !isBuffDice && target && val > 0) {
       bits.push(`Daño físico: ${val}`);
       addLog(c.name, `lanza ${name}`, bits.filter(Boolean).join(' · '), '✧');
       adjustHp(target, -val, `${name} (${c.name})`, { damageType: meta.dmgType || '', killerName: c.name });

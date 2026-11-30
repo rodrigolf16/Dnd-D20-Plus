@@ -1,0 +1,81 @@
+/* Buscador del Bestiario Nivel20 (D&D 2024) y grilla de edición de stats */
+.n20-creature-bar {
+  margin-bottom: 10px;
+  padding: 9px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: #141a12;
+}
+
+.n20-creature-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 4px;
+}
+.n20-creature-row input { flex: 1 1 auto; min-width: 0; }
+.n20-creature-row select { width: 104px; flex-shrink: 0; }
+
+.n20-bestiary-list {
+  margin-top: 7px;
+  max-height: 156px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-right: 2px;
+}
+
+.n20-bestiary-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: #10140e;
+  color: #e4eadc;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.n20-bestiary-item:hover,
+.n20-bestiary-item.selected { background: #212c1c; border-color: var(--green); }
+.n20-bestiary-item .n20-cr { flex-shrink: 0; min-width: 44px; font: 700 10.5px var(--mono); font-variant-numeric: tabular-nums; color: #e2c574; }
+.n20-bestiary-item .n20-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.n20-bestiary-item .n20-type { flex-shrink: 0; font-size: 11px; color: var(--muted); }
+
+.n20-bestiary-empty { padding: 10px 6px; text-align: center; font-size: 11.5px; color: var(--muted); }
+.n20-bestiary-empty.is-error { color: #f3a698; }
+
+.n20-bestiary-pager {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 11px var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.n20-bestiary-pager[hidden] { display: none; }
+
+.n20-creature-status {
+  display: block;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: #9de8a9;
+  line-height: 1.35;
+}
+.n20-creature-status.is-error { color: #f3a698; }
+.n20-creature-status[hidden] { display: none; }
+
+.edit-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.edit-stats-grid input { text-align: center; padding-inline: 4px; }
+.edit-atk-grid { margin-top: 4px; }

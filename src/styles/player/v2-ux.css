@@ -1,10 +1,10 @@
-/* Ronda 2.0 — Mejoras UX Modo Móvil (Estado de espera, Objetivos con distancia, Conjuros lanzables) */
+/* Mejoras UX Modo Móvil (Estado de espera, Objetivos con distancia, Conjuros lanzables) */
 .waiting-turn-card {
   background: linear-gradient(180deg, #1b2218 0%, #151a13 100%);
-  border: 1px solid #3c4a34;
+  border: 1px solid var(--border-strong);
   border-radius: 14px;
-  padding: 14px 15px;
-  margin-bottom: 12px;
+  padding: 13px 14px;
+  margin-bottom: 4px;
 }
 
 .waiting-turn-head {
@@ -34,8 +34,8 @@
 }
 
 .queue-chip {
-  font: 11px var(--mono);
-  padding: 4px 8px;
+  font: 11.5px var(--mono);
+  padding: 4px 9px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: #131711;
@@ -60,31 +60,58 @@
   min-height: 44px;
 }
 
+.planning-mode-banner {
+  padding: 10px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--blue);
+  background: #162327;
+  margin-bottom: 10px;
+}
+
+.planning-mode-banner b {
+  display: block;
+  font-size: 13.5px;
+  color: #bce4f0;
+}
+
+.planning-mode-banner small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #c8dce2;
+}
+
+.turn-choices-panel.is-planning .move-choice-card {
+  border-style: dashed;
+}
+
 .mobile-targets-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid #2a3324;
+  gap: 7px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
   align-items: center;
 }
 
 .targets-strip-lbl {
-  font: 10px var(--mono);
+  font: 700 11px var(--mono);
   color: var(--muted);
   text-transform: uppercase;
   width: 100%;
 }
 
 .mob-target-chip {
-  min-height: 36px;
-  padding: 6px 10px;
+  min-height: 40px;
+  padding: 7px 12px;
   border-radius: 999px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: #141912;
   color: var(--text);
-  font-size: 12px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
 }
 
 .mob-target-chip.active {
@@ -94,32 +121,28 @@
   font-weight: 600;
 }
 
-.move-choice-card {
-  min-height: 58px;
-}
-
-.move-choice-card.range-ok { border-left: 3px solid var(--green); }
-.move-choice-card.range-warn { border-left: 3px solid var(--gold); }
-.move-choice-card.range-out { border-left: 3px solid var(--red); opacity: 0.78; }
+.move-choice-card.range-ok { border-left: 4px solid var(--green); }
+.move-choice-card.range-warn { border-left: 4px solid var(--gold); }
+.move-choice-card.range-out { border-left: 4px solid var(--red); }
 
 .spell-cast-btn {
-  min-height: 38px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  border: 1px solid #596f43;
+  min-height: 42px;
+  padding: 8px 13px;
+  border-radius: 9px;
+  border: 1px solid var(--green);
   background: #23311b;
   color: var(--green);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .temp-hp-chip {
-  font: 11px var(--mono);
-  color: #94bcc7;
+  font: 600 11.5px var(--mono);
+  color: #a6d0dc;
   background: #162429;
-  border: 1px solid #355863;
+  border: 1px solid var(--blue);
   padding: 1px 6px;
   border-radius: 999px;
   vertical-align: middle;

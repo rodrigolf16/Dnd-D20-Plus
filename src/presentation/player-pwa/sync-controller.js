@@ -5,17 +5,17 @@ import {
   saveLastRoomCode
 } from '../../infrastructure/storage/player-pwa-storage.js';
 import { RondaLiveClient } from '../../infrastructure/sync/live-client.js';
-import { $, $$, showToast } from '../shared/dom.js';
+import { $, $$, closeDialog, openDialog, showToast } from '../shared/dom.js';
 import { getSelectedCharacter, pwaState } from './pwa-state.js';
 
 export function updateSyncBadges(info) {
   const pills = [$('#pickerSyncBtn'), $('#liveSyncBtn')];
   const map = {
-    offline: { text: 'Offline', title: 'Modo Offline', detail: 'Usando fichas guardadas en tu celular.' },
-    connecting: { text: 'Conectando…', title: `Conectando a ${info.roomCode}…`, detail: 'Buscando la extensión del DM…' },
-    connected: { text: 'En vivo', title: `Conectado · Sala ${info.roomCode}`, detail: 'Recibiendo turnos, PG y fichas de Nivel20 en tiempo real.' },
+    offline: { text: 'Sin conexión', title: 'Sin conexión', detail: 'Usando las fichas guardadas en tu celular.' },
+    connecting: { text: 'Conectando…', title: `Conectando a ${info.roomCode}…`, detail: 'Buscando la mesa del DM…' },
+    connected: { text: 'En vivo', title: `Conectado · Mesa ${info.roomCode}`, detail: 'Recibiendo turnos y vida en vivo desde la mesa.' },
     reconnecting: { text: 'Reconectando…', title: 'Reconectando…', detail: info.error || 'Esperando señal de la mesa del DM.' },
-    error: { text: 'Sin sala', title: 'No conectado', detail: info.error || 'Sigues teniendo tu guía completa offline.' }
+    error: { text: 'Sin mesa', title: 'No conectado', detail: info.error || 'Seguís teniendo tu guía completa sin internet.' }
   };
   const meta = map[info.status] || map.offline;
 
@@ -31,7 +31,7 @@ export function updateSyncBadges(info) {
   $('#syncModalTitle').textContent = meta.title;
   $('#syncModalDetail').textContent = meta.detail;
   $('#disconnectRoomBtn').hidden = info.status === 'offline';
-  $('#connectRoomBtn').innerHTML = info.status === 'connected' ? 'Reconectar <span>⟳</span>' : 'Conectar en vivo <span>→</span>';
+  $('#connectRoomBtn').innerHTML = info.status === 'connected' ? 'Reconectar <span>⟳</span>' : 'Conectar <span>→</span>';
 }
 
 function getResourceSignature(payload, charId) {
@@ -58,8 +58,8 @@ export function initPlayerSyncController({ onRenderApp, onRenderPicker }) {
     onStatusChange: info => {
       updateSyncBadges(info);
       if (info.status === 'connected') {
-        showToast(`✓ Conectado en vivo a la sala ${info.roomCode}`, '#playerToast', 2800);
-        if ($('#connectDialog').open) $('#connectDialog').close();
+        showToast(`✓ Conectado en vivo a la mesa ${info.roomCode}`, '#playerToast', 2800);
+        closeDialog($('#connectDialog'));
       }
       if (getSelectedCharacter()) onRenderApp();
     },
@@ -75,7 +75,7 @@ export function initPlayerSyncController({ onRenderApp, onRenderPicker }) {
         if (pwaState.waitingForDm && prevSig && prevSig !== nextSig) {
           pwaState.waitingForDm = false;
           pwaState.selectedMove = null;
-          showToast('✓ Resultado registrado por el DM — elegí cómo seguir tu turno', '#playerToast', 3000);
+          showToast('✓ Resultado anotado por el DM — elegí cómo seguir tu turno', '#playerToast', 3000);
         }
         onRenderApp();
       } else {
@@ -89,16 +89,16 @@ export function initPlayerSyncController({ onRenderApp, onRenderPicker }) {
   const openConnectModal = () => {
     const saved = loadLastRoomCode();
     if (!$('#roomCodeInput').value && saved) $('#roomCodeInput').value = saved;
-    if (!connectDialog.open) connectDialog.showModal();
+    openDialog(connectDialog, { focusSelector: '#roomCodeInput' });
   };
   $('#pickerSyncBtn').addEventListener('click', openConnectModal);
   $('#liveSyncBtn').addEventListener('click', openConnectModal);
-  $$('[data-close-dialog]').forEach(btn => btn.addEventListener('click', () => connectDialog.close()));
+  $$('[data-close-dialog]').forEach(btn => btn.addEventListener('click', () => closeDialog(connectDialog)));
 
   $('#connectRoomBtn').addEventListener('click', () => {
     const code = normalizeRoomCode($('#roomCodeInput').value);
     if (!code || code.length < 4) {
-      showToast('Escribe el código de sala del DM (mín. 4 caracteres)', '#playerToast', 2800);
+      showToast('Escribí el código de mesa del DM (mín. 4 caracteres)', '#playerToast', 2800);
       return;
     }
     $('#roomCodeInput').value = code;
@@ -111,7 +111,7 @@ export function initPlayerSyncController({ onRenderApp, onRenderPicker }) {
     pwaState.livePayload = null;
     pwaState.waitingForDm = false;
     saveLastRoomCode('');
-    showToast('Volviste al modo offline', '#playerToast', 2800);
+    showToast('Volviste al modo sin conexión', '#playerToast', 2800);
     onRenderApp();
   });
 

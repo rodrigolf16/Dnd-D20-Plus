@@ -7,6 +7,7 @@ import { MODALS_ACTION_HTML } from './modals-action-template.js';
 import { MODALS_COMBAT_HTML } from './modals-combat-template.js';
 import { MODALS_ENTITY_HTML } from './modals-entity-template.js';
 import { MODALS_SYSTEM_HTML } from './modals-system-template.js';
+import { MODALS_HUB_HTML } from './modals-hub-template.js';
 import { MODALS_MOBILE_SYNC_HTML } from './modals-mobile-sync-template.js';
 
 export function mountDmApp(root = document.getElementById('appRoot')) {
@@ -21,6 +22,7 @@ export function mountDmApp(root = document.getElementById('appRoot')) {
     MODALS_COMBAT_HTML,
     MODALS_ENTITY_HTML,
     MODALS_SYSTEM_HTML,
+    MODALS_HUB_HTML,
     MODALS_MOBILE_SYNC_HTML
   ].join('\n');
 }

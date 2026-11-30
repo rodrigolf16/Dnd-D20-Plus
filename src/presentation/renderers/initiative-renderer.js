@@ -7,13 +7,13 @@ function handleChipClick(id) {
   if (uiState.swapMode) {
     if (!uiState.swapFirstId) {
       uiState.swapFirstId = id;
-      $('#swapBannerText').textContent = `Seleccionado: ${byId(id).name}. Ahora haz clic en el otro combatiente para intercambiar sus puestos.`;
+      $('#swapBannerText').textContent = `Seleccionado: ${byId(id).name}. Ahora hacé clic en el otro combatiente para intercambiar sus puestos.`;
       notify('initiative');
       return;
     }
     if (uiState.swapFirstId === id) {
       uiState.swapFirstId = null;
-      $('#swapBannerText').textContent = 'Haz clic en el primer combatiente en la barra de iniciativa y luego en el segundo para intercambiar sus puestos.';
+      $('#swapBannerText').textContent = 'Hacé clic en el primer combatiente en la lista de iniciativa y luego en el segundo para intercambiar sus puestos.';
       notify('initiative');
       return;
     }

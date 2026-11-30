@@ -64,13 +64,17 @@ export function recordPhysicalPoolRoll(rawValue, applyMode = 'log', note = '') {
   if (applyMode === 'damage') {
     const tgt = byId(state.currentTargetId) || c;
     adjustHp(tgt, -Math.abs(val), `${note || 'Dados físicos'}${formulaTxt}`);
+    uiState.lastPhysicalRoll = { value: `−${Math.abs(val)}`, detail: `Daño a ${tgt.name}${noteSuffix}${formulaTxt}` };
   } else if (applyMode === 'heal') {
     const tgt = c;
     adjustHp(tgt, Math.abs(val), `${note || 'Curación física'}${formulaTxt}`);
+    uiState.lastPhysicalRoll = { value: `+${Math.abs(val)}`, detail: `Curación a ${tgt.name}${noteSuffix}${formulaTxt}` };
   } else {
     const baseDetail = summary.formula !== '0' ? `${summary.breakdown} · Fórmula ${summary.formula}` : 'Tirada física libre';
     addLog(c.name, `obtiene ${val} en dados físicos`, `${baseDetail}${noteSuffix}`, '🎲');
+    uiState.lastPhysicalRoll = { value: String(val), detail: `${c.name}${noteSuffix}${formulaTxt}` };
     emitToast(`Resultado físico ${val} registrado`);
   }
+  notify('dicePool');
   return true;
 }

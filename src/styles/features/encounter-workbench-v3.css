@@ -1,0 +1,159 @@
+/* Etapa 3 — Columna Central (Pestañas de Mesa) + Columna Derecha (Turnos y Objetivos) */
+
+.enc-tool-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 7px 8px;
+  border-bottom: 1px solid #2b3227;
+  flex-shrink: 0;
+}
+
+.enc-tool-tabs .enc-tab-btn { flex: 1 1 auto; justify-content: center; }
+
+.enc-tool-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 9px 10px;
+  scrollbar-width: thin;
+  scrollbar-color: #3a4433 transparent;
+}
+
+.enc-tool-pane { display: flex; flex-direction: column; min-height: 100%; }
+
+/* Fix bug comprobado: dice-pool-renderer alterna .active-die */
+.die-pick.active-die,
+.die-pick.has-qty { border-color: #849c5e; background: #27331f; color: #eef5dc; }
+.die-pick.active-die .die-badge,
+.die-pick.has-qty .die-badge { background: var(--green); border-color: var(--green); color: var(--green-dark); }
+
+.enc-dice-pane .side-card-head,
+.enc-uses-pane .side-card-head { margin-bottom: 7px; }
+.enc-dice-pane .dice-counter-grid { gap: 5px; margin-bottom: 8px; }
+.enc-dice-pane .die-pick { height: 34px; font-variant-numeric: tabular-nums; }
+.enc-dice-pane .modifier-row { margin-top: 6px; }
+.enc-dice-pane .physical-pool-box { margin: 8px 0; padding: 9px 10px; }
+.enc-dice-pane .physical-result-entry { margin: 8px 0; padding: 9px 10px; }
+.enc-dice-pane .roll-result { min-height: 58px; font-variant-numeric: tabular-nums; }
+
+.enc-dice-entry-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.enc-dice-entry-head label { font: 600 9.5px var(--mono); letter-spacing: 0.9px; color: #aebaa0; margin: 0; }
+
+.enc-target-pill {
+  font: 600 10.5px var(--mono);
+  color: #ecd896;
+  background: #292313;
+  border: 1px solid #6f5d32;
+  border-radius: 999px;
+  padding: 1px 7px;
+  max-width: 155px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.enc-uses-pane .use-controls button { min-width: 26px; min-height: 26px; }
+.enc-uses-pane .use-count { font-variant-numeric: tabular-nums; }
+
+.enc-compendium-pane { border: 0; background: transparent; padding: 0; margin: 0; border-radius: 0; }
+.enc-compendium-pane .compendium-list { grid-template-columns: 1fr; max-height: none; overflow: visible; }
+
+/* Fix bug comprobado: uses-log-renderer genera .log-item / .log-icon */
+.enc-log-pane { margin-top: 0; border-top: 0; padding-top: 0; }
+.enc-log-pane .log-list { margin-top: 8px; max-height: none; overflow: visible; display: flex; flex-direction: column; gap: 5px; }
+
+.log-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px solid #2d3528;
+  background: #141812;
+  font-size: 12px;
+}
+
+.log-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #21281d;
+  border: 1px solid #394431;
+  color: #cde0a3;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.log-body { flex: 1; min-width: 0; }
+.log-body b { display: block; font-size: 12px; color: #e8ecdf; font-weight: 600; line-height: 1.35; }
+.log-body small { display: block; font: 10.5px var(--mono); color: #9ea895; margin-top: 2px; line-height: 1.35; }
+
+/* Columna Derecha: Lista vertical unificada de Turnos y Objetivos */
+.enc-turns-col { gap: 0; }
+
+.enc-turns-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: #3a4433 transparent;
+}
+
+.enc-turn-item {
+  border-radius: 8px;
+  border: 1px solid #353f30;
+  background: #181d16;
+  overflow: hidden;
+  transition: border-color 0.14s, background-color 0.14s;
+}
+
+.enc-turn-item.is-active { border-color: var(--gold); background: #262214; box-shadow: inset 3px 0 0 var(--gold); }
+.enc-turn-item.is-inspected { border-color: #8f7ed6; background: #1e1b2c; box-shadow: inset 3px 0 0 #9e8de6; }
+.enc-turn-item.is-target:not(.is-active) { border-color: #799652; }
+.enc-turn-item.is-swap { border-color: var(--green); background: #1d2c18; }
+.enc-turn-item.is-down { background: #141713; border-color: #363c32; }
+.enc-turn-item.is-down .dm-turn-top b,
+.enc-turn-item.is-down .dm-turn-hp-row { color: #9fa898; }
+
+.enc-turn-btn { border: 0; border-radius: 0; background: transparent; padding: 6px 7px 5px; }
+.enc-turn-btn:hover { background: rgba(255, 255, 255, 0.03); }
+
+.enc-turn-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px 7px 6px;
+  border-top: 1px solid #262d22;
+}
+
+.enc-turn-actions button {
+  min-height: 24px;
+  min-width: 24px;
+  padding: 0 6px;
+  border: 1px solid #424d3b;
+  background: #1f251c;
+  border-radius: 5px;
+  font: 600 10.5px var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: #d6dfc7;
+}
+
+.enc-turn-actions button:hover { border-color: var(--green); background: #293324; }
+.enc-target-btn.active { border-color: #82a357; background: #26341d; color: #e8f4cc; }
+.enc-hp-edit-mini { border-color: #6b5e39 !important; color: #f0dfa8 !important; }
+.enc-turn-actions button.remove-enemy-btn { color: #e4a395; border-color: #5b3b34; }
+.enc-turn-actions .enemy-defeated { margin-left: auto; font-size: 11px; color: #b5beac; }
+
+.enc-compact-foot .enc-compact-next { flex: 1; justify-content: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .enc-tab-btn, .enc-compact-tab, .enc-turn-item, .action-card, .die-pick, .hp-bar i, .toast { transition: none; }
+}

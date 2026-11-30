@@ -121,6 +121,18 @@ export function addInventoryItem(c, { name, qty = 1, kind = 'item' }) {
 
 export function removeInventoryItem(c, itemId) {
   const inv = getCharacterInventory(c);
-  inv.items = inv.items.filter(x => x.id !== itemId);
+  const index = inv.items.findIndex(x => x.id === itemId);
+  if (index < 0) return null;
+  const [removed] = inv.items.splice(index, 1);
+  syncInventoryToDm(c, inv);
+  return { item: removed, index };
+}
+
+export function restoreInventoryItem(c, item, index = 0) {
+  if (!item) return;
+  const inv = getCharacterInventory(c);
+  if (inv.items.some(x => x.id === item.id)) return;
+  const safeIndex = Math.max(0, Math.min(index, inv.items.length));
+  inv.items.splice(safeIndex, 0, { ...item });
   syncInventoryToDm(c, inv);
 }

@@ -5,6 +5,10 @@ import { $ } from '../shared/dom.js';
 export function renderLog() {
   const state = getState();
   const list = $('#logList');
+  const countBadge = $('#encLogTabCount');
+  if (countBadge) countBadge.textContent = String(state.logEntries.length);
+  if (!list) return;
+
   list.replaceChildren();
   if (!state.logEntries.length) {
     const empty = document.createElement('p');
@@ -13,10 +17,10 @@ export function renderLog() {
     list.append(empty);
     return;
   }
-  state.logEntries.slice(0, 35).forEach(entry => {
+  state.logEntries.slice(0, 40).forEach(entry => {
     const row = document.createElement('div');
     row.className = 'log-item';
-    row.innerHTML = '<span class="log-icon"></span><div><b></b><small></small></div>';
+    row.innerHTML = '<span class="log-icon" aria-hidden="true"></span><div class="log-body"><b></b><small></small></div>';
     row.querySelector('.log-icon').textContent = entry.symbol || '✦';
     row.querySelector('b').textContent = `${entry.actor} ${entry.text}`;
     row.querySelector('small').textContent = `${entry.time}${entry.detail ? ` · ${entry.detail}` : ''}`;
@@ -29,12 +33,15 @@ export function renderLimitedUses() {
   if (!c) return;
   ensureUseCounters(c);
   const root = $('#limitedUsesList');
-  root.replaceChildren();
+  const countBadge = $('#encUsesTabCount');
+  if (countBadge) countBadge.textContent = String(c.limitedUses.length);
+  if (!root) return;
 
+  root.replaceChildren();
   if (!c.limitedUses.length) {
     const empty = document.createElement('p');
     empty.className = 'uses-empty';
-    empty.textContent = 'Sin contadores de ficha. Pulsa ＋ para añadir uno.';
+    empty.textContent = 'Sin contadores de ficha. Tocá ＋ para añadir uno.';
     root.append(empty);
     return;
   }
@@ -48,7 +55,7 @@ export function renderLimitedUses() {
     info.querySelector('b').textContent = counter.name;
     info.querySelector('small').textContent =
       counter.reset === 'short'
-        ? (counter.shortRestore ? `Descanso corto (+${counter.shortRestore}) / largo (todos)` : 'Descanso corto')
+        ? (counter.shortRestore ? `Descanso corto (+${counter.shortRestore}) / largo` : 'Descanso corto')
         : counter.reset === 'either'
           ? 'Descanso corto o largo'
           : counter.reset === 'never'
@@ -61,6 +68,7 @@ export function renderLimitedUses() {
     const spend = document.createElement('button');
     spend.type = 'button';
     spend.textContent = '−';
+    spend.setAttribute('aria-label', `Gastar 1 uso de ${counter.name}`);
     spend.disabled = counter.remaining <= 0;
     const value = document.createElement('b');
     value.className = 'use-count';
@@ -68,6 +76,7 @@ export function renderLimitedUses() {
     const restore = document.createElement('button');
     restore.type = 'button';
     restore.textContent = '+';
+    restore.setAttribute('aria-label', `Recuperar 1 uso de ${counter.name}`);
     restore.disabled = counter.remaining >= counter.max;
 
     spend.addEventListener('click', () => {
@@ -85,6 +94,7 @@ export function renderLimitedUses() {
       del.type = 'button';
       del.textContent = '×';
       del.title = 'Eliminar contador';
+      del.setAttribute('aria-label', `Eliminar contador ${counter.name}`);
       del.addEventListener('click', () => {
         c.limitedUses = c.limitedUses.filter(x => x.key !== counter.key);
         saveState('uses');

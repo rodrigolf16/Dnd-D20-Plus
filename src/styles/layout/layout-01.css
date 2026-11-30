@@ -1,6 +1,6 @@
 .nav-item > span:first-child {
   font-size: 16px;
-  color: #98a389;
+  color: #a6b296;
   width: 18px;
   text-align: center;
   flex-shrink: 0;
@@ -8,8 +8,8 @@
 
 .nav-item.active {
   background: #22281e;
-  border-color: #343d2d;
-  color: #e6eadc;
+  border-color: var(--border);
+  color: var(--text);
 }
 
 .nav-item kbd {
@@ -35,14 +35,14 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  border: 1px solid #292e26;
-  border-radius: 8px;
-  padding: 10px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px;
   margin-bottom: 16px;
 }
 
 .campaign:hover {
-  border-color: #4b5642;
+  border-color: var(--border-strong);
 }
 
 .campaign-icon {
@@ -55,10 +55,9 @@
   min-width: 0;
 }
 
-.campaign small,
-.user-row small {
+.campaign small {
   display: block;
-  color: #8f9687;
+  color: var(--muted);
   font-size: 10px;
   margin-bottom: 2px;
 }
@@ -73,16 +72,7 @@
 }
 
 .campaign > span {
-  color: #8d9684;
-}
-
-.user-row {
-  border-top: 1px solid #282d25;
-  padding: 14px 2px 0;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 12px;
+  color: var(--muted);
 }
 
 .avatar {
@@ -97,62 +87,23 @@
   flex-shrink: 0;
 }
 
-.user-row > span {
-  flex: 1;
-  min-width: 0;
-}
-
-.user-row strong {
-  display: block;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.user-row button,
 .more-btn {
   background: none;
   border: 1px solid transparent;
-  border-radius: 6px;
-  color: #9ba293;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
   font-size: 18px;
   padding: 2px 6px;
 }
 
-.user-row button:hover,
 .more-btn:hover {
   background: #22281e;
   color: #dce4c9;
 }
 
-/* MAIN & TOPBAR */
+/* MAIN & LIVE DOT */
 .main {
   min-width: 0;
-}
-
-.topbar {
-  min-height: 64px;
-  border-bottom: 1px solid #242920;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 4%;
-  color: #9ca395;
-  font-size: 12px;
-  flex-wrap: wrap;
-}
-
-.breadcrumb b {
-  color: #dde1d4;
-  font-weight: 500;
-}
-
-.breadcrumb > span {
-  color: #545b4f;
-  padding: 0 8px;
 }
 
 .live-dot {
@@ -168,8 +119,4 @@
 .live-dot.paused {
   background: var(--gold);
   box-shadow: 0 0 8px #d3b87866;
-}
-
-.breadcrumb .live-dot {
-  margin-left: 8px;
 }

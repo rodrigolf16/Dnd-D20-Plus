@@ -10,7 +10,7 @@
 }
 
 .seg-btn {
-  min-height: 34px;
+  min-height: 40px;
   border: 0;
   border-radius: 7px;
   background: transparent;
@@ -24,8 +24,7 @@
 .seg-btn small {
   display: block;
   font-family: var(--mono);
-  font-size: 9.5px;
-  opacity: 0.85;
+  font-size: 10px;
 }
 
 .seg-btn.active {
@@ -35,32 +34,32 @@
 }
 
 .seg-btn.active[data-roll-mode="advantage"] {
-  background: rgba(186, 210, 139, 0.18);
+  background: #23331b;
   color: var(--green);
-  box-shadow: inset 0 0 0 1px rgba(186, 210, 139, 0.45);
+  box-shadow: inset 0 0 0 1px var(--green);
 }
 
 .seg-btn.active[data-roll-mode="disadvantage"] {
-  background: rgba(226, 141, 126, 0.16);
+  background: #331e1b;
   color: var(--red);
-  box-shadow: inset 0 0 0 1px rgba(226, 141, 126, 0.45);
+  box-shadow: inset 0 0 0 1px var(--red);
 }
 
 .crit-toggle {
-  min-height: 40px;
-  padding: 0 11px;
+  min-height: 44px;
+  padding: 0 12px;
   border-radius: 10px;
   border: 1px solid var(--border-strong);
   background: var(--panel2);
-  color: var(--muted);
-  font-size: 12px;
+  color: var(--text);
+  font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
 }
 
 .crit-toggle.active {
-  border-color: rgba(226, 141, 126, 0.75);
-  background: rgba(226, 141, 126, 0.2);
+  border-color: var(--red);
+  background: #38201d;
   color: #ffc2b7;
 }
 
@@ -71,25 +70,23 @@
 }
 
 .mod-pill {
-  padding: 6px 10px;
+  min-height: 36px;
+  padding: 6px 11px;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
   background: var(--panel2);
-  color: var(--muted);
+  color: var(--text);
   font-size: 12px;
   font-weight: 600;
 }
 
 .mod-pill.active {
-  border-color: rgba(217, 190, 123, 0.7);
-  background: rgba(217, 190, 123, 0.18);
+  border-color: var(--gold);
+  background: #2e2919;
   color: #f3de9f;
 }
 
-/* =========================================================================
-   WEAPON & ACTION CARDS WITH PHYSICAL DICE TRAY
-   ========================================================================= */
-.weapon-card,
+/* ACTION, SPELL & INFO CARDS WITH PHYSICAL DICE TRAY */
 .action-item,
 .spell-card,
 .info-card {
@@ -97,23 +94,6 @@
   border-radius: 14px;
   border: 1px solid var(--border);
   background: var(--panel);
-}
-
-.weapon-card.highlight {
-  border-color: rgba(186, 210, 139, 0.42);
-}
-
-.weapon-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 10px;
-}
-
-.weapon-head b {
-  display: block;
-  font-size: 16px;
 }
 
 .weapon-tags {
@@ -124,7 +104,7 @@
 }
 
 .mini-tag {
-  font-size: 10.5px;
+  font-size: 11px;
   padding: 2px 7px;
   border-radius: 6px;
   background: #141812;
@@ -133,21 +113,21 @@
 }
 
 .mini-tag.mastery {
-  border-color: rgba(217, 190, 123, 0.45);
+  border-color: var(--gold);
   color: var(--gold);
-  background: rgba(217, 190, 123, 0.1);
+  background: #252114;
 }
 
 .mini-tag.blue {
-  border-color: rgba(144, 188, 200, 0.45);
+  border-color: var(--blue);
   color: var(--blue);
-  background: rgba(144, 188, 200, 0.1);
+  background: #182326;
 }
 
 .mini-tag.green {
-  border-color: rgba(186, 210, 139, 0.45);
+  border-color: var(--green);
   color: var(--green);
-  background: rgba(186, 210, 139, 0.1);
+  background: #1b2517;
 }
 
 .dice-steps {
@@ -167,9 +147,9 @@
 }
 
 .dice-box.atk {
-  border-color: rgba(186, 210, 139, 0.35);
+  border-color: var(--green);
 }
 
 .dice-box.dmg {
-  border-color: rgba(217, 190, 123, 0.38);
+  border-color: var(--gold);
 }

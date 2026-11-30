@@ -6,8 +6,9 @@ import { getState, viewed } from '../../application/store/encounter-store.js';
 import { $, $$ } from '../shared/dom.js';
 
 let searchQuery = '';
-let scopeMode = 'current'; // 'current' | 'party'
+let scopeMode = 'current'; // 'current' | 'party' | 'char:<id>'
 let categoryFilter = 'all';
+let showAllEntries = false;
 
 function normalizeText(str) {
   return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -75,13 +76,38 @@ export function filterCompendiumEntries(entries, query, cat = 'all') {
   });
 }
 
+function syncCompendiumScopeOptions(state) {
+  const sel = $('#dmCompendiumScope');
+  if (!sel) return;
+  const pcs = (state.combatants || []).filter(x => x.type !== 'enemy');
+  const desiredValues = ['current', 'party', ...pcs.map(p => `char:${p.id}`)];
+  const currentValues = [...sel.options].map(o => o.value);
+  if (desiredValues.join('|') !== currentValues.join('|')) {
+    sel.replaceChildren();
+    sel.add(new Option('👤 Turno / vista actual', 'current'));
+    sel.add(new Option('👥 Toda la party', 'party'));
+    pcs.forEach(p => sel.add(new Option(`— ${p.name}`, `char:${p.id}`)));
+  }
+  if (!desiredValues.includes(scopeMode)) scopeMode = 'current';
+  sel.value = scopeMode;
+}
+
 export function renderCompendiumPanel() {
   const list = $('#dmCompendiumList');
   if (!list) return;
   const state = getState();
-  const targets = scopeMode === 'party'
-    ? (state.combatants || []).filter(x => x.type !== 'enemy')
-    : [viewed()].filter(Boolean);
+  syncCompendiumScopeOptions(state);
+
+  let targets;
+  if (scopeMode === 'party') {
+    targets = (state.combatants || []).filter(x => x.type !== 'enemy');
+  } else if (scopeMode.startsWith('char:')) {
+    const id = scopeMode.slice(5);
+    const found = (state.combatants || []).find(x => x.id === id);
+    targets = found ? [found] : [viewed()].filter(Boolean);
+  } else {
+    targets = [viewed()].filter(Boolean);
+  }
 
   const allEntries = targets.flatMap(buildCharacterCompendiumEntries);
   const filtered = filterCompendiumEntries(allEntries, searchQuery, categoryFilter);
@@ -100,7 +126,8 @@ export function renderCompendiumPanel() {
     return;
   }
 
-  filtered.slice(0, 60).forEach(item => {
+  const limit = showAllEntries ? filtered.length : 60;
+  filtered.slice(0, limit).forEach(item => {
     const card = document.createElement('article');
     card.className = `compendium-item cat-${item.cat}`;
     card.innerHTML = `<div class="comp-item-top"><b></b><span class="comp-tag"></span></div><small class="comp-meta"></small><p class="comp-desc"></p>`;
@@ -112,19 +139,31 @@ export function renderCompendiumPanel() {
     else p.hidden = true;
     list.append(card);
   });
+
+  if (!showAllEntries && filtered.length > 60) {
+    const moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.className = 'outline-btn compendium-more-btn';
+    moreBtn.textContent = `Ver todos los resultados (${filtered.length - 60} más)`;
+    moreBtn.addEventListener('click', () => { showAllEntries = true; renderCompendiumPanel(); });
+    list.append(moreBtn);
+  }
 }
 
 export function wireCompendiumEvents() {
   $('#dmCompendiumSearch')?.addEventListener('input', e => {
     searchQuery = e.target.value || '';
+    showAllEntries = false;
     renderCompendiumPanel();
   });
   $('#dmCompendiumScope')?.addEventListener('change', e => {
-    scopeMode = e.target.value === 'party' ? 'party' : 'current';
+    scopeMode = e.target.value || 'current';
+    showAllEntries = false;
     renderCompendiumPanel();
   });
   $$('.comp-cat-btn').forEach(btn => btn.addEventListener('click', () => {
     categoryFilter = btn.dataset.compCat || 'all';
+    showAllEntries = false;
     $$('.comp-cat-btn').forEach(b => b.classList.toggle('active', b === btn));
     renderCompendiumPanel();
   }));

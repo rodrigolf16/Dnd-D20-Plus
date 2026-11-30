@@ -1,0 +1,156 @@
+/* Sub-tabs (Tiradas / Ficha y Equipo), Stats Strip & Collapsible Sheet Details */
+.subtab-bar {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.subtab-btn {
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.subtab-btn.active {
+  border-color: var(--green);
+  background: #202d19;
+  color: var(--green);
+}
+
+.subtab-pane {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.subtab-pane.active {
+  display: flex;
+}
+
+.sheet-stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.sheet-details {
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  padding: 10px 12px;
+}
+
+.sheet-details summary {
+  list-style: none;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.sheet-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.sheet-details[open] summary i {
+  transform: rotate(180deg);
+}
+
+.sheet-details summary small {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.sheet-details-body {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mob-cond-eval {
+  margin-bottom: 8px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  font: 600 11.5px var(--mono);
+  border: 1px solid var(--border);
+}
+
+.mob-cond-eval.advantage {
+  border-color: var(--green);
+  background: #1a2a15;
+  color: var(--green);
+}
+
+.mob-cond-eval.disadvantage {
+  border-color: var(--red);
+  background: #2b1815;
+  color: var(--red);
+}
+
+.mob-cond-eval.normal {
+  border-color: var(--gold);
+  background: #231d11;
+  color: var(--gold);
+}
+
+.mob-3d-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.mob-3d-row button {
+  flex: 1;
+  min-height: 44px;
+}
+
+.spotlight-actions {
+  margin-top: 9px;
+}
+
+.free-dice-card {
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+}
+
+.free-dice-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.free-die-btn {
+  min-height: 42px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
+  background: var(--panel2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 0 2px;
+}
+
+.free-die-btn.d20 {
+  border-color: var(--gold);
+  background: #282313;
+  color: #fae6ad;
+}

@@ -72,19 +72,14 @@
   background: transparent;
   color: var(--green);
   font: 600 13px var(--mono);
+  font-variant-numeric: tabular-nums;
   text-align: right;
-  outline: none;
 }
 
 .map-scale-input-label small {
   color: var(--muted);
   font-family: var(--mono);
   font-size: 11px;
-}
-
-.map-walls-bar {
-  border-color: #343d2d;
-  background: #141913;
 }
 
 .toolbar-mini-kicker {
@@ -130,9 +125,24 @@
   stroke-width: 3.5;
   stroke-dasharray: 7 5;
   stroke-linecap: round;
+  fill: none;
 }
 
-.map-viewport[data-tool="wall"] {
+.dm-wall-snap-ring {
+  fill: rgba(186, 210, 139, 0.25);
+  stroke: #bad28b;
+  stroke-width: 2.5;
+}
+
+.dm-wall-curve-handle {
+  fill: #bad28b;
+  stroke: #131a0f;
+  stroke-width: 2;
+}
+
+.map-viewport[data-tool="wall"],
+.map-viewport[data-tool="wall-curve"],
+.map-viewport[data-tool="wall-freehand"] {
   cursor: crosshair;
 }
 

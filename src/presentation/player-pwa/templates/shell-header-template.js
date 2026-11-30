@@ -3,63 +3,58 @@ export const SHELL_HEADER_HTML = `
   <div class="player-shell" id="playerShell" hidden>
     <!-- HEADER COMPACTO -->
     <header class="top-bar">
-      <button type="button" class="char-switcher" id="switchCharBtn" title="Cambiar personaje">
+      <button type="button" class="char-switcher" id="switchCharBtn" aria-label="Cambiar personaje">
         <div class="mini-avatar" id="topAvatarBox">
-          <img id="topAvatarImg" alt="" hidden>
-          <span id="topAvatarFallback">K</span>
+          <img id="topAvatarImg" width="38" height="38" alt="" hidden>
+          <span id="topAvatarFallback" aria-hidden="true">K</span>
         </div>
         <div class="char-id">
-          <b id="topCharName">Khael</b>
+          <h1 id="topCharName">Khael</h1>
           <small id="topCharSub">Explorador 5 · Nv. 5</small>
         </div>
-        <span class="switch-caret">⇄</span>
+        <span class="switch-caret" aria-hidden="true">⇄</span>
       </button>
 
-      <button type="button" class="sync-pill" id="liveSyncBtn" title="Estado de conexión con el DM">
-        <i class="dot"></i><span id="liveSyncLabel">Offline</span>
+      <button type="button" class="sync-pill" id="liveSyncBtn" aria-label="Estado de conexión con el DM">
+        <i class="dot" aria-hidden="true"></i><span id="liveSyncLabel">Sin conexión</span>
       </button>
     </header>
 
-    <!-- BANNER DE TURNO EN VIVO -->
-    <div class="turn-banner" id="turnBanner" hidden>
-      <div class="turn-banner-main">
-        <span class="turn-banner-badge" id="turnBannerBadge">RONDA 1</span>
-        <b id="turnBannerTitle">Turno de Khael</b>
-      </div>
-      <small id="turnBannerSub">Tu reacción está lista</small>
+    <!-- BANNER COMPACTO DE TURNO ACTIVO -->
+    <div class="turn-banner" id="turnBanner" aria-live="polite" hidden>
+      <span class="turn-banner-badge" id="turnBannerBadge">RONDA 1</span>
+      <b id="turnBannerTitle">⚔ ¡Es tu turno!</b>
+      <small id="turnBannerSub" hidden></small>
     </div>
 
-    <!-- RESUMEN VITAL + RECURSOS DEL TURNO -->
-    <section class="vitals-panel">
-      <div class="vitals-row">
+    <!-- RESUMEN VITAL COMPACTO + RECURSOS DEL TURNO -->
+    <section class="vitals-panel" aria-label="Vida y recursos del turno">
+      <div class="vitals-compact-row">
         <div class="hp-pill">
           <div class="hp-pill-top">
-            <span>PG</span>
+            <span>VIDA (PG)</span>
             <b id="pHpText">53 <small>/ 63</small></b>
           </div>
           <div class="hp-track"><div class="hp-fill" id="pHpBar" style="width: 84%"></div></div>
         </div>
-        <div class="stat-chip"><span>CA</span><b id="pStatAc">17</b></div>
-        <div class="stat-chip"><span>VEL</span><b id="pStatSpeed">10,5 m</b></div>
-        <div class="stat-chip"><span>INIC</span><b id="pStatInit">+12</b></div>
       </div>
 
       <div class="status-pills" id="pConditionPills" hidden></div>
 
-      <div class="resources-bar">
+      <div class="resources-bar" id="resourcesBar">
         <button type="button" class="res-chip" data-res="action" id="resAction">
-          <span>Acción</span><i class="res-mark">✓</i>
+          <span>Acción</span><i class="res-mark" aria-hidden="true">✓</i>
         </button>
         <button type="button" class="res-chip" data-res="bonus" id="resBonus">
-          <span>Adicional</span><i class="res-mark">✓</i>
+          <span>Adicional</span><i class="res-mark" aria-hidden="true">✓</i>
         </button>
         <button type="button" class="res-chip" data-res="movement" id="resMovement">
-          <span id="resMoveLabel">10,5 m</span><i class="res-mark">✓</i>
+          <span id="resMoveLabel">10,5 m</span><i class="res-mark" aria-hidden="true">✓</i>
         </button>
         <button type="button" class="res-chip" data-res="reaction" id="resReaction">
-          <span>Reacción</span><i class="res-mark">✓</i>
+          <span>Reacción</span><i class="res-mark" aria-hidden="true">✓</i>
         </button>
-        <button type="button" class="res-reset" id="resetLocalTurnBtn" title="Restaurar recursos para un nuevo turno">↻</button>
+        <button type="button" class="res-reset" id="resetLocalTurnBtn" aria-label="Restaurar recursos para un nuevo turno" title="Restaurar recursos">↻</button>
       </div>
     </section>
 

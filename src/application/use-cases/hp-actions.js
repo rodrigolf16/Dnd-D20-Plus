@@ -111,18 +111,16 @@ export function adjustHp(c, delta, reason = '', opts = {}) {
 
 export function setExactHp(c, exactHp, reason = '') {
   if (!c) return;
-  const clamped = Math.max(0, Math.min(c.maxHp, exactHp));
-  const diff = clamped - c.hp;
+  const diff = Math.max(0, Math.min(c.maxHp, exactHp)) - c.hp;
   if (diff !== 0) adjustHp(c, diff, reason, { ignoreResist: true });
 }
 
 export function grantTempHp(c, amount, reason = '') {
   if (!c) return;
   const incoming = Math.max(0, Math.floor(Number(amount) || 0));
-  const next = applyTempHpRule(c.tempHp, incoming);
-  c.tempHp = next;
-  addLog(c.name, `obtiene ${incoming} PG temporales`, `${reason ? `${reason} · ` : ''}PG temp actuales: ${next} (no acumulables, p. 29)`, '🛡');
-  emitToast(`${c.name}: ${next} PG temporales`);
+  c.tempHp = applyTempHpRule(c.tempHp, incoming);
+  addLog(c.name, `obtiene ${incoming} PG temporales`, `${reason ? `${reason} · ` : ''}PG temp actuales: ${c.tempHp} (no acumulables, p. 29)`, '🛡');
+  emitToast(`${c.name}: ${c.tempHp} PG temporales`);
   saveState('all');
 }
 
@@ -130,13 +128,8 @@ export function rollDeathSave(c, d20) {
   if (!c || c.hp > 0) return null;
   const res = resolveDeathSaveRoll(c.deathSaves, d20);
   c.deathSaves = { successes: res.successes, failures: res.failures, stable: res.stable };
-  if (res.revived) {
-    c.hp = 1;
-    c.defeated = false;
-    removeCond(c, 'Inconsciente');
-  } else if (res.dead) {
-    c.defeated = true;
-  }
+  if (res.revived) { c.hp = 1; c.defeated = false; removeCond(c, 'Inconsciente'); }
+  else if (res.dead) c.defeated = true;
   addLog(c.name, `Salvación de muerte (d20: ${d20})`, res.note, res.revived ? '✦' : res.dead ? '☠' : '⧗');
   emitToast(`${c.name}: ${res.note}`);
   saveState('all');
@@ -185,4 +178,18 @@ export function toggleCondition(c, conditionName) {
     addLog(c.name, `gana estado: ${conditionName}`, note, '⚠');
   }
   saveState('all');
+}
+
+export function reviveCombatant(c, minHp = 1) {
+  if (!c) return false;
+  c.hp = Math.max(1, Math.min(c.maxHp || 1, Math.floor(Number(minHp) || 1)));
+  c.defeated = false;
+  c.deathSaves = { successes: 0, failures: 0, stable: false };
+  if ((Number(c.exhaustion) || 0) >= 6) c.exhaustion = 5;
+  removeCond(c, 'Inconsciente');
+  removeCond(c, 'Derribado');
+  addLog(c.name, 'vuelve a la vida', `${c.hp}/${c.maxHp} PG`, '✨');
+  saveState('all');
+  emitToast(`✨ ${c.name} revivido con ${c.hp} PG`);
+  return true;
 }

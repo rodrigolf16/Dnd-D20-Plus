@@ -1,0 +1,119 @@
+/* Etapa 2 — Desplegable Superior «Preparar mapa» (superpuesto, sin empujar el tablero) */
+
+.prep-toggle-btn[aria-expanded="true"] {
+  border-color: var(--green);
+  background: #202c19;
+  color: #e3f2c4;
+}
+
+.map-active-tool-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid #9e7f3a;
+  background: #2b2312;
+  color: #f6e1a7;
+  font: 600 11px var(--mono);
+}
+
+.map-prep-drawer {
+  position: absolute;
+  top: 42px;
+  left: 44px;
+  right: 0;
+  z-index: 48;
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(17, 21, 16, 0.97);
+  border: 1px solid #4d5a43;
+  border-radius: 10px;
+  padding: 10px 12px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+body.dragging-reserve-token .map-prep-drawer {
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+.prep-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid #2b3326;
+}
+
+.prep-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.prep-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.prep-tab {
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid #3c4635;
+  background: #171c15;
+  color: #c2cab8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.prep-tab.active {
+  border-color: var(--green);
+  background: #22301b;
+  color: #f0f5e6;
+}
+
+.prep-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.prep-reserve-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-height: min(46dvh, 360px);
+}
+
+.prep-subcard {
+  background: #131712;
+  border: 1px solid #5d6b52;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+body.bg3-map-mode .map-bg-edit-bar {
+  position: absolute;
+  top: 42px;
+  left: 44px;
+  right: 0;
+  z-index: 46;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+}
+
+@media (max-width: 1240px) {
+  .prep-reserve-grid { grid-template-columns: 1fr; }
+}

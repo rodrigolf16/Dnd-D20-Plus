@@ -2,7 +2,6 @@ import { PICKER_HTML } from './picker-template.js';
 import { SHELL_HEADER_HTML } from './shell-header-template.js';
 import { TURN_TAB_HTML } from './turn-tab-template.js';
 import { SPELLS_TAB_HTML } from './spells-tab-template.js';
-import { INVENTORY_TAB_HTML } from './inventory-tab-template.js';
 import { CHECKS_SHEET_MODALS_HTML } from './checks-sheet-modals-template.js';
 
 export function mountPlayerApp(root = document.getElementById('playerAppRoot')) {
@@ -12,7 +11,6 @@ export function mountPlayerApp(root = document.getElementById('playerAppRoot')) 
     SHELL_HEADER_HTML,
     TURN_TAB_HTML,
     SPELLS_TAB_HTML,
-    INVENTORY_TAB_HTML,
     CHECKS_SHEET_MODALS_HTML
   ].join('\n');
 }

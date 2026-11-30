@@ -17,7 +17,7 @@ export function renderSpellsTab(c, onCastSpell = null) {
   const uses = getDefaultLimitedUses(c);
   const synced = isLiveConnected();
   $('#usesBlockWrap').hidden = uses.length === 0;
-  $('#usesHint').textContent = synced ? 'Sincronizado en vivo con el DM' : 'Toca − / + para llevar tu cuenta';
+  $('#usesHint').textContent = synced ? 'Actualizado en vivo por el DM' : 'Tocá − / + para llevar la cuenta';
 
   const loc = getLocalTracker(c);
   uses.forEach(u => {
@@ -71,7 +71,7 @@ export function renderSpellsTab(c, onCastSpell = null) {
   if (!filtered.length) {
     const empty = document.createElement('div');
     empty.className = 'empty-card';
-    empty.innerHTML = '<b>Sin conjuros en este filtro</b><p>Prueba seleccionar «Todos» arriba.</p>';
+    empty.innerHTML = '<b>Sin conjuros en este filtro</b><p>Probá tocar «Todos» arriba.</p>';
     cardsRoot.append(empty);
     return;
   }
@@ -138,7 +138,7 @@ export function renderSpellsTab(c, onCastSpell = null) {
       if (meta.attack) {
         const atkBox = document.createElement('div');
         atkBox.className = 'dice-box atk';
-        atkBox.innerHTML = `<span class="dice-box-label">ATAQUE CONJURO</span><div class="dice-formula-big">1×d20 ${signed(c.spells?.attack || 0)}</div><span class="dice-box-sub">Tira 1×d20 y suma ${signed(c.spells?.attack || 0)}</span>`;
+        atkBox.innerHTML = `<span class="dice-box-label">ATAQUE CONJURO</span><div class="dice-formula-big">1×d20 ${signed(c.spells?.attack || 0)}</div><span class="dice-box-sub">Tirá 1×d20 y sumá ${signed(c.spells?.attack || 0)}</span>`;
         steps.append(atkBox);
       } else if (meta.save) {
         const svBox = document.createElement('div');

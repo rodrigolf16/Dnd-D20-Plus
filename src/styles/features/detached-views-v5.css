@@ -1,0 +1,167 @@
+/* Etapa 5 — Vistas Desacoplables (Compendio, Dados+Registro, Estudio de Escena, Reserva y Panel Lateral) */
+
+.sidebar-split-group { margin: 2px 0; }
+.sidebar-split-summary { list-style: none; cursor: pointer; }
+.sidebar-split-summary::-webkit-details-marker { display: none; }
+.sidebar-split-summary::after { content: '▸'; margin-left: auto; color: #9eac91; font-size: 11px; }
+.sidebar-split-group[open] > .sidebar-split-summary::after { content: '▾'; }
+.sidebar-split-list { padding-left: 10px; border-left: 1px solid #3c4736; margin: 2px 0 4px 12px; display: grid; gap: 2px; }
+.app-shell .sidebar .sidebar-sub-item { height: 32px; font-size: 12px; padding: 0 8px; }
+
+.win-open-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--green);
+  box-shadow: 0 0 6px rgba(186, 210, 139, 0.7);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.card-head-tools { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+.detach-mini-btn { position: relative; min-width: 26px; min-height: 26px; font-size: 12px; border-color: #606f54; }
+.detach-mini-btn .win-open-dot { position: absolute; top: 2px; right: 2px; width: 5px; height: 5px; margin: 0; }
+.detach-inline-btn { display: inline-flex; align-items: center; gap: 5px; border-color: #606f54; }
+.detach-inline-btn.is-window-open,
+.detach-mini-btn.is-window-open { border-color: var(--green); color: #e2f0c4; }
+
+.reserve-place-btn {
+  min-height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid #6b884c;
+  background: #22301b;
+  color: #e4f2c7;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.reserve-place-btn:hover { border-color: var(--green); background: #2c3e22; }
+.compendium-more-btn { width: 100%; margin-top: 6px; min-height: 32px; justify-content: center; }
+
+.detached-subtabs { display: none; gap: 4px; flex-shrink: 0; }
+.detached-subtab,
+.detached-comp-tab {
+  flex: 1 1 0;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid #5f6e54;
+  background: #171c15;
+  color: #c8d0be;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.detached-subtab.active,
+.detached-comp-tab.active { border-color: var(--green); background: #22301b; color: #f0f5e6; }
+
+/* Cabecera mínima de ventanas desacoplables y barra compañera */
+.detached-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  border-radius: 9px;
+  border: 1px solid #5e6d53;
+  background: #151a14;
+  flex-shrink: 0;
+}
+.detached-head-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.detached-title { font: 600 13.5px var(--serif); color: #f0f2e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.detached-turn-pill {
+  margin-left: auto;
+  font: 600 11px var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: #d7e7b3;
+  background: #1d2618;
+  border: 1px solid #596c4a;
+  border-radius: 999px;
+  padding: 2px 8px;
+  max-width: 170px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.detached-map-btn { flex-shrink: 0; min-height: 28px; padding: 0 8px; border-color: #627256; }
+.detached-companion-tabs { display: flex; gap: 4px; flex-wrap: nowrap; }
+
+/* Shell limpio en modo desacoplado */
+body.detached-mode { height: 100dvh; overflow: hidden; }
+body.detached-mode .sidebar-fab,
+body.detached-mode #dmSidebar,
+body.detached-mode #sidebarBackdrop,
+body.detached-mode .enc-top-bar,
+body.detached-mode .initiative-strip,
+body.detached-mode .detach-mini-btn,
+body.detached-mode #detachPrepViewBtn { display: none !important; }
+
+body.detached-mode .app-shell,
+body.detached-mode .main { height: 100%; min-height: 0; display: flex; flex-direction: column; }
+body.detached-mode .content { flex: 1; min-height: 0; padding: 8px; display: flex; flex-direction: column; overflow: hidden; }
+
+/* 1. Compendio independiente */
+body.detached-mode[data-detached-active="compendium"] .enc-workspace-v3 { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+body.detached-mode[data-detached-active="compendium"] .enc-col-turn,
+body.detached-mode[data-detached-active="compendium"] .enc-turns-col,
+body.detached-mode[data-detached-active="compendium"] .enc-tool-tabs,
+body.detached-mode[data-detached-active="compendium"] .enc-compact-bar,
+body.detached-mode[data-detached-active="compendium"] .enc-compact-foot { display: none !important; }
+body.detached-mode[data-detached-active="compendium"] .enc-workbench { flex: 1; min-height: 0; border-color: #5e6d53; }
+body.detached-mode[data-detached-active="compendium"] .enc-tool-body { overscroll-behavior: contain; }
+
+/* 2. Dados + Registro en paralelo (arriba dados físicos, abajo historial / usos) */
+body.detached-mode[data-detached-active="dice-log"] .enc-workspace-v3 { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+body.detached-mode[data-detached-active="dice-log"] .enc-col-turn,
+body.detached-mode[data-detached-active="dice-log"] .enc-turns-col,
+body.detached-mode[data-detached-active="dice-log"] .enc-tool-tabs,
+body.detached-mode[data-detached-active="dice-log"] .enc-compact-bar,
+body.detached-mode[data-detached-active="dice-log"] .enc-compact-foot { display: none !important; }
+body.detached-mode[data-detached-active="dice-log"] .enc-workbench { flex: 1; min-height: 0; border-color: #5e6d53; }
+body.detached-mode[data-detached-active="dice-log"] .enc-tool-body { display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
+body.detached-mode[data-detached-active="dice-log"] [data-tool-pane="dice"] { display: flex !important; min-height: auto; flex-shrink: 0; }
+body.detached-mode[data-detached-active="dice-log"] #detachedDiceSubTabs { display: flex; }
+body.detached-mode[data-detached-active="dice-log"] #encWorkbench[data-dice-sub-tab="log"] [data-tool-pane="log"],
+body.detached-mode[data-detached-active="dice-log"] #encWorkbench:not([data-dice-sub-tab]) [data-tool-pane="log"] { display: flex !important; flex: 1; min-height: 150px; }
+body.detached-mode[data-detached-active="dice-log"] #encWorkbench[data-dice-sub-tab="uses"] [data-tool-pane="uses"] { display: flex !important; flex: 1; min-height: 150px; }
+
+/* 3. Estudio de Escena y 4. Reserva y Pines */
+body.detached-mode[data-detached-active="scene"] #mapView,
+body.detached-mode[data-detached-active="reserve"] #mapView { display: flex !important; flex-direction: column; flex: 1; min-height: 0; gap: 6px; }
+body.detached-mode[data-detached-active="scene"] #mapWorkspace,
+body.detached-mode[data-detached-active="scene"] #mapBgEditBar,
+body.detached-mode[data-detached-active="reserve"] .map-top-bar,
+body.detached-mode[data-detached-active="reserve"] #mapWorkspace,
+body.detached-mode[data-detached-active="reserve"] #mapBgEditBar { display: none !important; }
+body.detached-mode[data-detached-active="scene"] .map-top-bar { margin-left: 0; padding: 0; min-height: auto; }
+body.detached-mode[data-detached-active="scene"] .map-top-bar .map-top-right,
+body.detached-mode[data-detached-active="scene"] #mapPrepToggleBtn,
+body.detached-mode[data-detached-active="scene"] #mapActiveToolPill { display: none !important; }
+body.detached-mode[data-detached-active="scene"] #mapPrepDrawer,
+body.detached-mode[data-detached-active="reserve"] #mapPrepDrawer {
+  display: flex !important;
+  flex-direction: column;
+  position: static;
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  border-color: #5e6d53;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+body.detached-mode[data-detached-active="scene"] #mapPrepCloseBtn,
+body.detached-mode[data-detached-active="scene"] [data-prep-tab="reserve"] { display: none !important; }
+body.detached-mode[data-detached-active="reserve"] .prep-drawer-head { display: none !important; }
+body.detached-mode[data-detached-active="reserve"] [data-prep-pane="reserve"] { display: flex !important; flex: 1; min-height: 0; }
+body.detached-mode[data-detached-active="reserve"] #detachedReserveSubTabs { display: flex; }
+body.detached-mode[data-detached-active="reserve"] .prep-reserve-grid { display: flex; flex-direction: column; flex: 1; min-height: 0; max-height: none; }
+body.detached-mode[data-detached-active="reserve"] .prep-subcard { display: none; flex: 1; min-height: 0; }
+body.detached-mode[data-detached-active="reserve"] #mapPrepReserveGrid[data-reserve-sub="reserve"] [data-reserve-pane="reserve"],
+body.detached-mode[data-detached-active="reserve"] #mapPrepReserveGrid[data-reserve-sub="roster"] [data-reserve-pane="roster"],
+body.detached-mode[data-detached-active="reserve"] #mapPrepReserveGrid[data-reserve-sub="markers"] [data-reserve-pane="markers"] { display: flex; }
+
+/* 5. Combate compacto / pestaña Turno en barra compañera */
+body.detached-mode[data-detached-active="turn"] .enc-compact-bar { display: none !important; }
+body.detached-mode[data-detached-active="encounter"] .enc-workspace-v3,
+body.detached-mode[data-detached-active="turn"] .enc-workspace-v3 { flex: 1; min-height: 0; }

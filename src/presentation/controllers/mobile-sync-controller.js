@@ -1,7 +1,7 @@
 import { CAMPAIGN } from '../../data/campaign/index.js';
 import { buildJoinUrl, buildPlayerPayload } from '../../domain/sync/player-payload.js';
 import { copyToClipboard } from '../../infrastructure/browser/clipboard.js';
-import { openMobileGuidePreview } from '../../infrastructure/extension/chrome-bridge.js';
+import { openMobileGuidePreview, saveMobileRoomStatus } from '../../infrastructure/extension/chrome-bridge.js';
 import { RondaLiveHost } from '../../infrastructure/sync/live-host.js';
 import {
   getSavedPlayerBaseUrl,
@@ -58,9 +58,10 @@ export function initMobileSyncController() {
     const count = info.clients?.length || 0;
 
     if (dot) dot.className = `ms-dot ${info.status}`;
+    saveMobileRoomStatus(info);
     if (topBtn) {
       topBtn.classList.toggle('live', info.status === 'open');
-      const span = topBtn.querySelector('span');
+      const span = topBtn.querySelector('.nav-text') || topBtn.querySelector('span');
       if (span) {
         span.textContent = info.status === 'open'
           ? (count > 0 ? `Celulares · ${count}` : 'Celulares · En vivo')
@@ -94,7 +95,7 @@ export function initMobileSyncController() {
         empty.className = 'muted';
         empty.textContent = info.status === 'open'
           ? 'Esperando que los jugadores escaneen el QR o ingresen el código…'
-          : 'Aún no hay celulares conectados. Activa la sala para recibir jugadores en vivo.';
+          : 'Aún no hay celulares conectados. Activá la sala para recibir jugadores en vivo.';
         listEl.append(empty);
       } else {
         info.clients.forEach(cl => {

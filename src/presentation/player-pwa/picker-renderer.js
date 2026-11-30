@@ -25,6 +25,9 @@ export function renderPicker(onSelectCharacter) {
       const img = document.createElement('img');
       img.src = c.avatar;
       img.alt = c.name;
+      img.width = 54;
+      img.height = 54;
+      img.loading = 'lazy';
       img.onerror = () => { img.remove(); avatar.textContent = c.name.slice(0, 1).toUpperCase(); };
       avatar.append(img);
     } else {

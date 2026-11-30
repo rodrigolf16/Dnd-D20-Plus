@@ -118,6 +118,10 @@
   padding-bottom: calc(var(--nav-h) + 22px + env(safe-area-inset-bottom));
 }
 
+.player-shell.has-docked-endturn {
+  padding-bottom: calc(var(--nav-h) + var(--dock-h) + 22px + env(safe-area-inset-bottom));
+}
+
 .top-bar {
   position: sticky;
   top: 0;

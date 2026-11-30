@@ -1,10 +1,17 @@
 .init-row.active {
   border-color: var(--green);
-  background: rgba(186, 210, 139, 0.14);
+  background: #202c1a;
 }
 
 .init-row.defeated {
-  opacity: 0.48;
+  border-style: dashed;
+  background: #121511;
+}
+
+.init-row.defeated b,
+.init-row.defeated .init-num,
+.init-row.defeated .mini-tag {
+  color: #a9b49f;
   text-decoration: line-through;
 }
 
@@ -16,12 +23,14 @@
 
 .init-num {
   font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
   font-size: 12px;
   min-width: 26px;
   text-align: center;
   padding: 2px 5px;
   border-radius: 6px;
   background: #121611;
+  border: 1px solid var(--border);
   color: var(--gold);
 }
 
@@ -50,9 +59,7 @@
   padding-left: 18px;
 }
 
-/* =========================================================================
-   BOTTOM NAVIGATION BAR
-   ========================================================================= */
+/* BOTTOM NAVIGATION BAR (3 SPACIOUS TABS) */
 .bottom-nav {
   position: fixed;
   left: 50%;
@@ -62,15 +69,17 @@
   max-width: 580px;
   z-index: 40;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-  background: rgba(18, 22, 16, 0.96);
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+  background: rgba(16, 20, 14, 0.97);
   backdrop-filter: blur(12px);
   border-top: 1px solid var(--border-strong);
 }
 
 .nav-tab {
-  border: 0;
+  min-height: 50px;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
   display: flex;
@@ -78,9 +87,9 @@
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 6px 4px;
+  padding: 6px 6px;
   border-radius: 10px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -91,12 +100,11 @@
 
 .nav-tab.active {
   color: var(--green);
-  background: rgba(186, 210, 139, 0.12);
+  border-color: var(--border);
+  background: #1f2b19;
 }
 
-/* =========================================================================
-   CONNECT MODAL & TOAST
-   ========================================================================= */
+/* CONNECT MODAL & SYNC BOX */
 .mobile-dialog {
   width: min(92vw, 420px);
   border: 1px solid var(--border-strong);
@@ -104,6 +112,7 @@
   background: #171c15;
   color: var(--text);
   padding: 20px 18px;
+  overscroll-behavior: contain;
   box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
 }
 
@@ -130,15 +139,18 @@
 
 .dialog-close {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  border: 1px solid var(--border-strong);
   background: var(--panel2);
-  font-size: 18px;
+  color: var(--text);
+  font-size: 20px;
   line-height: 1;
+  display: grid;
+  place-items: center;
 }
 
 .sync-status-box {
@@ -170,4 +182,3 @@
   font-weight: 600;
   color: var(--muted);
 }
-

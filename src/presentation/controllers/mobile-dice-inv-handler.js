@@ -13,31 +13,36 @@ export function handleMobileDiceRoll(spec, clientInfo) {
   const isDamage = spec.rollKind === 'damage';
   const isHeal = spec.rollKind === 'heal';
   const targetAc = isAttack && target ? getEffectiveAc(target) : null;
+  const actorName = actor?.name || clientInfo?.characterName || 'Jugador';
 
   rollDice3D({
     dice: spec.dice,
     modifier: Number(spec.modifier) || 0,
-    label: spec.label || `${actor?.name || 'Jugador'} · Tirada móvil`,
+    label: spec.label || `${actorName} · Tirada móvil`,
     rollMode: spec.rollMode || 'normal',
-    theme: spec.theme || (isDamage ? 'emerald' : 'gold'),
+    theme: spec.theme || (isDamage ? 'emerald' : isHeal ? 'emerald' : 'gold'),
     targetAc,
     targetName: target?.name || spec.targetName || '',
     revealAc: true,
     onBroadcast: bSpec => postVttMessage({ type: 'DICE_3D_ROLL', spec: bSpec })
   }).then(res => {
     if (isDamage && target && res.total > 0) {
-      addLog(actor?.name || 'Jugador', `tira daño 3D desde el celular → ${target.name}`, `${spec.label || 'Ataque'} · ${res.total} daño`, '💥');
-      adjustHp(target, -res.total, `${spec.weaponName || 'Ataque'} (${actor?.name || 'Jugador'})`, {
+      addLog(actorName, `tira daño 3D desde el celular → ${target.name}`, `${spec.label || 'Ataque'} · ${res.total} daño`, '💥');
+      adjustHp(target, -res.total, `${spec.weaponName || 'Ataque'} (${actorName})`, {
         damageType: spec.damageType || '',
         isCrit: Boolean(spec.isCrit),
-        killerName: actor?.name || 'Jugador'
+        killerName: actorName
       });
     } else if (isHeal && actor && res.total > 0) {
       adjustHp(actor, res.total, `${spec.label || 'Curación móvil'} (${actor.name})`);
     } else if (isAttack) {
       const verdict = res.hitOutcome === 'crit' ? '¡CRÍTICO!' : res.hitOutcome === 'hit' ? '¡IMPACTO!' : 'FALLO';
-      addLog(actor?.name || 'Jugador', `tira ataque 3D desde el celular`, `${spec.label || ''} · Total ${res.total}${target ? ` vs ${target.name} (${verdict})` : ''}`, '🎲');
+      addLog(actorName, `tira ataque 3D desde el celular`, `${spec.label || ''} · Total ${res.total}${target ? ` vs ${target.name} (${verdict})` : ''}`, '🎲');
       saveState('log');
+    } else {
+      addLog(actorName, `tira dados 3D desde el celular`, `${spec.label || 'Tirada'} · Total ${res.total}`, '🎲');
+      saveState('log');
+      emitToast(`🎲 ${spec.label || actorName}: ${res.total}`);
     }
   });
 }

@@ -21,7 +21,7 @@ export function populateTargetOptions(includeSelf = false) {
   else if (state.currentTargetId && list.some(c => c.id === state.currentTargetId)) sel.value = state.currentTargetId;
 }
 
-export function populateWeaponOptions(attackMode) {
+export function populateWeaponOptions(attackMode, preferredWeaponName = '') {
   const c = viewed();
   const sel = $('#weaponSelect');
   sel.replaceChildren();
@@ -33,6 +33,10 @@ export function populateWeaponOptions(attackMode) {
   uiState.currentWeaponOptions = filtered;
   filtered.forEach((w, i) => sel.add(new Option(`${w.name} · ${signed(w.attack)} · ${w.damage} ${w.type || ''}${w.mastery ? ` · ${w.mastery}` : ''}`, String(i))));
   if (!filtered.length) sel.add(new Option('Sin armas compatibles', ''));
+  else if (preferredWeaponName) {
+    const idx = filtered.findIndex(w => w.name === preferredWeaponName);
+    if (idx >= 0) sel.value = String(idx);
+  }
   return filtered;
 }
 
@@ -144,7 +148,7 @@ export function updatePhysicalActionCards(refreshVerdict = true) {
       $('#n20AttackFormula').textContent = `1d20${signed(stealth)}`;
       $('#n20AttackQty').textContent = '1 dado físico';
       $('#n20AttackSub').textContent = `1 × d20 (${signed(stealth)}) · CD 15`;
-      $('#physicalAtkInputLabel').textContent = 'Anota el d20 físico natural (1–20):';
+      $('#physicalAtkInputLabel').textContent = 'Anotá el d20 físico natural (1–20):';
     } else {
       $('#physicalActionCards').hidden = true;
     }

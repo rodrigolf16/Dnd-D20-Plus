@@ -1,0 +1,131 @@
+/* =========================================================================
+   ETAPA 4: PESTAÑAS DE HUB/FICHA, ACORDEONES OPCIONALES, CHIPS PG Y ATAJOS
+   ========================================================================= */
+
+.dm-tabs-bar {
+  display: flex;
+  gap: 4px;
+  padding: 8px 18px 0;
+  background: #141812;
+  border-bottom: 1px solid #30382b;
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.dm-tab-btn {
+  border: 1px solid transparent;
+  border-bottom: 0;
+  background: transparent;
+  color: #a6afa0;
+  padding: 7px 11px;
+  border-radius: 7px 7px 0 0;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  min-height: 32px;
+}
+
+.dm-tab-btn:hover {
+  color: #e6ebdc;
+  background: #1d231a;
+}
+
+.dm-tab-btn.active {
+  background: #181c16;
+  border-color: #4d5a44;
+  color: #e6f2c7;
+}
+
+.dm-optional-group {
+  margin: 10px 0 4px;
+  border: 1px solid #44503c;
+  border-radius: 8px;
+  background: #131711;
+  padding: 8px 12px;
+}
+
+.dm-optional-group > summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  color: #c5d4a0;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dm-optional-group > summary::before {
+  content: '▸';
+  font-size: 11px;
+  color: var(--green);
+}
+
+.dm-optional-group[open] > summary::before {
+  content: '▾';
+}
+
+.dm-optional-group[open] > summary {
+  margin-bottom: 8px;
+}
+
+dialog.dm-drawer-sheet .sheet-content {
+  max-height: none;
+  overflow: visible;
+}
+
+.hp-mode-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.hp-mode-chip {
+  min-height: 32px;
+  border: 1px solid #59664f;
+  background: #141812;
+  color: #b8c1af;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.hp-mode-chip.active {
+  background: #2b3623;
+  border-color: var(--green);
+  color: #ecf5d6;
+}
+
+.hp-mode-chip[data-hp-mode='damage'].active {
+  background: #3a201b;
+  border-color: #b4695b;
+  color: #f8cfc4;
+}
+
+.hp-quick-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+}
+
+.hub-shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.hub-shortcut-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  background: #131711;
+  border: 1px solid #30382b;
+  font-size: 11.5px;
+  color: #cdd4c5;
+}

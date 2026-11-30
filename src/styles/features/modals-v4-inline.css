@@ -1,0 +1,155 @@
+/* =========================================================================
+   ETAPA 4: FORMULARIOS INLINE, BARRA FLOTANTE 0 PG Y TOAST CON DESHACER
+   ========================================================================= */
+
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.toast.has-action {
+  pointer-events: auto;
+}
+
+.toast-action-btn {
+  border: 1px solid #2b3822;
+  background: #1c2616;
+  color: #e4f0c5;
+  border-radius: 6px;
+  padding: 4px 10px;
+  min-height: 26px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.toast-action-btn:hover {
+  background: #2b3822;
+}
+
+/* NON-BLOCKING FLOATING BAR: ENEMY AT 0 HP */
+.enemy-defeated-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: min(620px, calc(100% - 24px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 11px;
+  border: 1px solid #965b4c;
+  background: #1f1614;
+  color: #f3e4de;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.72);
+  z-index: 96;
+}
+
+.enemy-defeated-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 220px;
+  font-size: 13px;
+}
+
+.enemy-defeated-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.enemy-defeated-actions button {
+  min-height: 30px;
+  font-size: 12px;
+  padding: 0 10px;
+}
+
+/* INLINE COLLAPSIBLE FORMS (MAP URL, PIN, USES, CUSTOM ACTION) */
+.dm-inline-form {
+  margin: 8px 0 10px;
+  padding: 10px 12px;
+  border: 1px solid #5a694f;
+  border-radius: 9px;
+  background: #131711;
+  display: grid;
+  gap: 8px;
+}
+
+.dm-inline-form-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #dce9be;
+}
+
+.dm-inline-form-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.dm-inline-form-row input,
+.dm-inline-form-row select {
+  flex: 1 1 130px;
+  min-width: 0;
+  height: 34px;
+  border: 1px solid #606e56;
+  border-radius: 6px;
+  background: #10130f;
+  color: #e8ecdf;
+  padding: 0 9px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dm-inline-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.marker-chip-strip {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.marker-icon-chip {
+  min-width: 30px;
+  min-height: 30px;
+  border: 1px solid #4c5843;
+  border-radius: 6px;
+  background: #181d16;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+}
+
+.marker-icon-chip.active {
+  border-color: var(--green);
+  background: #2b3722;
+}
+
+.marker-color-chip {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 2px solid #2b3228;
+  padding: 0;
+}
+
+.marker-color-chip.active {
+  border-color: #f3f7e8;
+  transform: scale(1.1);
+}

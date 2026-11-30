@@ -12,9 +12,9 @@ import {
   recordMovement,
   recoverUses,
   resetMovement,
-  restoreTurnResources
+  restoreTurnResources,
+  saveInitiativeOrder
 } from '../../application/use-cases/turn-flow.js';
-import { addCustomAction, addLimitedUseCounter } from '../../application/use-cases/class-actions.js';
 import {
   clearPhysicalDicePool,
   decrementPoolDie,
@@ -29,13 +29,22 @@ import {
   openInitiativeEditorDialog,
   syncInitInputsToState
 } from '../renderers/sheet-init-renderer.js';
+import { wireInlineCombatForms } from './inline-forms-controller.js';
+
+function setHpMode(mode) {
+  const sel = $('#hpDeltaType');
+  if (sel) sel.value = mode;
+  $$('#hpModeChips .hp-mode-chip').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.hpMode === mode);
+  });
+}
 
 export function openMovementDialog() {
   const c = viewed();
   $('#movementDesc').textContent = `${c.name}: quedan ${formatMeters(c.turnMovement)} m de ${formatMeters(c.speed || 0)} m disponibles.`;
   $('#movementInput').value = c.turnMovement > 0 ? String(Math.min(3, c.turnMovement)) : '0';
   $('#positionInput').value = '';
-  openDialog($('#movementDialog'));
+  openDialog($('#movementDialog'), { mode: 'popover', focusSelector: '#movementInput', selectText: true });
 }
 
 export function openHpDialog(targetId) {
@@ -44,9 +53,9 @@ export function openHpDialog(targetId) {
   uiState.hpDialogTargetId = targetId;
   $('#hpDialogTitle').textContent = `PG de ${c.name} (${c.hp}/${c.maxHp})`;
   $('#hpDeltaInput').value = '5';
-  $('#hpDeltaType').value = 'damage';
+  setHpMode('damage');
   $('#hpDeltaReason').value = '';
-  openDialog($('#hpDialog'));
+  openDialog($('#hpDialog'), { mode: 'popover', focusSelector: '#hpDeltaInput', selectText: true });
 }
 
 export function wireCombatControlsEvents() {
@@ -58,16 +67,25 @@ export function wireCombatControlsEvents() {
     if (!exportPortraitFile(c)) emitToast(`${c?.name || 'Combatiente'} no tiene imagen asignada`);
     else emitToast(`Exportando retrato de ${c.name}`);
   };
-  $('#exportPortraitBtn').addEventListener('click', handleExportPortrait);
-  $('#exportPortraitFromSheetBtn').addEventListener('click', handleExportPortrait);
-  $('#sheetDetails').addEventListener('click', openCharacterSheetDialog);
-  $('#manageFeatures').addEventListener('click', openCharacterSheetDialog);
+  $('#exportPortraitFromSheetBtn')?.addEventListener('click', handleExportPortrait);
+  $('#sheetDetails')?.addEventListener('click', openCharacterSheetDialog);
 
   $('#hpMinus5').addEventListener('click', () => adjustHp(viewed(), -5, 'Ajuste DM'));
   $('#hpMinus1').addEventListener('click', () => adjustHp(viewed(), -1, 'Ajuste DM'));
   $('#hpPlus1').addEventListener('click', () => adjustHp(viewed(), 1, 'Curación DM'));
   $('#hpPlus5').addEventListener('click', () => adjustHp(viewed(), 5, 'Curación DM'));
   $('#hpCustomBtn').addEventListener('click', () => openHpDialog(viewed().id));
+
+  $$('#hpModeChips .hp-mode-chip').forEach(btn => btn.addEventListener('click', () => {
+    setHpMode(btn.dataset.hpMode);
+    $('#hpDeltaInput')?.focus({ preventScroll: true });
+    $('#hpDeltaInput')?.select();
+  }));
+  $$('#hpQuickAmounts [data-hp-amt]').forEach(btn => btn.addEventListener('click', () => {
+    $('#hpDeltaInput').value = btn.dataset.hpAmt;
+    $('#hpDeltaInput').focus({ preventScroll: true });
+  }));
+
   $('#applyHpDelta').addEventListener('click', () => {
     const c = byId(uiState.hpDialogTargetId);
     if (!c) return;
@@ -81,7 +99,6 @@ export function wireCombatControlsEvents() {
   });
 
   $('#resetTurnResourcesBtn').addEventListener('click', restoreTurnResources);
-
   $$('.quick-dist-row button[data-dist]').forEach(btn => btn.addEventListener('click', () => { $('#movementInput').value = btn.dataset.dist; }));
   $('#moveAllBtn').addEventListener('click', () => { $('#movementInput').value = formatMeters(viewed().turnMovement); });
   $('#resetMovementBtn').addEventListener('click', () => { resetMovement(); closeDialog($('#movementDialog')); });
@@ -116,40 +133,22 @@ export function wireCombatControlsEvents() {
   $('#applyPhysicalHealBtn').addEventListener('click', () => submitPool('heal'));
   $('#physicalResultInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitPool('log'); } });
 
-  $('#customAction').addEventListener('click', () => {
-    $('#customActionName').value = ''; $('#customActionKind').value = 'action';
-    $('#customActionDice').value = ''; $('#customActionDesc').value = '';
-    openDialog($('#customActionDialog'));
-  });
-  $('#saveCustomAction').addEventListener('click', () => {
-    const name = $('#customActionName').value.trim();
-    if (!name) { emitToast('Escribe un nombre'); return; }
-    addCustomAction({ name, kind: $('#customActionKind').value, dice: $('#customActionDice').value.trim(), description: $('#customActionDesc').value.trim() });
-    closeDialog($('#customActionDialog'));
-  });
-
-  $('#addUseCounter').addEventListener('click', () => {
-    $('#useName').value = ''; $('#useMax').value = '3'; $('#useReset').value = 'long';
-    openDialog($('#usesDialog'));
-  });
-  $('#saveUseCounter').addEventListener('click', () => {
-    const name = $('#useName').value.trim();
-    if (!name) { emitToast('Escribe el nombre'); return; }
-    addLimitedUseCounter({ name, max: Math.max(1, parseInt($('#useMax').value, 10) || 1), reset: $('#useReset').value });
-    closeDialog($('#usesDialog'));
-  });
+  wireInlineCombatForms();
   $('#shortRest').addEventListener('click', () => recoverUses('short'));
   $('#longRest').addEventListener('click', () => recoverUses('long'));
-
   $('#nextTurn').addEventListener('click', nextTurn);
   $('#editInitiativeBtn').addEventListener('click', openInitiativeEditorDialog);
   $('#editInitiative').addEventListener('click', openInitiativeEditorDialog);
+  $('#saveManualInitOrder')?.addEventListener('click', () => {
+    syncInitInputsToState();
+    saveInitiativeOrder();
+    closeDialog($('#initiativeDialog'));
+  });
   $('#saveAllInitiatives').addEventListener('click', () => {
     syncInitInputsToState();
     applyAllInitiatives();
     closeDialog($('#initiativeDialog'));
   });
-
   $('#copyLogBtn').addEventListener('click', () => copyToClipboard(buildLogSummaryText()).then(ok => ok && emitToast('Historial copiado')));
-  $('#clearLog').addEventListener('click', clearCombatLog);
+  $('#clearLog').addEventListener('click', () => { if (confirm('¿Limpiar todo el registro de combate?')) clearCombatLog(); });
 }

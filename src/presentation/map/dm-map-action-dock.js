@@ -105,6 +105,7 @@ export function renderMapActionDock() {
   const optRow = document.createElement('div');
   optRow.className = 'dock-inputs';
   const coverSel = document.createElement('select');
+  coverSel.setAttribute('aria-label', 'Cobertura del objetivo');
   coverSel.innerHTML = '<option value="none">Sin cobertura</option><option value="half">Media (+2 CA)</option><option value="three_quarters">¾ (+5 CA)</option>';
   coverSel.value = mc.cover || 'none';
   coverSel.addEventListener('change', e => { mc.cover = e.target.value; notify('map'); });
@@ -151,13 +152,15 @@ export function renderMapActionDock() {
   cunningSel?.addEventListener('change', refreshFormula);
 
   const d20Inp = document.createElement('input');
-  d20Inp.type = 'number'; d20Inp.min = '1'; d20Inp.max = '20'; d20Inp.placeholder = 'd20';
+  d20Inp.type = 'number'; d20Inp.inputMode = 'numeric'; d20Inp.min = '1'; d20Inp.max = '20'; d20Inp.placeholder = 'd20…';
+  d20Inp.setAttribute('aria-label', 'Resultado del dado d20');
   const verdictPill = document.createElement('span');
   verdictPill.className = 'tac-badge'; verdictPill.hidden = true;
   d20Inp.addEventListener('input', () => updateDockVerdict(verdictPill, d20Inp.value.trim(), weapon.attack, targetAc));
 
   const dmgInp = document.createElement('input');
-  dmgInp.type = 'number'; dmgInp.min = '0'; dmgInp.placeholder = 'Daño';
+  dmgInp.type = 'number'; dmgInp.inputMode = 'numeric'; dmgInp.min = '0'; dmgInp.placeholder = 'Daño…';
+  dmgInp.setAttribute('aria-label', 'Daño total infligido');
 
   const commitAttack = () => {
     const ok = resolveAttackAction({

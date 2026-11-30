@@ -175,7 +175,8 @@ export function rollDice3D({
             vEl.className = `d3-verdict ${verdict.outcome}`;
             vEl.textContent = verdict.text;
           }
-          bannerEl.querySelector('.d3-detail').textContent = `${rollStr}${modStr}${rollMode !== 'normal' ? ` (${rollMode === 'advantage' ? 'Ventaja' : 'Desventaja'})` : ''} · clic para cerrar`;
+          const isTv = document.body?.classList?.contains('player-map-body');
+          bannerEl.querySelector('.d3-detail').textContent = `${rollStr}${modStr}${rollMode !== 'normal' ? ` (${rollMode === 'advantage' ? 'Ventaja' : 'Desventaja'})` : ''}${isTv ? '' : ' · clic para cerrar'}`;
           bannerEl.hidden = false;
           resolve({
             diceResults: rolled,

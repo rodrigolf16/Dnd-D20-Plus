@@ -29,7 +29,7 @@ function renderMobileActionBanner() {
   const detailParts = [
     diceSummary ? `Dados físicos: ${diceSummary}` : null,
     modifiersLabel || null,
-    'Anota el resultado que sacó en la mesa.'
+    'Anotá el resultado que sacó en la mesa.'
   ].filter(Boolean);
   $('#mobileActionBannerDetail').textContent = detailParts.join(' · ');
   banner.hidden = false;

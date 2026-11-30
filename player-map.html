@@ -2,9 +2,9 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0d0a">
-  <title>Ronda — Mapa para Jugadores</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070907">
+  <title>Ronda — Mapa para Jugadores (TV)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -13,22 +13,20 @@
 <body class="player-map-body">
   <div class="fs-hover-zone" id="fsHoverZone" aria-hidden="true"></div>
 
-  <header class="player-map-hud" id="playerMapHud">
+  <header class="player-map-hud" id="playerMapHud" aria-label="Ajustes de pantalla TV">
     <div class="player-hud-left">
-      <span class="brand-mark small-mark">R</span>
+      <span class="brand-mark small-mark" aria-hidden="true">R</span>
       <div>
-        <b id="playerCampaignName">Las Grietas de Aethelgard</b>
-        <small id="playerTurnBanner">Esperando sincronización del DM…</small>
+        <h1 id="playerCampaignName">Las Grietas de Aethelgard</h1>
+        <small id="playerTurnBanner" aria-live="polite">Listo para comenzar la escena</small>
       </div>
     </div>
     <div class="player-hud-right">
-      <span class="light-pill" id="playerLightBadge">☀ Día · Luz brillante</span>
-      <span class="light-pill" id="playerRoundBadge">RONDA 1</span>
-      <button type="button" class="outline-btn" id="pToggleTurnsBtn" title="Mostrar/ocultar columna de próximos turnos (tecla T)">☰ Turnos: Auto</button>
-      <button type="button" class="icon-btn" id="pZoomOut" title="Alejar">−</button>
+      <button type="button" class="outline-btn" id="pToggleTurnsBtn" title="Mostrar u ocultar columna de turnos (tecla T)">☰ Turnos: Auto</button>
+      <button type="button" class="icon-btn" id="pZoomOut" aria-label="Alejar mapa" title="Alejar (−)">−</button>
       <span class="map-zoom-val" id="pZoomLabel">100%</span>
-      <button type="button" class="icon-btn" id="pZoomIn" title="Acercar">＋</button>
-      <button type="button" class="outline-btn" id="pFitBtn" title="Ajustar mapa a la pantalla">Centrar</button>
+      <button type="button" class="icon-btn" id="pZoomIn" aria-label="Acercar mapa" title="Acercar (+)">＋</button>
+      <button type="button" class="outline-btn" id="pFitBtn" title="Encuadrar mapa completo (tecla 0)">Centrar</button>
       <button type="button" class="outline-btn" id="pFullscreenBtn" title="Pantalla completa (tecla F)">⛶ Pantalla completa</button>
     </div>
   </header>
@@ -36,36 +34,41 @@
   <div class="player-map-workspace" id="playerWorkspace">
     <main class="player-map-viewport" id="playerViewport">
       <div class="map-stage" id="playerStage">
-        <img id="playerBgImg" class="map-bg-img" alt="Mapa táctico" hidden draggable="false">
+        <img id="playerBgImg" class="map-bg-img" alt="Mapa táctico de la escena" hidden draggable="false">
         <div class="map-grid-overlay" id="playerGridOverlay"></div>
         <svg class="map-range-svg" id="playerRangeSvg"></svg>
         <div class="map-tokens-layer" id="playerTokensLayer"></div>
         <canvas class="fog-canvas" id="playerFogCanvas"></canvas>
       </div>
 
-      <div class="map-scale-bar" id="playerScaleBar" title="Escala real del mapa">
+      <div class="player-floating-chip" id="playerFloatingTurnChip" hidden aria-live="polite"></div>
+      <div class="player-turn-toast" id="playerTurnToast" role="status" aria-live="polite" hidden></div>
+      <div class="player-live-callout" id="playerLiveCallout" role="status" aria-live="polite" hidden></div>
+
+      <div class="map-scale-bar" id="playerScaleBar" title="Escala del mapa">
         <div class="scale-bar-top">
           <span class="scale-bar-line"></span>
           <b class="scale-bar-label">9 m</b>
         </div>
         <small class="scale-bar-meta">6 casillas</small>
       </div>
+      <div class="map-status-legend" id="playerStatusLegend" aria-label="Referencia de íconos en pantalla" hidden></div>
 
       <div class="player-empty-msg" id="playerEmptyMsg" hidden>
-        <b>Mapa listo para los jugadores</b>
-        <span>Cuando el DM cargue un mapa o mueva figuras en su pestaña, se actualizará aquí en tiempo real con niebla de guerra y visión de cada personaje.</span>
+        <b>Tablero listo para la mesa</b>
+        <span>El mapa y las figuras aparecerán aquí automáticamente en cuanto comience la escena.</span>
       </div>
       <div class="player-prep-curtain" id="playerPrepOverlay" hidden>
         <div class="prep-curtain-card">
-          <span class="prep-emblem">🕯</span>
+          <span class="prep-emblem" aria-hidden="true">🕯</span>
           <small>ESCENA EN PREPARACIÓN</small>
-          <h2>El Director de Juego está preparando el mapa…</h2>
-          <p>En cuanto el DM active «Compartir con jugadores», el tablero y las figuras aparecerán automáticamente aquí.</p>
+          <h2>El Director de Juego está preparando la escena…</h2>
+          <p>El tablero y las figuras aparecerán automáticamente en pantalla en cuanto esté listo.</p>
         </div>
       </div>
     </main>
 
-    <aside class="player-turns-aside" id="playerTurnsAside" hidden aria-label="Próximos turnos">
+    <aside class="player-turns-aside" id="playerTurnsAside" hidden aria-label="Orden de combate">
       <div class="player-turns-head">
         <div>
           <span class="player-turns-kicker">ORDEN DE COMBATE</span>
@@ -75,12 +78,10 @@
       </div>
       <div class="player-turns-list" id="playerTurnsList"></div>
       <div class="player-turns-foot">
-        <small id="asideLightFooter">☀ Día · Luz brillante</small>
+        <small id="asideLightFooter">☀ Día · Visión plena</small>
       </div>
     </aside>
   </div>
-
-  <footer class="player-map-actionbar" id="playerActionBar" hidden></footer>
 
   <script type="module" src="src/presentation/player-map/main.js"></script>
 </body>

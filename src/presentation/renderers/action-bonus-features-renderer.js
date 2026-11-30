@@ -130,19 +130,21 @@ export function appendBonusClassCards(c, bonusRoot, handlers) {
 export function appendFeaturesAndCustomActions(c, roots, handlers) {
   const skip = new Set(['marca del cazador', 'ataque adicional', 'ataque temerario', 'furia', 'acción astuta', 'puntería certera']);
   const seen = new Set();
-  [...(c.features || []), ...(c.feats || [])].forEach(name => {
+  [...(c.features || []), ...(c.feats || [])].forEach(raw => {
+    const name = typeof raw === 'string' ? raw : raw?.name || '';
     if (!name) return;
     const lower = name.toLowerCase();
     if (seen.has(lower) || skip.has(lower)) return;
     seen.add(lower);
+    const desc = (typeof raw === 'object' && raw?.desc) ? raw.desc : featureDescription(name, c);
     const group = featureActivity(name);
     if (group === 'passive') {
       const pill = document.createElement('button');
       pill.type = 'button';
       pill.className = 'passive-trait';
       pill.textContent = name;
-      pill.title = featureDescription(name, c);
-      pill.addEventListener('click', () => emitToast(`${name}: ${featureDescription(name, c)}`));
+      pill.title = desc;
+      pill.addEventListener('click', () => emitToast(`${name}: ${desc}`));
       roots.passive.append(pill);
     } else {
       roots[group].append(createActionCard({
@@ -152,7 +154,7 @@ export function appendFeaturesAndCustomActions(c, roots, handlers) {
         description: featureHint(name),
         meta: group === 'bonus' ? 'Acción adicional' : group === 'reaction' ? 'Reacción' : 'Acción',
         exhausted: !c.turnState[group],
-        tooltip: featureDescription(name, c),
+        tooltip: desc,
         onClick: () => handlers.openActionModal({ name, kind: group, isFeature: true })
       }));
     }

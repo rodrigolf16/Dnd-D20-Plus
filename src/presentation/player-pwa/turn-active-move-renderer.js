@@ -17,42 +17,10 @@ import { stripPositiveDamageMod } from '../../domain/combat/attack-rules.js';
 import { getSpellcastingMod, getSpellMeta } from '../../domain/combat/spell-rules.js';
 import { $, $$ } from '../shared/dom.js';
 import { isLiveConnected, pwaState, renderDicePills } from './pwa-state.js';
-import { buildMobile3dRollButtons } from './mobile-dice-sender.js';
+import { buildMobile3dRollButtons, buildSimple3dRollButton } from './mobile-dice-sender.js';
+import { renderClassModsForAttack } from './turn-class-mods-renderer.js';
 
-function renderClassModsForAttack(c, onRerender) {
-  const modBar = $('#classModsBar');
-  modBar.replaceChildren();
-  const defs = [];
-  if (hasHuntersMark(c)) defs.push({ key: 'huntersMark', label: '◎ Marca (+1d6)' });
-  if (hasFeature(c, /emboscador pavoroso/i)) defs.push({ key: 'dreadfulStrike', label: '🌑 Emboscador (+2d6)' });
-  if (hasFeature(c, /^furia$/i)) defs.push({ key: 'rage', label: `🔥 Furia (+${getRageDamageBonus(c)})` });
-  if (hasFeature(c, /ataque temerario/i)) defs.push({ key: 'reckless', label: '⚡ Temerario' });
-  if (hasFeature(c, /frenes[ií]/i)) defs.push({ key: 'frenzy', label: `💢 Frenesí (+${getFrenzyDiceCount(c)}d6)` });
-  if (hasFiresBurn(c)) defs.push({ key: 'firesBurn', label: '🔥 Fuego (+1d10)' });
-  if (hasFeature(c, /ataque furtivo/i)) defs.push({ key: 'sneakAttack', label: `🗡 Furtivo (+${getSneakDiceCount(c)}d6)` });
-  if (hasFeature(c, /punter[ií]a certera/i)) defs.push({ key: 'steadyAim', label: '🎯 Puntería' });
-
-  modBar.hidden = defs.length === 0;
-  defs.forEach(def => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = `mod-pill${pwaState.classMods[def.key] ? ' active' : ''}`;
-    b.textContent = def.label;
-    b.addEventListener('click', () => {
-      pwaState.classMods[def.key] = !pwaState.classMods[def.key];
-      if ((def.key === 'reckless' || def.key === 'steadyAim') && pwaState.classMods[def.key]) pwaState.rollMode = 'advantage';
-      if (def.key === 'frenzy' && pwaState.classMods.frenzy) {
-        pwaState.classMods.rage = true;
-        pwaState.classMods.reckless = true;
-        pwaState.rollMode = 'advantage';
-      }
-      onRerender();
-    });
-    modBar.append(b);
-  });
-}
-
-function buildAttackDiceView(c, move, diceRoot) {
+function buildAttackDiceView(c, move, diceRoot, dice3dSlot) {
   const w = move.weapon;
   const mods = pwaState.classMods;
   const effectiveMode = (mods.reckless && isMeleeStrengthWeapon(w)) || mods.steadyAim ? 'advantage' : pwaState.rollMode;
@@ -67,7 +35,7 @@ function buildAttackDiceView(c, move, diceRoot) {
   const keepMod = !isSecondary || canAddOffhandMod(c, w);
   const baseDmg = keepMod ? w.damage : stripPositiveDamageMod(w.damage);
   const dmgTerms = [baseDmg];
-  const appliedNotes = keepMod ? [] : ['Sin mod. positivo (Ligera p. 214)'];
+  const appliedNotes = keepMod ? [] : ['Sin mod. positivo (arma Ligera)'];
   if (mods.huntersMark && hasHuntersMark(c)) { dmgTerms.push('1d6'); appliedNotes.push('+1d6 Marca'); }
   if (mods.dreadfulStrike && hasFeature(c, /emboscador pavoroso/i)) { dmgTerms.push('2d6'); appliedNotes.push('+2d6 Emboscador'); }
   if (mods.rage && hasFeature(c, /^furia$/i) && isMeleeStrengthWeapon(w)) { const rb = getRageDamageBonus(c); dmgTerms.push(String(rb)); appliedNotes.push(`+${rb} Furia`); }
@@ -83,7 +51,7 @@ function buildAttackDiceView(c, move, diceRoot) {
   atkBox.className = 'dice-box atk';
   atkBox.innerHTML = `<span class="dice-box-label">1. IMPACTAR (DADO FÍSICO)</span><div class="dice-formula-big">${atkText}</div><div class="dice-pills-row"></div><span class="dice-box-sub"></span>`;
   atkBox.querySelector('.dice-pills-row').append(renderDicePills([{ count: d20Qty, sides: 20 }], Number(w.attack) || 0));
-  atkBox.querySelector('.dice-box-sub').textContent = 'Tirá en la mesa y decile al DM el número del d20.';
+  atkBox.querySelector('.dice-box-sub').textContent = 'Tirá en la mesa y cantale al DM el número del d20.';
 
   const dmgBox = document.createElement('div');
   dmgBox.className = `dice-box dmg${pwaState.critMode ? ' crit' : ''}`;
@@ -99,11 +67,13 @@ function buildAttackDiceView(c, move, diceRoot) {
     condBanner.textContent = `${move.condEval.netMode === 'advantage' ? 'VENTAJA' : move.condEval.netMode === 'disadvantage' ? 'DESVENTAJA' : 'NORMAL (se anulan)'}: ${reasons}`;
     diceRoot.append(condBanner);
   }
-  diceRoot.append(steps, buildMobile3dRollButtons({ c, w, d20Qty, effectiveMode, dmgInfo }));
+  diceRoot.append(steps);
+  if (dice3dSlot) dice3dSlot.append(buildMobile3dRollButtons({ c, w, d20Qty, effectiveMode, dmgInfo }));
 
+  const modeLabel = effectiveMode === 'advantage' ? 'Ventaja' : effectiveMode === 'disadvantage' ? 'Desventaja' : '';
   return {
     diceSummary: `${atkText} / Daño ${dmgInfo.formula}`,
-    modifiersLabel: [effectiveMode !== 'normal' ? effectiveMode : '', pwaState.critMode ? 'Crítico ×2' : '', ...appliedNotes].filter(Boolean).join(' · ')
+    modifiersLabel: [modeLabel, pwaState.critMode ? 'Crítico ×2' : '', ...appliedNotes].filter(Boolean).join(' · ')
   };
 }
 
@@ -111,9 +81,13 @@ export function renderActiveMovePanel(c, onRerender) {
   const move = pwaState.selectedMove;
   const panel = $('#activeMovePanel');
   const choices = $('#turnChoicesPanel');
+  const dice3dPanel = $('#dice3dPanel');
+  const dice3dSlot = $('#dice3dSlot');
+  if (dice3dSlot) dice3dSlot.replaceChildren();
   if (!move) {
     panel.hidden = true;
     choices.hidden = false;
+    if (dice3dPanel) dice3dPanel.hidden = true;
     return null;
   }
 
@@ -121,7 +95,7 @@ export function renderActiveMovePanel(c, onRerender) {
   choices.hidden = true;
 
   $('#activeMoveCostBadge').textContent = move.costLabel || 'Acción';
-  $('#activeMoveKicker').textContent = move.kind === 'attack' ? 'ATAQUE CON ARMA' : move.kind === 'spell' ? 'CONJURO' : 'MOVIMIENTO ELEGIDO';
+  $('#activeMoveKicker').textContent = move.kind === 'attack' ? 'ATAQUE CON ARMA' : move.kind === 'spell' ? 'CONJURO' : 'ACCIÓN ELEGIDA';
   $('#activeMoveTitle').textContent = `${move.icon || '✦'} ${move.title}`;
   $('#activeMoveDesc').textContent = move.desc || '';
 
@@ -129,7 +103,9 @@ export function renderActiveMovePanel(c, onRerender) {
   $('#activeMoveModsWrap').hidden = !isAttack;
   if (isAttack) {
     $$('.seg-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.rollMode === pwaState.rollMode));
-    $('#critToggleBtn').classList.toggle('active', pwaState.critMode);
+    const critBtn = $('#critToggleBtn');
+    critBtn.classList.toggle('active', pwaState.critMode);
+    critBtn.setAttribute('aria-pressed', pwaState.critMode ? 'true' : 'false');
     renderClassModsForAttack(c, onRerender);
   }
   const diceRoot = $('#activeMoveDiceBox');
@@ -142,14 +118,17 @@ export function renderActiveMovePanel(c, onRerender) {
     return box;
   };
   if (isAttack) {
-    summaryMeta = buildAttackDiceView(c, move, diceRoot);
+    summaryMeta = buildAttackDiceView(c, move, diceRoot, dice3dSlot);
   } else if (move.kind === 'spell') {
     const meta = getSpellMeta(move.spellName);
     const steps = document.createElement('div');
     steps.className = 'dice-steps';
+    const row3d = document.createElement('div');
+    row3d.className = 'mob-3d-row';
     if (meta.attack) {
-      steps.append(addSimpleBox('atk', 'ATAQUE CONJURO', `1×d20 ${signed(c.spells?.attack || 0)}`, 'Tirá 1×d20 y decile el resultado al DM'));
+      steps.append(addSimpleBox('atk', 'ATAQUE CONJURO', `1×d20 ${signed(c.spells?.attack || 0)}`, 'Tirá 1×d20 y cantale el resultado al DM'));
       summaryMeta.diceSummary = `1×d20 ${signed(c.spells?.attack || 0)}`;
+      row3d.append(buildSimple3dRollButton({ c, label: `${c.name} · ${move.spellName}`, rollKind: 'attack', diceList: [{ sides: 20, count: 1 }], modifier: Number(c.spells?.attack) || 0, theme: 'arcane', btnText: '🎲 Ataque en TV' }));
     } else if (meta.save) {
       steps.append(addSimpleBox('atk', 'SALVACIÓN ENEMIGO', `${meta.save} CD ${c.spells?.saveDc ?? '—'}`, 'El DM tira la salvación del objetivo'));
     }
@@ -161,34 +140,50 @@ export function renderActiveMovePanel(c, onRerender) {
       box.querySelector('.dice-pills-row').append(renderDicePills(info.diceList, info.flatBonus));
       steps.append(box);
       summaryMeta.diceSummary = [summaryMeta.diceSummary, info.formula].filter(Boolean).join(' / ');
+      row3d.append(buildSimple3dRollButton({ c, label: `${move.spellName} · ${c.name}`, rollKind: meta.heal ? 'heal' : 'damage', diceList: info.diceList, modifier: info.flatBonus, theme: meta.heal ? 'emerald' : 'arcane', btnText: meta.heal ? '✚ Curación en TV' : '✨ Daño en TV' }));
     }
     if (steps.children.length) diceRoot.append(steps);
+    if (row3d.children.length && dice3dSlot) dice3dSlot.append(row3d);
   } else if (move.kind === 'potion') {
     const info = analyzeDiceExpressions(['2d4+2']);
     const box = document.createElement('div');
     box.className = 'dice-box heal';
-    box.innerHTML = `<span class="dice-box-label">DADOS DE CURACIÓN</span><div class="dice-formula-big">${info.formula}</div><div class="dice-pills-row"></div><span class="dice-box-sub">Tirá 2×d4 + 2 y decile el total al DM</span>`;
+    box.innerHTML = `<span class="dice-box-label">DADOS DE CURACIÓN</span><div class="dice-formula-big">${info.formula}</div><div class="dice-pills-row"></div><span class="dice-box-sub">Tirá 2×d4 + 2 y cantale el total al DM</span>`;
     box.querySelector('.dice-pills-row').append(renderDicePills(info.diceList, info.flatBonus));
     diceRoot.append(box);
+    if (dice3dSlot) dice3dSlot.append(buildSimple3dRollButton({ c, label: `${c.name} · Poción de curación`, rollKind: 'heal', diceList: info.diceList, modifier: info.flatBonus, theme: 'emerald', btnText: '✚ Tirar poción en TV' }));
     summaryMeta.diceSummary = '2d4+2 curación';
   } else if (move.standardId === 'std-hide') {
     const stealth = getSkillBonus(c, 'Sigilo') ?? getAbilityMod(c, 'Des');
-    diceRoot.append(addSimpleBox('atk', 'PRUEBA DE SIGILO (CD 15)', `1×d20 ${signed(stealth)}`, 'Tirá 1×d20 físico y decile el número al DM'));
+    diceRoot.append(addSimpleBox('atk', 'PRUEBA DE SIGILO (CD 15)', `1×d20 ${signed(stealth)}`, 'Tirá 1×d20 físico y cantale el número al DM'));
+    if (dice3dSlot) dice3dSlot.append(buildSimple3dRollButton({ c, label: `${c.name} · Sigilo`, rollKind: 'check', diceList: [{ sides: 20, count: 1 }], modifier: Number(stealth) || 0, theme: 'arcane', btnText: '🎲 Tirar Sigilo en TV' }));
     summaryMeta.diceSummary = `1×d20 ${signed(stealth)} (CD 15)`;
   } else if (move.kind === 'movement') {
-    diceRoot.append(addSimpleBox('neutral', 'DESPLAZAMIENTO', `${formatMeters(move.distanceMeters, true)} m`, 'Indicá al DM hacia dónde movés tu ficha en el mapa.'));
+    diceRoot.append(addSimpleBox('neutral', 'DESPLAZAMIENTO', `${formatMeters(move.distanceMeters, true)} m`, 'Indicale al DM hacia dónde movés tu ficha en el mapa.'));
     summaryMeta.diceSummary = `${formatMeters(move.distanceMeters, true)} m`;
   } else {
-    diceRoot.append(addSimpleBox('neutral', 'SIN TIRADA DE DADOS', move.preview || 'Efecto directo', 'Confirmá para avisar al DM y continuar tu turno.'));
+    diceRoot.append(addSimpleBox('neutral', 'SIN TIRADA DE DADOS', move.preview || 'Efecto directo', 'Confirmá para avisar al DM y seguir tu turno.'));
+  }
+
+  const live = isLiveConnected();
+  const isWaiting = live && pwaState.livePayload?.activeTurnId && pwaState.livePayload.activeTurnId !== c.id;
+  const blockedByWait = isWaiting && move.resourceKind !== 'reaction';
+  if (dice3dPanel) {
+    dice3dPanel.hidden = !dice3dSlot || dice3dSlot.children.length === 0;
+    const kicker = $('#dice3dKicker');
+    if (kicker) kicker.textContent = live ? '🎲 DADOS VIRTUALES (SALEN EN EL TV CON SONIDO)' : '🎲 DADOS VIRTUALES 3D';
   }
 
   const noteEl = $('#activeMoveNote');
   const mDesc = isAttack && move.weapon.mastery ? MASTERY_DESCRIPTIONS[normalizeText(move.weapon.mastery)] : '';
   noteEl.hidden = !mDesc;
   if (mDesc) noteEl.textContent = mDesc;
-  const live = isLiveConnected();
   $('#activeMoveWaitingBox').hidden = !pwaState.waitingForDm;
-  $('#sendMoveBtn').textContent = pwaState.waitingForDm ? '↻ Reenviar aviso al DM' : (live ? '📤 Enviar al DM (el DM anota el resultado)' : '✓ Marcar movimiento realizado');
+  const sendBtn = $('#sendMoveBtn');
+  sendBtn.disabled = blockedByWait;
+  sendBtn.textContent = blockedByWait
+    ? '⏳ Planeando (disponible en tu turno)'
+    : pwaState.waitingForDm ? '↻ Reenviar aviso al DM' : (live ? '📤 Enviar acción al DM' : '✓ Marcar acción realizada');
   $('#continueTurnBtn').hidden = !pwaState.waitingForDm;
   return summaryMeta;
 }

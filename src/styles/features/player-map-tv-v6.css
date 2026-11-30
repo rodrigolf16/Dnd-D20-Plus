@@ -1,0 +1,144 @@
+/* Etapa 6 — Pantalla TV: Columna de Turnos Legible a Distancia y Economía Activa */
+.player-map-body .player-turns-aside {
+  width: clamp(304px, 24vw, 372px);
+  background: #10140f;
+  border-left: 1.5px solid #5c6855;
+}
+
+.player-map-body .player-turns-head {
+  padding: 15px 16px 13px;
+  border-bottom: 1px solid #4d5846;
+  background: #141912;
+}
+
+.player-map-body .player-turns-kicker { font-size: 11px; letter-spacing: 0.12em; color: #aab5a0; }
+.player-map-body .player-turns-head h2 { font-size: 20px; color: #f3f5ec; }
+
+.player-map-body .player-turns-round {
+  font-size: 13px;
+  padding: 5px 11px;
+  border-color: #657c56;
+  background: #1d2818;
+  color: #cde69f;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-map-body .player-turns-list {
+  padding: 12px;
+  gap: 10px;
+  overscroll-behavior: contain;
+}
+
+.player-map-body .pturn-card {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  border: 1.5px solid #5f6c57;
+  background: #161b14;
+}
+
+.player-map-body .pturn-card.is-current {
+  border-color: #bad28b;
+  background: linear-gradient(135deg, rgba(186, 210, 139, 0.2), #182115);
+  box-shadow: 0 0 22px rgba(186, 210, 139, 0.16);
+}
+
+.player-map-body .pturn-card.is-next {
+  border-color: #b79c5c;
+  background: linear-gradient(135deg, rgba(211, 184, 120, 0.13), #181c14);
+}
+
+.player-map-body .pturn-card.is-enemy { border-color: #8f5c54; background: #1b1413; }
+.player-map-body .pturn-card.is-enemy.is-current {
+  border-color: #e69184;
+  background: linear-gradient(135deg, rgba(223, 141, 127, 0.22), #201514);
+}
+
+.player-map-body .pturn-main-row { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.player-map-body .pturn-avatar { width: 48px; height: 48px; border-width: 2.5px; font-size: 20px; }
+.player-map-body .pturn-top b { font-size: 16px; color: #f3f5ec; }
+
+.player-map-body .pturn-badge {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #232b20;
+  color: #c7d0be;
+  font-variant-numeric: tabular-nums;
+}
+
+.player-map-body .pturn-badge.now { background: #bad28b; color: #141c10; }
+.player-map-body .pturn-badge.next { background: #2f2816; border-color: #c5a864; color: #f7df9d; }
+
+.player-map-body .pturn-hp-row { gap: 8px; }
+.player-map-body .pturn-hp-track { height: 8px; background: #262f22; }
+.player-map-body .pturn-hp-val { font: 600 13px var(--mono); color: #dce5cc; font-variant-numeric: tabular-nums; }
+
+.player-map-body .pturn-ac-pill {
+  padding: 2px 8px;
+  border-color: #5b8ea6;
+  background: #14242d;
+  color: #ccebf9;
+  font: 700 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.player-map-body .pturn-fx-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.player-map-body .pturn-fx-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid #968049;
+  background: #242014;
+  color: #f4e6ba;
+  font: 600 11.5px var(--mono);
+}
+
+.player-map-body .pturn-enemy-sub { font-size: 13px; color: #d6a9a2; }
+
+/* Economía del turno integrada dentro de la tarjeta AHORA */
+.pturn-econ-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding-top: 9px;
+  border-top: 1px solid #4a5943;
+}
+
+.pturn-econ-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 8px;
+  border: 1.5px solid #5c6855;
+  background: #151b13;
+  font: 700 12px var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pturn-econ-pill i { font-style: normal; font-size: 12px; flex-shrink: 0; }
+.pturn-econ-pill.econ-act { border-color: #63994d; background: #1b2b15; color: #d2f0a8; }
+.pturn-econ-pill.econ-bon { border-color: #c97d36; background: #2c1d10; color: #ffd09b; }
+.pturn-econ-pill.econ-rea { border-color: #8e6bc2; background: #231930; color: #e2ceff; }
+.pturn-econ-pill.econ-mov { border-color: #5592ad; background: #13242c; color: #bbe6f7; }
+
+.pturn-econ-pill.is-spent {
+  border-style: dashed;
+  border-color: #5c6855;
+  background: #141812;
+  color: #a9b4a0;
+  text-decoration: line-through;
+}
+
+.player-map-body .player-turns-foot {
+  padding: 11px 14px;
+  border-top: 1px solid #4d5846;
+  background: #141912;
+  color: #c4ceb9;
+  font-size: 12.5px;
+}
