@@ -4,6 +4,7 @@ import { getAbilityMod, getSkillBonus } from '../../domain/combat/combatant-stat
 import { canAddOffhandMod, hasDualWielder, hasMellarAccess, hasSharpshooter } from '../../domain/combat/combatant-features.js';
 import { getConditionMeta } from '../../domain/combat/condition-rules.js';
 import { formatWeaponRangeLabel, getWeaponRangeSpec, stripPositiveDamageMod } from '../../domain/combat/attack-rules.js';
+import { isWeaponMasteryActive } from '../../domain/combat/session-loadout.js';
 import { canCastInCurrentForm, getSpellMeta, spellActionType } from '../../domain/combat/spell-rules.js';
 import { isWeaponEquipped } from './inventory-store.js';
 import { buildBonusMoves, buildReactionMoves } from './turn-bonus-builder.js';
@@ -80,7 +81,7 @@ export function buildTurnMoveCatalog(c, res, selectedTarget = null) {
       rangeBadge: rh.badge,
       costLabel: res.maxAttacks > 1 ? `Acción (${res.attacksRemaining}/${res.maxAttacks})` : '1 Acción',
       preview: `d20 ${signed(w.attack)} · ${w.damage}`,
-      desc: `${rh.text}${w.mastery ? ` · ★ ${w.mastery}` : ''}`,
+      desc: `${rh.text}${isWeaponMasteryActive(c, w) ? ` · ★ ${w.mastery}` : ''}`,
       available: canAttack
     };
   });

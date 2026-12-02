@@ -12,6 +12,7 @@ import { advanceToTurn, inspectCombatant, restoreTurnResources } from '../../app
 import { openCharacterSheetDialog } from '../renderers/sheet-init-renderer.js';
 import { $ } from '../shared/dom.js';
 import { buildActorVitalsBlock, buildDiceStrip } from './dm-map-actor-vitals.js';
+import { renderBasicMapActorPanel } from './dm-map-basic-panel.js';
 import { renderHudActionChips } from './dm-map-combat-chips.js';
 
 export function clearMapTargeting() {
@@ -84,14 +85,23 @@ export function renderMapCombatHud() {
   if (!c) { root.replaceChildren(); return; }
 
   const viewingActive = isViewingActiveTurn();
+  const inspectStrip = !viewingActive ? buildInspectStrip(state, c) : null;
+  const head = buildActorHead(c, state, viewingActive);
+  const vitals = buildActorVitalsBlock(c, state);
+
+  if (!state.map?.combatAssistMode) {
+    renderBasicMapActorPanel(root, { c, state, viewingActive, head, vitals, inspectStrip });
+    return;
+  }
+
   const mc = uiState.mapCombat;
   const ts = c.turnState || { action: true, bonus: true, reaction: true, freeObject: true };
   const atkLeft = c.turnAttacksRemaining ?? 1;
   const actionAvail = ts.action || (c.attackSequenceOpen && atkLeft > 0);
   root.replaceChildren();
 
-  if (!viewingActive) root.append(buildInspectStrip(state, c));
-  root.append(buildActorHead(c, state, viewingActive), buildActorVitalsBlock(c, state));
+  if (inspectStrip) root.append(inspectStrip);
+  root.append(head, vitals);
 
   const gems = document.createElement('div');
   gems.className = 'left-gems-grid';

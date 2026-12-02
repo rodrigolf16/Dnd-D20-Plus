@@ -31,9 +31,16 @@ export function wirePlayerShellEvents({ onSelectPicker, onSwitchTab, onRenderApp
 
   $$('.res-chip').forEach(btn => btn.addEventListener('click', () => {
     const c = getSelectedCharacter();
-    if (!c || isLiveConnected()) return;
-    const loc = getLocalTracker(c);
+    if (!c) return;
     const k = btn.dataset.res;
+    if (isLiveConnected()) {
+      const res = getTurnResources(c);
+      const cur = k === 'action' ? (res.action || (res.attackSequenceOpen && res.attacksRemaining > 0)) : Boolean(res[k]);
+      pwaState.liveClient?.sendResourceToggle(c.id, k, !cur);
+      showToast(!cur ? '✓ Recurso restaurado' : '✓ Recurso marcado como usado', '#playerToast', 1600);
+      return;
+    }
+    const loc = getLocalTracker(c);
     loc[k] = !loc[k];
     if (k === 'action') loc.attacksRemaining = loc.action ? loc.maxAttacks : 0;
     if (k === 'movement') loc.movementMeters = loc.movement ? (Number(c.speed) || 9) : 0;
@@ -48,11 +55,6 @@ export function wirePlayerShellEvents({ onSelectPicker, onSwitchTab, onRenderApp
     pwaState.selectedMove = null;
     onRenderApp();
     showToast('Recursos restaurados para un nuevo turno', '#playerToast', 2600);
-  });
-
-  $('#togglePlanAheadBtn')?.addEventListener('click', () => {
-    pwaState.planAhead = !pwaState.planAhead;
-    onRenderApp();
   });
 
   $$('.filter-chip').forEach(btn => btn.addEventListener('click', () => {

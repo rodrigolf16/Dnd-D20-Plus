@@ -5,7 +5,7 @@ export const SHELL_HEADER_HTML = `
     <header class="top-bar">
       <button type="button" class="char-switcher" id="switchCharBtn" aria-label="Cambiar personaje">
         <div class="mini-avatar" id="topAvatarBox">
-          <img id="topAvatarImg" width="38" height="38" alt="" hidden>
+          <img id="topAvatarImg" width="36" height="36" alt="" hidden>
           <span id="topAvatarFallback" aria-hidden="true">K</span>
         </div>
         <div class="char-id">
@@ -27,16 +27,15 @@ export const SHELL_HEADER_HTML = `
       <small id="turnBannerSub" hidden></small>
     </div>
 
+    <!-- ALERTA EN VIVO: TIRADA DE SALVACIÓN PEDIDA POR EL DM -->
+    <section class="mob-save-alert" id="mobileSaveAlert" role="status" aria-live="assertive" hidden></section>
+
     <!-- RESUMEN VITAL COMPACTO + RECURSOS DEL TURNO -->
     <section class="vitals-panel" aria-label="Vida y recursos del turno">
-      <div class="vitals-compact-row">
-        <div class="hp-pill">
-          <div class="hp-pill-top">
-            <span>VIDA (PG)</span>
-            <b id="pHpText">53 <small>/ 63</small></b>
-          </div>
-          <div class="hp-track"><div class="hp-fill" id="pHpBar" style="width: 84%"></div></div>
-        </div>
+      <div class="hp-inline-bar">
+        <span class="hp-inline-lbl">PG</span>
+        <div class="hp-track"><div class="hp-fill" id="pHpBar" style="width: 84%"></div></div>
+        <b id="pHpText">53 <small>/ 63</small></b>
       </div>
 
       <div class="status-pills" id="pConditionPills" hidden></div>

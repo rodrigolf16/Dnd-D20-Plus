@@ -102,5 +102,5 @@ export function renderUpcomingTurns(st, sources) {
 
   const lights = collectRealLightSources(st);
   const ordered = [...visibleCombatants.slice(startIdx), ...visibleCombatants.slice(0, startIdx)];
-  ordered.forEach((c, idx) => list.append(buildTurnCard(c, idx, st, ordered, lights)));
+  ordered.forEach((c, idx) => list.append(buildTurnCard(c, idx, st, ordered, lights, sources)));
 }

@@ -73,6 +73,13 @@ export function hydrateCombatant(c) {
   if (!Array.isArray(c.customActions)) c.customActions = [];
   if (!Array.isArray(c.conditions)) c.conditions = [];
   if (Array.isArray(c.weapons)) c.weapons = c.weapons.map(enrichWeaponWithPhb2024);
+  if (c.spells && Array.isArray(c.spells.names) && !Array.isArray(c.spells.availableNames)) {
+    c.spells.availableNames = [...c.spells.names];
+  }
+  if (!Array.isArray(c.availableMasteries)) {
+    const fromW = (c.weapons || []).map(w => w?.mastery).filter(Boolean);
+    c.availableMasteries = [...new Set([...(c.masteries || []), ...fromW])];
+  }
   if (c.tempHp === undefined) c.tempHp = 0;
   if (!c.deathSaves) c.deathSaves = { successes: 0, failures: 0, stable: false };
   if (c.exhaustion === undefined) c.exhaustion = 0;

@@ -110,11 +110,15 @@ export function toggleFreeObjectInteraction(c = viewed()) {
   saveState('all');
 }
 
-export function resolveStandardAction(act, onOpenHideModal) {
+export function resolveStandardAction(act, onOpenActionModal) {
   const c = viewed();
   if (!c.turnState.action) { emitToast('Ya gastó su Acción este turno'); return; }
   if (act.id === 'std-hide') {
-    onOpenHideModal({ name: 'Esconderse (Hide)', kind: 'action', isHide: true });
+    onOpenActionModal({ name: 'Esconderse (Sigilo)', kind: 'action', isHide: true });
+    return;
+  }
+  if (['std-search', 'std-study', 'std-influence'].includes(act.id)) {
+    onOpenActionModal({ name: act.name, kind: 'action', standardDiceId: act.id, customDesc: act.short });
     return;
   }
   c.turnState.action = false;

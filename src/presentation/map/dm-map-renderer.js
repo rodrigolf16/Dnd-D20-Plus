@@ -49,6 +49,8 @@ function syncToolbarControls(m) {
   if ($('#mapDmDungeonToggle')) $('#mapDmDungeonToggle').checked = dungeonOn;
   const dBtn = $('#mapDungeonVisionBtn');
   if (dBtn) { dBtn.classList.toggle('tool-active', dungeonOn); dBtn.setAttribute('aria-pressed', String(dungeonOn)); }
+  const limBtn = $('#mapLimitMoveBtn');
+  if (limBtn) { limBtn.classList.toggle('tool-active', !!m.limitMovement); limBtn.setAttribute('aria-pressed', String(!!m.limitMovement)); }
   $('#mapShowVisionRingsToggle').checked = m.showVisionRings !== false;
   if ($('#mapShowEnemyVisionToggle')) $('#mapShowEnemyVisionToggle').checked = m.showEnemyVisionRings !== false;
   if (!m.bgImage && uiState.mapTool === 'edit-bg') uiState.mapTool = 'pan';

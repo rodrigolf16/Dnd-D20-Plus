@@ -142,6 +142,24 @@ export function configureSpecialActionDialog(c, cfg) {
     $('#resolveAction').innerHTML = 'Registrar conjuro <span>✓</span>';
     return;
   }
+  if (cfg.standardDiceId) {
+    const map = {
+      'std-search': { lbl: 'BUSCAR · PERCEPCIÓN / SAB', bonus: getSkillBonus(c, 'Percepción') ?? getAbilityMod(c, 'Sab') },
+      'std-study': { lbl: 'ESTUDIAR · INVESTIGACIÓN / INT', bonus: getSkillBonus(c, 'Investigación') ?? getAbilityMod(c, 'Int') },
+      'std-influence': { lbl: 'INFLUIR · PERSUASIÓN / CAR', bonus: getSkillBonus(c, 'Persuasión') ?? getAbilityMod(c, 'Car') }
+    };
+    const ck = map[cfg.standardDiceId];
+    if (ck) {
+      $('#dialogKicker').textContent = `ACCIÓN · ${name.toUpperCase()}`;
+      $('#dialogDesc').textContent = customDesc || '';
+      $('#physicalActionCards').hidden = false; $('#physicalAttackCard').hidden = false;
+      $('#n20AttackLabel').textContent = ck.lbl; $('#n20AttackFormula').textContent = `1d20${signed(ck.bonus)}`;
+      $('#n20AttackQty').textContent = '1 dado físico'; $('#n20AttackSub').textContent = `1 × d20 (${signed(ck.bonus)})`;
+      $('#physicalAtkInputLabel').textContent = 'Anotá el d20 físico natural (1–20):';
+      $('#resolveAction').innerHTML = `Registrar ${name} <span>✓</span>`;
+      return;
+    }
+  }
   $('#dialogKicker').textContent = kind === 'bonus' ? 'ACCIÓN ADICIONAL' : kind === 'reaction' ? 'REACCIÓN' : 'ACCIÓN';
   $('#dialogDesc').textContent = customDesc || featureDescription(name, c);
   if (customDice) {

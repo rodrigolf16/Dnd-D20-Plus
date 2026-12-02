@@ -1,7 +1,7 @@
 import { formatMeters } from '../../domain/shared/formatters.js';
 import { computeGridDistanceMeters } from '../../domain/map/distance-tactics.js';
 import { isBlockedByWalls } from '../../domain/map/map-walls.js';
-import { byId, emitToast, getState } from '../../application/store/encounter-store.js';
+import { broadcastStateNow, broadcastStateThrottled, byId, emitToast, getState } from '../../application/store/encounter-store.js';
 import { $ } from '../shared/dom.js';
 import { openPinInteractionMenu } from './dm-map-pin-interact.js';
 import { calcGridDistanceMeters, clientToStageCoords } from './dm-map-viewport.js';
@@ -116,13 +116,27 @@ function updatePickArrow(actor, clientX, clientY, targetEl) {
   const wallTag = blocked ? ' · 🧱' : '';
   const nameTag = hoveredTarget ? ` · ${hoveredTarget.name}` : '';
   lbl.textContent = `${formatMeters(distM ?? 0)} m${nameTag}${wallTag}`;
+
+  state.livePreview = {
+    actorId: actor.id,
+    actorName: actor.name,
+    targetId: hoveredTarget?.id || '',
+    targetName: hoveredTarget?.name || '',
+    toX: Math.round(x2),
+    toY: Math.round(y2),
+    tone,
+    title: 'Apuntando',
+    kind: 'aim',
+    source: 'dm'
+  };
+  broadcastStateThrottled();
 }
 
 export function isPinInteractionPickActive() {
   return Boolean(pendingActorId);
 }
 
-export function cancelPinInteractionPick() {
+export function cancelPinInteractionPick(keepPreview = false) {
   pendingActorId = null;
   hideArrowOverlay();
   $('#mapViewport')?.classList.remove('pin-pick-mode');
@@ -130,6 +144,11 @@ export function cancelPinInteractionPick() {
   const badge = $('#mapDragDistance');
   if (badge) badge.hidden = true;
   if (pickCleanup) { pickCleanup(); pickCleanup = null; }
+  const state = getState();
+  if (!keepPreview && state?.livePreview?.kind === 'aim') {
+    state.livePreview = null;
+    broadcastStateNow();
+  }
 }
 
 export function startPinInteractionPick(actor) {
@@ -160,10 +179,22 @@ export function startPinInteractionPick(actor) {
 
 export function handlePinPickTargetClick(target, clientX, clientY) {
   const actor = pendingActorId ? byId(pendingActorId) : null;
-  cancelPinInteractionPick();
+  cancelPinInteractionPick(Boolean(actor && target && actor.id !== target.id));
   if (!actor || !target || actor.id === target.id) {
     emitToast('Selección de objetivo cancelada');
     return;
   }
+  const state = getState();
+  state.livePreview = {
+    actorId: actor.id,
+    actorName: actor.name,
+    targetId: target.id,
+    targetName: target.name,
+    tone: target.type === actor.type ? 'ally' : 'enemy',
+    title: 'Objetivo',
+    kind: 'aim',
+    source: 'dm'
+  };
+  broadcastStateNow();
   openPinInteractionMenu(actor, target, { clientX, clientY });
 }

@@ -1,7 +1,6 @@
 import { MASTERY_DESCRIPTIONS } from '../../data/rules/actions.js';
 import { formatMeters, normalizeText, signed } from '../../domain/shared/formatters.js';
 import { analyzeDiceExpressions } from '../../domain/dice/dice-analyzer.js';
-import { getAbilityMod, getSkillBonus } from '../../domain/combat/combatant-stats.js';
 import {
   canAddOffhandMod,
   getFrenzyDiceCount,
@@ -14,11 +13,13 @@ import {
   isSneakEligibleWeapon
 } from '../../domain/combat/combatant-features.js';
 import { stripPositiveDamageMod } from '../../domain/combat/attack-rules.js';
+import { isWeaponMasteryActive } from '../../domain/combat/session-loadout.js';
 import { getSpellcastingMod, getSpellMeta } from '../../domain/combat/spell-rules.js';
 import { $, $$ } from '../shared/dom.js';
 import { isLiveConnected, pwaState, renderDicePills } from './pwa-state.js';
 import { buildMobile3dRollButtons, buildSimple3dRollButton } from './mobile-dice-sender.js';
 import { renderClassModsForAttack } from './turn-class-mods-renderer.js';
+import { renderSpecialMoveDice } from './move-dice-resolver.js';
 
 function buildAttackDiceView(c, move, diceRoot, dice3dSlot) {
   const w = move.weapon;
@@ -95,7 +96,6 @@ export function renderActiveMovePanel(c, onRerender) {
   choices.hidden = true;
 
   $('#activeMoveCostBadge').textContent = move.costLabel || 'Acción';
-  $('#activeMoveKicker').textContent = move.kind === 'attack' ? 'ATAQUE CON ARMA' : move.kind === 'spell' ? 'CONJURO' : 'ACCIÓN ELEGIDA';
   $('#activeMoveTitle').textContent = `${move.icon || '✦'} ${move.title}`;
   $('#activeMoveDesc').textContent = move.desc || '';
 
@@ -144,25 +144,11 @@ export function renderActiveMovePanel(c, onRerender) {
     }
     if (steps.children.length) diceRoot.append(steps);
     if (row3d.children.length && dice3dSlot) dice3dSlot.append(row3d);
-  } else if (move.kind === 'potion') {
-    const info = analyzeDiceExpressions(['2d4+2']);
-    const box = document.createElement('div');
-    box.className = 'dice-box heal';
-    box.innerHTML = `<span class="dice-box-label">DADOS DE CURACIÓN</span><div class="dice-formula-big">${info.formula}</div><div class="dice-pills-row"></div><span class="dice-box-sub">Tirá 2×d4 + 2 y cantale el total al DM</span>`;
-    box.querySelector('.dice-pills-row').append(renderDicePills(info.diceList, info.flatBonus));
-    diceRoot.append(box);
-    if (dice3dSlot) dice3dSlot.append(buildSimple3dRollButton({ c, label: `${c.name} · Poción de curación`, rollKind: 'heal', diceList: info.diceList, modifier: info.flatBonus, theme: 'emerald', btnText: '✚ Tirar poción en TV' }));
-    summaryMeta.diceSummary = '2d4+2 curación';
-  } else if (move.standardId === 'std-hide') {
-    const stealth = getSkillBonus(c, 'Sigilo') ?? getAbilityMod(c, 'Des');
-    diceRoot.append(addSimpleBox('atk', 'PRUEBA DE SIGILO (CD 15)', `1×d20 ${signed(stealth)}`, 'Tirá 1×d20 físico y cantale el número al DM'));
-    if (dice3dSlot) dice3dSlot.append(buildSimple3dRollButton({ c, label: `${c.name} · Sigilo`, rollKind: 'check', diceList: [{ sides: 20, count: 1 }], modifier: Number(stealth) || 0, theme: 'arcane', btnText: '🎲 Tirar Sigilo en TV' }));
-    summaryMeta.diceSummary = `1×d20 ${signed(stealth)} (CD 15)`;
   } else if (move.kind === 'movement') {
     diceRoot.append(addSimpleBox('neutral', 'DESPLAZAMIENTO', `${formatMeters(move.distanceMeters, true)} m`, 'Indicale al DM hacia dónde movés tu ficha en el mapa.'));
     summaryMeta.diceSummary = `${formatMeters(move.distanceMeters, true)} m`;
   } else {
-    diceRoot.append(addSimpleBox('neutral', 'SIN TIRADA DE DADOS', move.preview || 'Efecto directo', 'Confirmá para avisar al DM y seguir tu turno.'));
+    summaryMeta = renderSpecialMoveDice({ c, move, diceRoot, dice3dSlot });
   }
 
   const live = isLiveConnected();
@@ -171,19 +157,16 @@ export function renderActiveMovePanel(c, onRerender) {
   if (dice3dPanel) {
     dice3dPanel.hidden = !dice3dSlot || dice3dSlot.children.length === 0;
     const kicker = $('#dice3dKicker');
-    if (kicker) kicker.textContent = live ? '🎲 DADOS VIRTUALES (SALEN EN EL TV CON SONIDO)' : '🎲 DADOS VIRTUALES 3D';
+    if (kicker) kicker.textContent = live ? '🎲 Tirar en TV' : '🎲 Dados 3D';
   }
 
   const noteEl = $('#activeMoveNote');
-  const mDesc = isAttack && move.weapon.mastery ? MASTERY_DESCRIPTIONS[normalizeText(move.weapon.mastery)] : '';
+  const mDesc = isAttack && isWeaponMasteryActive(c, move.weapon) ? MASTERY_DESCRIPTIONS[normalizeText(move.weapon.mastery)] : '';
   noteEl.hidden = !mDesc;
   if (mDesc) noteEl.textContent = mDesc;
-  $('#activeMoveWaitingBox').hidden = !pwaState.waitingForDm;
   const sendBtn = $('#sendMoveBtn');
   sendBtn.disabled = blockedByWait;
-  sendBtn.textContent = blockedByWait
-    ? '⏳ Planeando (disponible en tu turno)'
-    : pwaState.waitingForDm ? '↻ Reenviar aviso al DM' : (live ? '📤 Enviar acción al DM' : '✓ Marcar acción realizada');
-  $('#continueTurnBtn').hidden = !pwaState.waitingForDm;
+  const verb = move.kind === 'attack' ? '✓ Usar ataque' : move.kind === 'spell' ? '✓ Lanzar conjuro' : move.kind === 'movement' ? '✓ Desplazarme' : '✓ Usar acción';
+  sendBtn.textContent = blockedByWait ? '⏳ Disponible en tu turno' : verb;
   return summaryMeta;
 }

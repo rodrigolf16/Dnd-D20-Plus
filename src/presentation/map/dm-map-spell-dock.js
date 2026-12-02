@@ -7,6 +7,7 @@ import { evaluateSpellTactics } from '../../domain/map/distance-tactics.js';
 import { notify, postVttMessage } from '../../application/store/encounter-store.js';
 import { resolveSpellAction, resolveUnarmedAction } from '../../application/use-cases/action-resolver.js';
 import { useCounter } from '../../application/use-cases/class-actions.js';
+import { requestSavingThrow } from '../../application/use-cases/save-prompt-actions.js';
 import { rollDice3D } from '../dice3d/dice-tray-overlay.js';
 import { clearMapTargeting } from './dm-map-combat-bar.js';
 
@@ -84,7 +85,18 @@ export function renderSpellAndUnarmedDock({ dock, badges, addBadge, actor, targe
       const ok = resolveSpellAction({ c: actor, name: mc.spellName, target, slotKey: slotSel.value, d20Raw: d20Inp.value.trim(), valRaw: valInp.value.trim() });
       if (ok) { clearMapTargeting(); notify('all'); }
     });
-    resolveRow.append(slotSel, formulaEl, d20Inp, valInp, roll3dBtn, castBtn);
+    resolveRow.append(slotSel, formulaEl, d20Inp, valInp, roll3dBtn);
+    if (spellMeta.save && target) {
+      const saveBtn = document.createElement('button');
+      saveBtn.type = 'button';
+      saveBtn.className = 'outline-btn';
+      saveBtn.textContent = `🛡 Pedir salv. ${spellMeta.save}`;
+      saveBtn.addEventListener('click', () => {
+        requestSavingThrow({ target, ability: spellMeta.save, dc: actor.spells?.saveDc || 13, sourceName: `${mc.spellName} (${actor.name})` });
+      });
+      resolveRow.append(saveBtn);
+    }
+    resolveRow.append(castBtn);
     dock.append(resolveRow);
     return;
   }
@@ -107,6 +119,14 @@ export function renderSpellAndUnarmedDock({ dock, badges, addBadge, actor, targe
       clearMapTargeting();
       notify('all');
     });
+    if ((mc.unarmedMode === 'grapple' || mc.unarmedMode === 'shove') && target) {
+      const svBtn = document.createElement('button');
+      svBtn.type = 'button'; svBtn.className = 'outline-btn'; svBtn.textContent = '🛡 Pedir salv. FUE/DES';
+      svBtn.addEventListener('click', () => {
+        requestSavingThrow({ target, ability: 'Des', dc: getUnarmedSaveDc(actor), sourceName: `${mc.unarmedMode === 'grapple' ? 'Agarre' : 'Empujón'} (${actor.name})` });
+      });
+      resolveRow.append(svBtn);
+    }
     resolveRow.append(applyBtn);
     dock.append(resolveRow);
   }

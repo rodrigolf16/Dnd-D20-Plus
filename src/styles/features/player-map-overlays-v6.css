@@ -100,7 +100,7 @@
 .player-live-callout {
   position: absolute;
   left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom));
+  bottom: max(72px, calc(env(safe-area-inset-bottom) + 64px));
   transform: translateX(-50%);
   z-index: 44;
   padding: 9px 18px;

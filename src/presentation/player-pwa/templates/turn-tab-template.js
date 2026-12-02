@@ -4,25 +4,20 @@ export const TURN_TAB_HTML = `
         <section class="waiting-turn-card" id="waitingTurnCard" aria-live="polite" hidden>
           <div class="waiting-turn-head">
             <span class="turn-banner-badge" id="waitingRoundBadge">RONDA 1</span>
+            <b id="waitingTurnTitle">Esperando tu turno</b>
             <span class="guide-tag" id="waitingQueueBadge">En espera</span>
           </div>
-          <h2 id="waitingTurnTitle">Esperando tu turno</h2>
-          <p id="waitingTurnDesc"></p>
           <div class="waiting-queue-strip" id="waitingQueueStrip"></div>
-          <div class="waiting-actions-row">
-            <button type="button" class="btn-outline" id="togglePlanAheadBtn">👁 Planear mi próximo turno</button>
-          </div>
         </section>
 
         <div class="mobile-targets-strip" id="mobileTargetsStrip" hidden></div>
 
         <section class="active-move-panel" id="activeMovePanel" hidden>
           <div class="active-move-top">
-            <button type="button" class="back-move-btn" id="backToChoicesBtn">← Cambiar acción</button>
+            <button type="button" class="back-move-btn" id="backToChoicesBtn">← Volver</button>
             <span class="mini-tag mastery" id="activeMoveCostBadge">1 Acción</span>
           </div>
           <div class="active-move-head">
-            <span class="kicker" id="activeMoveKicker">ACCIÓN ELEGIDA</span>
             <h2 id="activeMoveTitle">Atacar con arma</h2>
             <p id="activeMoveDesc"></p>
           </div>
@@ -42,42 +37,30 @@ export const TURN_TAB_HTML = `
           <div class="active-move-dice" id="activeMoveDiceBox"></div>
           <div class="mastery-note" id="activeMoveNote" hidden></div>
 
-          <div class="waiting-dm-box" id="activeMoveWaitingBox" aria-live="polite" hidden>
-            <span class="waiting-dot" aria-hidden="true"></span>
-            <div>
-              <b>Avisado al DM</b>
-              <small>Tirá estos dados físicos en la mesa y cantale el resultado. Cuando lo cargue vas a ver cómo seguir.</small>
-            </div>
-          </div>
-
           <div class="active-move-actions">
-            <button type="button" class="btn-primary move-confirm-btn" id="sendMoveBtn">📤 Enviar acción al DM</button>
-            <button type="button" class="btn-outline" id="continueTurnBtn" hidden>Elegir otra acción</button>
+            <button type="button" class="btn-primary move-confirm-btn" id="sendMoveBtn">✓ Usar acción</button>
           </div>
 
           <div class="dice3d-panel" id="dice3dPanel" hidden>
-            <span class="kicker" id="dice3dKicker">🎲 DADOS VIRTUALES (SE VEN EN EL TV CON SONIDO)</span>
+            <span class="kicker" id="dice3dKicker">🎲 Tirar en TV</span>
             <div id="dice3dSlot"></div>
           </div>
         </section>
 
         <div class="turn-choices-panel" id="turnChoicesPanel">
-          <div class="planning-mode-banner" id="planningModeBanner" hidden>
-            <b>🧭 Planeando tu próximo turno</b>
-            <small>Mirá qué podés hacer y tocá cualquier acción para ver tus dados. Tus Reacciones siguen activas ahora.</small>
-          </div>
+          <div class="turn-type-filters" id="turnTypeFilters" role="group" aria-label="Filtrar acciones por tipo"></div>
 
           <div class="turn-done-callout" id="turnDoneCallout" hidden>
-            <b>✓ Acciones principales listas</b>
-            <p>Ya usaste tu acción, adicional y movimiento. Tocá <b>Fin de turno</b> abajo cuando termines.</p>
+            <b>✓ Turno completo</b>
+            <p>Ya usaste tus acciones principales. Tocá <b>Fin de turno</b> abajo cuando quieras pasar.</p>
           </div>
 
           <div id="weaponChoicesWrap">
             <div class="block-head">
-              <h2>⚔ Atacar (En mano)</h2>
+              <h2>⚔ Atacar</h2>
               <div class="block-head-right">
                 <span class="block-hint" id="attackBlockHint">1 Acción</span>
-                <button type="button" class="mini-swap-btn" id="quickSwapWeaponBtn" aria-expanded="false" aria-controls="quickWeaponSwapPanel">🔄 Cambiar arma</button>
+                <button type="button" class="mini-swap-btn" id="quickSwapWeaponBtn" aria-expanded="false" aria-controls="quickWeaponSwapPanel">🔄 Arma</button>
               </div>
             </div>
             <div class="quick-swap-panel" id="quickWeaponSwapPanel" hidden>
@@ -100,7 +83,7 @@ export const TURN_TAB_HTML = `
 
           <div id="turnSpellsWrap" hidden>
             <div class="block-head">
-              <h2>✧ Lanzar conjuro</h2>
+              <h2>✧ Conjuros</h2>
               <span class="block-hint" id="turnSpellsHint">Máx. 1 espacio/turno</span>
             </div>
             <div class="choice-grid" id="turnSpellCards"></div>
@@ -108,7 +91,7 @@ export const TURN_TAB_HTML = `
 
           <div id="bonusChoicesWrap">
             <div class="block-head">
-              <h2>⚡ Acción adicional</h2>
+              <h2>⚡ Adicional</h2>
               <span class="block-hint">1 por turno</span>
             </div>
             <div class="choice-grid" id="bonusCards"></div>
@@ -117,7 +100,7 @@ export const TURN_TAB_HTML = `
           <div id="stdChoicesWrap">
             <details class="std-details">
               <summary>
-                <span>📖 Otras acciones (Correr, Esquivar, Buscar, Estudiar, Sin armas…)</span>
+                <span>📖 Otras acciones (Correr, Esquivar, Buscar, Sin armas…)</span>
                 <i aria-hidden="true">▾</i>
               </summary>
               <div class="choice-grid std-stack" id="standardCards"></div>
@@ -127,7 +110,7 @@ export const TURN_TAB_HTML = `
           <div id="reactionChoicesWrap">
             <div class="block-head">
               <h2>🛡 Reacciones</h2>
-              <span class="block-hint">Listas dentro o fuera de tu turno</span>
+              <span class="block-hint">Dentro o fuera de turno</span>
             </div>
             <div class="choice-grid" id="reactionCards"></div>
           </div>
@@ -137,7 +120,6 @@ export const TURN_TAB_HTML = `
 
         <div class="end-turn-bar" id="endTurnBar">
           <button type="button" class="end-turn-btn" id="endTurnBtn">✓ Fin de turno</button>
-          <small id="endTurnHint">Avisa al DM y pasa al siguiente turno.</small>
         </div>
       </section>
 `;

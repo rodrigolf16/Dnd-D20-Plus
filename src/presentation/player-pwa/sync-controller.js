@@ -34,21 +34,6 @@ export function updateSyncBadges(info) {
   $('#connectRoomBtn').innerHTML = info.status === 'connected' ? 'Reconectar <span>⟳</span>' : 'Conectar <span>→</span>';
 }
 
-function getResourceSignature(payload, charId) {
-  const ch = payload?.characters?.find(x => x.id === charId);
-  if (!ch) return '';
-  return JSON.stringify([
-    payload.round,
-    payload.activeTurnId,
-    ch.turnState,
-    ch.turnAttacksRemaining,
-    ch.turnNickUsed,
-    ch.turnMovement,
-    ch.raging,
-    ch.markedTargetName
-  ]);
-}
-
 export function initPlayerSyncController({ onRenderApp, onRenderPicker }) {
   const client = new RondaLiveClient({
     getSelectedCharacter: () => {
@@ -64,19 +49,12 @@ export function initPlayerSyncController({ onRenderApp, onRenderPicker }) {
       if (getSelectedCharacter()) onRenderApp();
     },
     onSync: payload => {
-      const prevSig = getResourceSignature(pwaState.livePayload, pwaState.selectedCharId);
-      const nextSig = getResourceSignature(payload, pwaState.selectedCharId);
       pwaState.livePayload = payload;
       saveCachedSyncPayload(payload);
       const c = getSelectedCharacter();
       if (c) {
         if (c.raging) pwaState.classMods.rage = true;
         if (c.markedTargetName) pwaState.classMods.huntersMark = true;
-        if (pwaState.waitingForDm && prevSig && prevSig !== nextSig) {
-          pwaState.waitingForDm = false;
-          pwaState.selectedMove = null;
-          showToast('✓ Resultado anotado por el DM — elegí cómo seguir tu turno', '#playerToast', 3000);
-        }
         onRenderApp();
       } else {
         onRenderPicker();
@@ -109,7 +87,6 @@ export function initPlayerSyncController({ onRenderApp, onRenderPicker }) {
   $('#disconnectRoomBtn').addEventListener('click', () => {
     client.disconnect();
     pwaState.livePayload = null;
-    pwaState.waitingForDm = false;
     saveLastRoomCode('');
     showToast('Volviste al modo sin conexión', '#playerToast', 2800);
     onRenderApp();

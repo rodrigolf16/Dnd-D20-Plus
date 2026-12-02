@@ -12,6 +12,7 @@ import { rollDice3D } from '../dice3d/dice-tray-overlay.js';
 import { $ } from '../shared/dom.js';
 import { clearMapTargeting } from './dm-map-combat-bar.js';
 import { isMapTargetingActive } from './dm-map-range-overlay.js';
+import { renderBasicMovesDock } from './dm-map-basic-dock.js';
 import { renderSpellAndUnarmedDock } from './dm-map-spell-dock.js';
 
 function sortedTargetCandidates(actor, state) {
@@ -36,10 +37,17 @@ function updateDockVerdict(el, d20Raw, atkBonus, targetAc) {
 
 export function renderMapActionDock() {
   const dock = $('#mapActionDock');
+  const basicBar = $('#mapBasicMovesBar');
   if (!dock) return;
-  if (!isMapTargetingActive()) { dock.hidden = true; dock.replaceChildren(); return; }
-
   const state = getState();
+  if (!state.map?.combatAssistMode) {
+    dock.hidden = true;
+    dock.replaceChildren();
+    if (basicBar) renderBasicMovesDock(basicBar, state);
+    return;
+  }
+  if (basicBar) { basicBar.hidden = true; basicBar.replaceChildren(); }
+  if (!isMapTargetingActive()) { dock.hidden = true; dock.replaceChildren(); return; }
   const actor = activeTurnCombatant();
   const mc = uiState.mapCombat;
   if (!actor) { dock.hidden = true; return; }
@@ -47,16 +55,11 @@ export function renderMapActionDock() {
   const candidates = sortedTargetCandidates(actor, state);
   if (!mc.targetId || !byId(mc.targetId) || mc.targetId === actor.id) mc.targetId = candidates[0]?.t?.id || null;
   const target = mc.targetId ? byId(mc.targetId) : null;
-  dock.hidden = false;
-  dock.replaceChildren();
+  dock.hidden = false; dock.replaceChildren();
 
   const weapon = mc.weaponIdx !== null ? (actor.weapons || [])[mc.weaponIdx] : null;
   const spellMeta = mc.spellName ? getSpellMeta(mc.spellName) : null;
-  state.livePreview = {
-    actorId: actor.id, actorName: actor.name, targetId: target?.id || '', targetName: target?.name || '',
-    weaponName: weapon?.name || '', spellName: mc.spellName || '', title: weapon?.name || mc.spellName || 'Sin armas',
-    kind: weapon ? 'attack' : mc.spellName ? 'spell' : 'unarmed', source: 'dm'
-  };
+  state.livePreview = { actorId: actor.id, actorName: actor.name, targetId: target?.id || '', targetName: target?.name || '', weaponName: weapon?.name || '', spellName: mc.spellName || '', title: weapon?.name || mc.spellName || 'Sin armas', kind: weapon ? 'attack' : mc.spellName ? 'spell' : 'unarmed', source: 'dm' };
   broadcastStateNow();
 
   const head = document.createElement('div');

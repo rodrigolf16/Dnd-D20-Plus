@@ -1,9 +1,11 @@
 import { SPELL_META } from '../../data/rules/spells.js';
+import { SPELL_META_EXTRA } from '../../data/rules/spells-extra.js';
 import { getAbilityMod } from './combatant-stats.js';
 import { hasMoonCircleForms } from './combatant-features.js';
 
 export function getSpellMeta(name) {
-  return SPELL_META[String(name || '').toLowerCase()] || {
+  const key = String(name || '').toLowerCase();
+  return SPELL_META[key] || SPELL_META_EXTRA[key] || {
     level: 1,
     type: 'action',
     range: 18,

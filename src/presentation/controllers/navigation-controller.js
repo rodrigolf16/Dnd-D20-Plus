@@ -4,12 +4,13 @@ import {
   openDetachedView,
   openPlayerMapTab
 } from '../../infrastructure/extension/chrome-bridge.js';
-import { emitToast, notify, uiState } from '../../application/store/encounter-store.js';
+import { emitToast, getState, notify, saveState, uiState } from '../../application/store/encounter-store.js';
 import { buildInitiativeSummaryText } from '../../application/use-cases/combat-log.js';
 import { resetCombatRounds, toggleEncounterPause } from '../../application/use-cases/turn-flow.js';
 import { $, $$, closeDialog } from '../shared/dom.js';
 import { openTableHub } from './system-modals-controller.js';
 import { refreshOpenDetachedBadges } from './detached-view-controller.js';
+import { clearMapTargeting } from '../map/dm-map-combat-bar.js';
 
 export function setSidebarOpen(open) {
   const isOpen = !!open;
@@ -58,6 +59,21 @@ export function wireNavigationEvents(onEnterMap) {
     setSidebarOpen(false);
     setMainView('map', onEnterMap);
   });
+  $('#combatAssistToggle')?.addEventListener('change', e => {
+    const on = Boolean(e.target.checked);
+    const st = getState();
+    st.map.combatAssistMode = on;
+    if (!on) {
+      clearMapTargeting();
+      st.livePreview = null;
+      if (uiState.currentMainView !== 'map') setMainView('map', onEnterMap);
+    }
+    saveState('all');
+    emitToast(on
+      ? '⚔ Modo combate completo activado (ataques, conjuros y dados DM)'
+      : '🗺 Modo mapa básico activado (vida, efectos y espacios de conjuro)');
+  });
+
   $('#encounterNav')?.addEventListener('click', closeAnd(() => {
     setMainView('encounter', onEnterMap);
     window.scrollTo({ top: 0, behavior: 'smooth' });

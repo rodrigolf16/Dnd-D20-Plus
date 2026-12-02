@@ -53,8 +53,33 @@ export function mergeSyncedNivel20Character(combatants, incoming) {
       return enrichWeaponWithPhb2024(prev ? { ...prev, ...w, tags: prev.tags, mastery: prev.mastery, range: prev.range, ability: prev.ability } : w);
     });
   }
+  if (Array.isArray(incoming.availableMasteries) && incoming.availableMasteries.length) {
+    const prev = new Set((target.availableMasteries || []).map(normalizeKey));
+    target.availableMasteries = [...(target.availableMasteries || [])];
+    incoming.availableMasteries.forEach(m => {
+      if (!prev.has(normalizeKey(m))) { prev.add(normalizeKey(m)); target.availableMasteries.push(m); }
+    });
+    if (!Array.isArray(target.masteries) || !target.masteries.length) {
+      target.masteries = [...incoming.availableMasteries];
+    }
+  }
   if (incoming.spells) {
-    target.spells = { ...(target.spells || {}), ...incoming.spells };
+    const prevSpells = target.spells || {};
+    const prevAvail = Array.isArray(prevSpells.availableNames) ? prevSpells.availableNames : (prevSpells.names || []);
+    const incAvail = Array.isArray(incoming.spells.availableNames) ? incoming.spells.availableNames : (incoming.spells.names || []);
+    const seen = new Set();
+    const mergedAvail = [...prevAvail, ...incAvail].filter(n => {
+      const k = normalizeKey(n);
+      if (!k || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    target.spells = {
+      ...prevSpells,
+      ...incoming.spells,
+      names: prevSpells.names?.length ? prevSpells.names : (incoming.spells.names || mergedAvail),
+      ...(mergedAvail.length ? { availableNames: mergedAvail } : {})
+    };
   }
 
   hydrateCombatant(target);

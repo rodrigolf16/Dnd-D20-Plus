@@ -1,7 +1,7 @@
 import { limitedUseKeyFor } from '../../domain/combat/combatant-features.js';
 import { spellActionType } from '../../domain/combat/spell-rules.js';
 import { copyToClipboard } from '../../infrastructure/browser/clipboard.js';
-import { byId, emitToast, getState, uiState, viewed } from '../../application/store/encounter-store.js';
+import { broadcastStateNow, byId, emitToast, getState, uiState, viewed } from '../../application/store/encounter-store.js';
 import { resolveAttackAction } from '../../application/use-cases/attack-resolver.js';
 import {
   resolveCunningAction,
@@ -78,6 +78,26 @@ export function openActionModal(actionCfg) {
   if (isAttack) configureAttackDialog(c, actionCfg.attackMode, actionCfg.weaponName || '');
   else configureSpecialActionDialog(c, actionCfg);
 
+  const syncModalPreview = () => {
+    const tgt = byId($('#targetSelect')?.value);
+    if (!tgt || tgt.id === c.id) return;
+    const w = isAttack ? selectedWeapon() : null;
+    getState().livePreview = {
+      actorId: c.id,
+      actorName: c.name,
+      targetId: tgt.id,
+      targetName: tgt.name,
+      weaponName: w?.name || '',
+      spellName: actionCfg.kind === 'spell' ? actionCfg.name : '',
+      title: w?.name || actionCfg.name || 'Ataque',
+      tone: tgt.type === c.type ? 'ally' : 'enemy',
+      kind: isAttack ? 'attack' : actionCfg.kind,
+      source: 'dm'
+    };
+    broadcastStateNow();
+  };
+  if (isAttack || actionCfg.kind === 'spell') syncModalPreview();
+
   const focusSelector = !$('#physicalAttackCard').hidden
     ? '#physicalAtkInput'
     : (!$('#physicalDamageCard').hidden ? '#physicalDmgInput' : '#resolveAction');
@@ -89,8 +109,28 @@ export function wireActionModalEvents() {
   $('#weaponSelect').addEventListener('change', () => updatePhysicalActionCards());
   $('#targetSelect').addEventListener('change', () => {
     const v = $('#targetSelect').value;
-    if (v && v !== viewed().id) getState().currentTargetId = v;
+    const c = viewed();
+    const tgt = byId(v);
+    if (v && v !== c.id) getState().currentTargetId = v;
+    if (tgt && tgt.id !== c.id && uiState.currentAction) {
+      const act = uiState.currentAction;
+      const w = act.kind === 'attack' ? selectedWeapon() : null;
+      getState().livePreview = {
+        actorId: c.id, actorName: c.name, targetId: tgt.id, targetName: tgt.name,
+        weaponName: w?.name || '', spellName: act.kind === 'spell' ? act.name : '',
+        title: w?.name || act.name || 'Ataque', tone: tgt.type === c.type ? 'ally' : 'enemy',
+        kind: act.kind, source: 'dm'
+      };
+      broadcastStateNow();
+    }
     updatePhysicalActionCards();
+  });
+  $('#actionDialog')?.addEventListener('close', () => {
+    const st = getState();
+    if (st?.livePreview?.source === 'dm') {
+      st.livePreview = null;
+      broadcastStateNow();
+    }
   });
   $('#spellSlotSelect').addEventListener('change', () => updatePhysicalActionCards());
   $('#recklessAttack').addEventListener('change', e => {

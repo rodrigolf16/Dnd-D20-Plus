@@ -8,6 +8,7 @@ import { focusPlayerCameraAt } from '../../application/use-cases/tv-remote-actio
 import { $ } from '../shared/dom.js';
 import { openHpDialog } from '../controllers/combat-controls-controller.js';
 import { openAddEnemyDialog, openEditCombatantDialog } from '../controllers/combatant-modals-controller.js';
+import { openSavePromptMenuAt } from '../controllers/save-prompt-controller.js';
 import { openCharacterSheetDialog } from '../renderers/sheet-init-renderer.js';
 import { startPinInteractionPick } from './dm-map-pin-pick.js';
 import { fitMapToViewport, setMapTool } from './dm-map-viewport.js';
@@ -47,11 +48,13 @@ function addItem(root, closeMenu, { icon, label, danger = false, positive = fals
   root.append(btn);
 }
 
-export function buildTokenMenu(root, c, closeMenu) {
-  const tok = getState().map?.tokens?.[c.id];
+export function buildTokenMenu(root, c, closeMenu, coords = { clientX: 200, clientY: 160 }) {
+  const state = getState();
+  const tok = state.map?.tokens?.[c.id];
   if (!tok) return;
   const isEnemy = c.type === 'enemy';
   const isFallen = Boolean(c.defeated || (Number(c.hp) || 0) <= 0);
+  const combatAssist = Boolean(state.map?.combatAssistMode);
   const curLight = tok.light || 'none';
   const nextLight = LIGHT_CYCLE[(LIGHT_CYCLE.indexOf(curLight) + 1) % LIGHT_CYCLE.length];
   const item = opts => addItem(root, closeMenu, opts);
@@ -61,16 +64,24 @@ export function buildTokenMenu(root, c, closeMenu) {
     item({ icon: '✨', label: 'Revivir (1 PG)', positive: true, onClick: () => reviveCombatant(c, 1) });
     addDivider(root);
   }
-  item({ icon: '⚔', label: 'Atacar / Ayudar / Conjuro a…', positive: !isFallen, onClick: () => startPinInteractionPick(c) });
+  if (combatAssist) {
+    item({ icon: '⚔', label: 'Atacar / Ayudar / Conjuro a…', positive: !isFallen, onClick: () => startPinInteractionPick(c) });
+  }
   item({
-    icon: '🎯', label: 'Marcar como objetivo',
-    onClick: () => {
-      getState().currentTargetId = c.id;
-      uiState.mapCombat.targetId = c.id;
-      notify('map');
-      emitToast(`Objetivo marcado: ${c.name}`);
-    }
+    icon: '🛡', label: 'Pedir tirada de salvación…', positive: !combatAssist && !isFallen,
+    onClick: () => openSavePromptMenuAt(c, coords.clientX, coords.clientY)
   });
+  if (combatAssist) {
+    item({
+      icon: '🎯', label: 'Marcar como objetivo',
+      onClick: () => {
+        state.currentTargetId = c.id;
+        uiState.mapCombat.targetId = c.id;
+        notify('map');
+        emitToast(`Objetivo marcado: ${c.name}`);
+      }
+    });
+  }
   item({ icon: '⏭', label: 'Pasar turno aquí', onClick: () => advanceToTurn(c.id) });
   item({ icon: '♥', label: 'Ajustar vida (PG)', onClick: () => { inspectCombatant(c.id); openHpDialog(c.id); } });
   item({ icon: '✎', label: 'Editar stats y ficha', onClick: () => openEditCombatantDialog(c.id, { openStats: true }) });

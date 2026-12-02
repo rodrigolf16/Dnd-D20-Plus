@@ -1,0 +1,151 @@
+/* Modal de preparación de sesión (Maestrías y Conjuros) — DM */
+.dm-modal-session-prep {
+  width: min(620px, 94vw);
+  max-height: 86vh;
+}
+
+.prep-sub {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.prep-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.prep-counter {
+  font: 700 12.5px var(--mono);
+  font-variant-numeric: tabular-nums;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--green);
+  background: rgba(186, 210, 139, 0.14);
+  color: #e4f0ca;
+}
+
+.prep-counter.is-over {
+  border-color: var(--gold);
+  background: rgba(217, 190, 123, 0.16);
+  color: #f6dc96;
+}
+
+.prep-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.prep-search {
+  flex: 1 1 180px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.prep-level-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.prep-lvl-chip {
+  min-height: 32px;
+  padding: 4px 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prep-lvl-chip.active {
+  border-color: var(--green);
+  background: #23331b;
+  color: #e9f6cb;
+}
+
+.prep-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.prep-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.prep-row.is-checked {
+  border-color: rgba(186, 210, 139, 0.55);
+  background: #1a2316;
+}
+
+.prep-row input[type="checkbox"] {
+  margin-top: 3px;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+  flex-shrink: 0;
+}
+
+.prep-row-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.prep-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.prep-row-top b {
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.prep-tag {
+  font: 600 11px var(--mono);
+  color: var(--green);
+  background: #1e271a;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+
+.prep-row-body small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.prep-empty {
+  color: var(--muted);
+  font-size: 13px;
+  margin: 8px 0;
+}

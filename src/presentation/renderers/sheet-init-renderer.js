@@ -20,6 +20,7 @@ function buildSheetTabsData(c) {
   if (c.feats?.length) traits.push(['Dotes', ...c.feats.map(f => `${f} — ${featureDescription(f, c)}`)]);
 
   const combat = [];
+  if (c.masteries?.length) combat.push(['Maestrías activas (sesión)', ...c.masteries]);
   if (c.weapons?.length) combat.push(['Armas', ...c.weapons.map(w => `${w.name} (${w.attack != null ? signed(w.attack) : 'sin tirada'} · ${w.damage} ${w.type || ''}${w.mastery ? ` · ${w.mastery}` : ''})`)]);
   if (c.spells?.names?.length) {
     const slots = Object.entries(c.spells).filter(([k]) => /^level\d+Slots$/.test(k)).map(([k, v]) => `Nv.${k.replace('level', '').replace('Slots', '')}: ${v}`).join(', ');
@@ -76,6 +77,7 @@ export function openCharacterSheetDialog() {
     });
   }
   renderSheetTab('summary');
+  $('#openSessionPrepFromSheetBtn').hidden = c.type === 'enemy';
   $('#exportPortraitFromSheetBtn').hidden = !c.avatar;
   openDialog($('#sheetDialog'), { mode: 'drawer' });
 }

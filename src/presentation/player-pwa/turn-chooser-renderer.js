@@ -4,12 +4,13 @@ import { $ } from '../shared/dom.js';
 import { isLiveConnected, pwaState } from './pwa-state.js';
 import { buildTurnMoveCatalog } from './turn-move-builder.js';
 import { renderWeaponSwapList } from './inventory-tab-renderer.js';
+import { isSectionAllowedByFilter, renderTurnTypeFilters } from './turn-filters-renderer.js';
 
 function createMoveChoiceButton(move, onPick) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = `move-choice-card${move.available ? '' : ' spent'}${move.rangeBadge ? ` range-${move.rangeBadge}` : ''}`;
-  btn.innerHTML = `<span class="move-choice-ico" aria-hidden="true"></span><div class="move-choice-body"><b></b><small></small></div><div class="move-choice-right"><span class="move-preview"></span><i class="move-arrow" aria-hidden="true">→</i></div>`;
+  btn.innerHTML = `<span class="move-choice-ico" aria-hidden="true"></span><div class="move-choice-body"><b></b><small></small></div><span class="move-preview"></span>`;
   btn.querySelector('.move-choice-ico').textContent = move.icon || '✦';
   btn.querySelector('b').textContent = move.title;
   btn.querySelector('small').textContent = move.desc;
@@ -38,12 +39,12 @@ function buildNextTurnPreviewResources(c, res) {
   };
 }
 
-function renderWaitingTurnMode(c, res, payload) {
+function renderWaitingTurnMode(c, payload) {
   const card = $('#waitingTurnCard');
   const live = isLiveConnected();
   if (!card || !live || !payload?.activeTurnId || payload.activeTurnId === c.id) {
     if (card) card.hidden = true;
-    return { isWaiting: false, hidePlan: false };
+    return false;
   }
   card.hidden = false;
   const order = (payload.initiativeOrder || []).filter(x => !x.defeated);
@@ -51,12 +52,9 @@ function renderWaitingTurnMode(c, res, payload) {
   const myIdx = order.findIndex(x => x.id === c.id);
   const turnsAway = (activeIdx >= 0 && myIdx >= 0) ? ((myIdx - activeIdx + order.length) % order.length) : null;
 
-  $('#waitingRoundBadge').textContent = `RONDA ${payload.round || 1}`;
-  $('#waitingQueueBadge').textContent = turnsAway === 1 ? '¡Sos el siguiente!' : turnsAway ? `Faltan ${turnsAway} turnos` : 'En espera';
-  $('#waitingTurnTitle').textContent = `Actúa ahora: ${payload.activeTurnName || 'otro combatiente'}`;
-  $('#waitingTurnDesc').textContent = res.reaction
-    ? 'Todavía no es tu turno · Tu Reacción está lista y abajo podés ir planeando tu jugada.'
-    : 'Todavía no es tu turno · Abajo podés ir viendo qué vas a hacer cuando te toque.';
+  $('#waitingRoundBadge').textContent = `R${payload.round || 1}`;
+  $('#waitingQueueBadge').textContent = turnsAway === 1 ? '¡Seguís vos!' : turnsAway ? `En ${turnsAway} turnos` : 'Espera';
+  $('#waitingTurnTitle').textContent = `Actúa: ${payload.activeTurnName || 'otro'}`;
 
   const qStrip = $('#waitingQueueStrip');
   qStrip.replaceChildren();
@@ -67,23 +65,17 @@ function renderWaitingTurnMode(c, res, payload) {
     chip.textContent = entry.id === c.id ? `★ ${entry.name}` : entry.name;
     qStrip.append(chip);
   }
-  $('#togglePlanAheadBtn').textContent = pwaState.planAhead ? '🙈 Ocultar plan de turno' : '👁 Ver qué puedo hacer en mi turno';
-  return { isWaiting: true, hidePlan: !pwaState.planAhead };
+  return true;
 }
 
-function renderMobileTargetsStrip(c, hideStrip, onRerender) {
+function renderMobileTargetsStrip(c, onRerender) {
   const strip = $('#mobileTargetsStrip');
   if (!strip) return null;
   const targets = Array.isArray(c.visibleTargets) ? c.visibleTargets : [];
   strip.replaceChildren();
-  if (!targets.length || hideStrip) { strip.hidden = true; return null; }
+  if (!targets.length) { strip.hidden = true; return null; }
 
   strip.hidden = false;
-  const lbl = document.createElement('span');
-  lbl.className = 'targets-strip-lbl';
-  lbl.textContent = '🎯 Objetivo en rango:';
-  strip.append(lbl);
-
   const selected = targets.find(t => t.id === pwaState.selectedTargetId) || targets[0];
   pwaState.selectedTargetId = selected?.id || '';
 
@@ -91,8 +83,8 @@ function renderMobileTargetsStrip(c, hideStrip, onRerender) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = `mob-target-chip${t.id === selected?.id ? ' active' : ''}`;
-    const dist = t.distanceM != null ? `${formatMeters(t.distanceM, true)} m` : 'en mapa';
-    b.textContent = `${t.name} · ${dist}${t.lineBlocked ? ' 🧱' : ''}`;
+    const dist = t.distanceM != null ? `${formatMeters(t.distanceM, true)} m` : 'mapa';
+    b.textContent = `🎯 ${t.name} · ${dist}${t.lineBlocked ? ' 🧱' : ''}`;
     b.addEventListener('click', () => {
       pwaState.selectedTargetId = t.id;
       if (isLiveConnected()) {
@@ -111,22 +103,17 @@ function renderMobileTargetsStrip(c, hideStrip, onRerender) {
 
 export function renderTurnChooser(c, res, onPickMove, onRerenderApp) {
   const payload = pwaState.livePayload;
-  const { isWaiting, hidePlan } = renderWaitingTurnMode(c, res, payload);
+  const isWaiting = renderWaitingTurnMode(c, payload);
   const effectiveRes = isWaiting ? buildNextTurnPreviewResources(c, res) : res;
-  const selectedTarget = renderMobileTargetsStrip(c, hidePlan, () => renderTurnChooser(c, res, onPickMove, onRerenderApp));
-
+  const selectedTarget = renderMobileTargetsStrip(c, () => renderTurnChooser(c, res, onPickMove, onRerenderApp));
   const hasMellar = hasMellarAccess(c);
   const canAttack = effectiveRes.action || (effectiveRes.attackSequenceOpen && effectiveRes.attacksRemaining > 0);
-  const hasAnyMain = canAttack || (hasMellar && effectiveRes.baseAttackMade && !effectiveRes.nickUsed) || effectiveRes.bonus || effectiveRes.movement;
-  const allMainSpent = !isWaiting && !hasAnyMain;
+  const allMainSpent = !isWaiting && !(canAttack || (hasMellar && effectiveRes.baseAttackMade && !effectiveRes.nickUsed) || effectiveRes.bonus || effectiveRes.movement);
 
   $('#attackBlockHint').textContent = isWaiting
-    ? `Próximo turno (${effectiveRes.maxAttacks} ${effectiveRes.maxAttacks > 1 ? 'ataques' : 'ataque'})`
-    : (effectiveRes.maxAttacks > 1 ? `Quedan ${effectiveRes.attacksRemaining}/${effectiveRes.maxAttacks}` : '1 Acción');
-
-  const planBanner = $('#planningModeBanner');
-  if (planBanner) planBanner.hidden = !(isWaiting && !hidePlan);
-  $('#turnChoicesPanel')?.classList.toggle('is-planning', isWaiting && !hidePlan);
+    ? 'Próximo turno'
+    : (effectiveRes.maxAttacks > 1 ? `${effectiveRes.attacksRemaining}/${effectiveRes.maxAttacks}` : '1 Acción');
+  $('#turnChoicesPanel')?.classList.toggle('is-planning', isWaiting);
 
   const swapBtn = $('#quickSwapWeaponBtn');
   const swapPanel = $('#quickWeaponSwapPanel');
@@ -134,32 +121,32 @@ export function renderTurnChooser(c, res, onPickMove, onRerenderApp) {
     swapPanel.hidden = !pwaState.quickSwapOpen;
     swapBtn.setAttribute('aria-expanded', pwaState.quickSwapOpen ? 'true' : 'false');
     swapBtn.classList.toggle('active', pwaState.quickSwapOpen);
-    if (pwaState.quickSwapOpen) {
-      renderWeaponSwapList($('#quickWeaponSwapList'), c, onRerenderApp, '#quickCombatSwapToggle');
-    }
+    if (pwaState.quickSwapOpen) renderWeaponSwapList($('#quickWeaponSwapList'), c, onRerenderApp, '#quickCombatSwapToggle');
   }
 
   const catalog = buildTurnMoveCatalog(c, effectiveRes, selectedTarget);
-  const showSpent = pwaState.showSpentOptions;
+  const filter = renderTurnTypeFilters(effectiveRes, catalog, isWaiting, () => renderTurnChooser(c, res, onPickMove, onRerenderApp));
+  const showSpent = pwaState.showSpentOptions || filter !== 'all';
 
   let totalSpent = 0;
-  if (hidePlan) {
-    ['#moveChoicesWrap', '#weaponChoicesWrap', '#turnSpellsWrap', '#bonusChoicesWrap', '#stdChoicesWrap'].forEach(sel => {
-      const el = $(sel);
-      if (el) el.hidden = true;
-    });
-  } else {
-    totalSpent += renderChoiceSection('#weaponChoicesWrap', '#weaponCards', catalog.weapons, showSpent, onPickMove);
-    totalSpent += renderChoiceSection('#turnSpellsWrap', '#turnSpellCards', catalog.spells, showSpent, onPickMove);
-    totalSpent += renderChoiceSection('#bonusChoicesWrap', '#bonusCards', catalog.bonus, showSpent, onPickMove);
-    totalSpent += renderChoiceSection('#stdChoicesWrap', '#standardCards', catalog.standard, showSpent, onPickMove);
+  const allow = key => isSectionAllowedByFilter(key, filter);
+  const hideSec = sel => { const el = $(sel); if (el) el.hidden = true; };
+  if (allow('weapons')) totalSpent += renderChoiceSection('#weaponChoicesWrap', '#weaponCards', catalog.weapons, showSpent, onPickMove);
+  else hideSec('#weaponChoicesWrap');
+  if (allow('spells')) totalSpent += renderChoiceSection('#turnSpellsWrap', '#turnSpellCards', catalog.spells, showSpent, onPickMove);
+  else hideSec('#turnSpellsWrap');
+  if (allow('bonus')) totalSpent += renderChoiceSection('#bonusChoicesWrap', '#bonusCards', catalog.bonus, showSpent, onPickMove);
+  else hideSec('#bonusChoicesWrap');
+  if (allow('standard')) totalSpent += renderChoiceSection('#stdChoicesWrap', '#standardCards', catalog.standard, showSpent, onPickMove);
+  else hideSec('#stdChoicesWrap');
 
-    const moveWrap = $('#moveChoicesWrap');
-    const moveRoot = $('#moveCards');
-    moveRoot.replaceChildren();
-    const rem = Number(effectiveRes.movementMeters) || 0;
-    moveWrap.hidden = rem <= 0 && !showSpent;
-    $('#moveBlockHint').textContent = isWaiting ? `Hasta ${formatMeters(rem, true)} m` : `${formatMeters(rem, true)} m restantes`;
+  const moveWrap = $('#moveChoicesWrap');
+  const moveRoot = $('#moveCards');
+  moveRoot.replaceChildren();
+  const rem = Number(effectiveRes.movementMeters) || 0;
+  moveWrap.hidden = !allow('move') || (rem <= 0 && !showSpent);
+  if (!moveWrap.hidden) {
+    $('#moveBlockHint').textContent = `${formatMeters(rem, true)} m`;
     const distOptions = [1.5, 3, 4.5, 6].filter(d => d < rem);
     if (rem > 0) distOptions.push(rem);
     distOptions.forEach(d => {
@@ -171,28 +158,27 @@ export function renderTurnChooser(c, res, onPickMove, onRerenderApp) {
         id: `move-${d}`, kind: 'movement', resourceKind: 'movement', icon: '⌁',
         title: `Desplazarse ${formatMeters(d, true)} m`, distanceMeters: d,
         costLabel: 'Movimiento', preview: `${formatMeters(d, true)} m`,
-        desc: `Consume ${formatMeters(d, true)} m de tus ${formatMeters(rem, true)} m disponibles.`, available: true
+        desc: `Descuenta ${formatMeters(d, true)} m de tus ${formatMeters(rem, true)} m.`, available: true
       }));
       moveRoot.append(b);
     });
   }
-  totalSpent += renderChoiceSection('#reactionChoicesWrap', '#reactionCards', catalog.reactions, showSpent, onPickMove);
+  if (allow('reactions')) {
+    totalSpent += renderChoiceSection('#reactionChoicesWrap', '#reactionCards', catalog.reactions, showSpent, onPickMove);
+  } else hideSec('#reactionChoicesWrap');
 
   $('#turnDoneCallout').hidden = isWaiting || !allMainSpent;
   const spentBtn = $('#toggleSpentMovesBtn');
   spentBtn.hidden = isWaiting || totalSpent === 0;
-  spentBtn.textContent = showSpent ? 'Ocultar acciones gastadas' : `Ver acciones ya gastadas (${totalSpent})`;
+  spentBtn.textContent = showSpent ? 'Ocultar gastadas' : `Ver gastadas (${totalSpent})`;
 
   const live = isLiveConnected();
-  const isMyTurn = !isWaiting;
-  const showEndDock = isMyTurn && !pwaState.selectedMove && pwaState.activeTab === 'turn';
-  const endBar = $('#endTurnBar'); const endBtn = $('#endTurnBtn'); const endHint = $('#endTurnHint');
+  const showEndDock = !isWaiting && !pwaState.selectedMove && pwaState.activeTab === 'turn';
+  const endBar = $('#endTurnBar');
+  const endBtn = $('#endTurnBtn');
   endBar.hidden = !showEndDock;
   $('#playerShell')?.classList.toggle('has-docked-endturn', showEndDock);
-  endBtn.classList.toggle('ready', allMainSpent && isMyTurn);
-  endBtn.disabled = live && !isMyTurn;
-  endBtn.textContent = live ? '✓ Fin de turno' : '✓ Fin de turno (nuevo turno)';
-  endHint.textContent = live
-    ? (allMainSpent ? 'Todo listo — tocá para pasar al siguiente.' : 'Avisá al DM cuando termines tu turno.')
-    : 'Reinicia tus acciones y movimiento para la próxima ronda.';
+  endBtn.classList.toggle('ready', allMainSpent && !isWaiting);
+  endBtn.disabled = live && isWaiting;
+  endBtn.textContent = live ? '✓ Fin de turno' : '✓ Fin de turno (nuevo)';
 }

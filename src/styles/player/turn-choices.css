@@ -1,42 +1,43 @@
-/* Mobile Turn Chooser Cards, Quick Weapon Swap & Movement Pills */
+/* Mobile Turn Chooser List, Quick Weapon Swap & Movement Pills */
 .choice-grid {
-  display: grid;
-  gap: 8px;
-  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
 }
 
 .move-choice-card {
   width: 100%;
-  min-height: 58px;
+  min-height: 52px;
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 12px 13px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: #181e15;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--border-subtle);
+  background: #161b14;
   color: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.16s ease, transform 0.12s ease, background-color 0.16s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .move-choice-card:active {
-  transform: scale(0.985);
+  background: #20291c;
 }
 
 .move-choice-card:hover {
   border-color: var(--green);
-  background: #1f281b;
+  background: #1c2419;
 }
 
 .move-choice-card.spent {
-  border: 1px dashed var(--border);
-  background: #141813;
+  border: 1px dashed var(--border-subtle);
+  background: #121611;
 }
 
 .move-choice-card.spent .move-choice-body b {
-  color: #b4beaa;
+  color: #a4ad9d;
   text-decoration: line-through;
 }
 
@@ -46,14 +47,13 @@
 }
 
 .move-choice-ico {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: #20291c;
-  border: 1px solid var(--border);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #1e261b;
   display: grid;
   place-items: center;
-  font-size: 16px;
+  font-size: 15px;
   flex-shrink: 0;
 }
 
@@ -62,106 +62,97 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
 .move-choice-body b {
-  font-size: 14.5px;
+  font-size: 14px;
+  font-weight: 600;
   color: #eef1e4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .move-choice-body small {
-  font-size: 12.5px;
+  font-size: 12px;
   color: var(--muted);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
-}
-
-.move-choice-right {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-shrink: 0;
+  text-overflow: ellipsis;
 }
 
 .move-preview {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--green);
-  background: #222b1d;
-  border: 1px solid var(--border);
-  padding: 4px 7px;
+  background: #1e271a;
+  padding: 4px 8px;
   border-radius: 7px;
-}
-
-.move-arrow {
-  font-style: normal;
-  color: var(--muted);
-  font-size: 14px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .quick-swap-panel {
   margin-bottom: 10px;
   padding: 10px;
-  border-radius: 12px;
+  border-radius: 11px;
   border: 1px solid var(--gold);
-  background: #191d14;
+  background: #181c14;
 }
 
 .move-quick-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 6px;
+  margin-bottom: 10px;
 }
 
 .move-dist-pill {
   flex: 1 1 auto;
-  min-width: 78px;
-  min-height: 44px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--blue);
+  min-width: 72px;
+  min-height: 40px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid rgba(144, 188, 200, 0.45);
   background: #152125;
   color: #d6eef7;
   font-weight: 600;
-  font-size: 13.5px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
 }
 
 .turn-done-callout {
-  padding: 12px 14px;
-  border-radius: 12px;
+  padding: 10px 12px;
+  border-radius: 11px;
   border: 1px solid var(--green);
-  background: #1f2b19;
-  margin-bottom: 10px;
+  background: #1b2616;
+  margin-bottom: 8px;
 }
 
 .turn-done-callout b {
   color: #e4f2c4;
-  font-size: 14.5px;
+  font-size: 14px;
 }
 
 .turn-done-callout p {
-  margin: 4px 0 0;
-  font-size: 13px;
+  margin: 3px 0 0;
+  font-size: 12.5px;
   color: #d4dec9;
 }
 
 .spent-toggle-btn {
   width: 100%;
-  min-height: 44px;
-  margin: 4px 0 10px;
-  padding: 10px 12px;
+  min-height: 40px;
+  margin: 2px 0 8px;
+  padding: 8px 12px;
   border-radius: 10px;
-  border: 1px dashed var(--border-strong);
-  background: var(--panel);
-  color: var(--text);
-  font-size: 13px;
+  border: 1px dashed var(--border);
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
 }

@@ -13,4 +13,6 @@
 @import './v2-ux.css';
 @import './inventory.css';
 @import './sheet-sections.css';
+@import './v9-polish.css';
+@import './session-prep.css';
 @import '../features/dice-3d.css';

@@ -1,7 +1,30 @@
-import { hpClass } from '../../domain/shared/formatters.js';
+import { formatMeters, hpClass } from '../../domain/shared/formatters.js';
 import { getEffectiveAc } from '../../domain/combat/condition-rules.js';
+import { computeGridDistanceMeters } from '../../domain/map/distance-tactics.js';
 import { isUmbralInvisible } from '../../domain/map/enemy-vision-rules.js';
+import { isPointVisibleToPlayers } from '../../domain/map/vision-rules.js';
 import { buildActiveTurnEconomy } from './player-action-bar.js';
+
+function buildLiveActionBanner(c, st, sources) {
+  const prev = st?.livePreview;
+  if (!prev || prev.actorId !== c.id || (!prev.title && !prev.targetName)) return null;
+  const tgt = prev.targetId ? st.combatants.find(x => x.id === prev.targetId) : null;
+  const tTok = tgt ? st.map?.tokens?.[tgt.id] : null;
+  const tgtVisible = !tgt || tgt.type !== 'enemy'
+    || (!tTok?.hidden && !tTok?.staged && isPointVisibleToPlayers(tTok.x, tTok.y, st, sources));
+  const aTok = st.map?.tokens?.[c.id];
+  const distM = (tgt && tgtVisible && aTok && tTok) ? computeGridDistanceMeters(aTok, c, tTok, tgt, st.map) : null;
+  const actionTxt = prev.title && prev.title !== 'Apuntando' && prev.title !== 'Objetivo' ? prev.title : '';
+  const targetTxt = tgtVisible && (tgt?.name || prev.targetName) ? `🎯 ${tgt?.name || prev.targetName}` : '';
+  const distTxt = distM != null ? `${formatMeters(distM)} m` : '';
+  const parts = [actionTxt, targetTxt, distTxt].filter(Boolean);
+  if (!parts.length) return null;
+
+  const box = document.createElement('div');
+  box.className = 'pturn-live-action';
+  box.textContent = `${prev.source === 'mobile' ? '📱' : '⚔'} ${parts.join(' · ')}`;
+  return box;
+}
 
 function collectPcStatuses(c, st, lights) {
   const effects = [];
@@ -42,7 +65,7 @@ function buildPcVitalsRow(c, isDown) {
   return hpLine;
 }
 
-export function buildTurnCard(c, idx, st, ordered, lights) {
+export function buildTurnCard(c, idx, st, ordered, lights, sources = []) {
   const isEnemy = c.type === 'enemy';
   const isCurrent = c.id === st.activeTurnId;
   const isNext = (idx === 1 && ordered[0]?.id === st.activeTurnId) || (idx === 0 && !isCurrent);
@@ -107,6 +130,9 @@ export function buildTurnCard(c, idx, st, ordered, lights) {
 
   mainRow.append(avatar, body);
   card.append(mainRow);
+
+  const liveCue = buildLiveActionBanner(c, st, sources);
+  if (liveCue) card.append(liveCue);
 
   if (isCurrent && !isEnemy && !isDown) {
     card.append(buildActiveTurnEconomy(st, c));

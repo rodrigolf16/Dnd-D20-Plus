@@ -1,6 +1,10 @@
 export const SPELLS_TAB_HTML = `
       <!-- TAB 2: CONJUROS Y USOS LIMITADOS -->
       <section class="tab-pane" id="paneSpells" data-pane="spells" role="tabpanel" aria-labelledby="spellsNavTab">
+        <div class="mob-prep-launch-row">
+          <button type="button" class="mob-prep-launch-btn" id="openMobPrepSpellsBtn">⚙ Elegir conjuros y maestrías de la sesión</button>
+        </div>
+
         <div id="usesBlockWrap">
           <div class="block-head">
             <h2>✦ Usos limitados y espacios</h2>

@@ -50,3 +50,6 @@
 @import './features/detached-views-v5.css';
 @import './features/player-map-tv-v6.css';
 @import './features/player-map-overlays-v6.css';
+@import './features/table-overlays-v9.css';
+@import './features/session-prep.css';
+@import './features/basic-moves-dock.css';

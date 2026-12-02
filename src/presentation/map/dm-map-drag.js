@@ -1,5 +1,6 @@
 import { formatMeters } from '../../domain/shared/formatters.js';
-import { clampToStage } from '../../domain/map/map-geometry.js';
+import { getEffectiveSpeed } from '../../domain/combat/condition-rules.js';
+import { clampPointToMaxMoveMeters, clampToStage } from '../../domain/map/map-geometry.js';
 import {
   activeTurnCombatant,
   broadcastStateThrottled,
@@ -19,6 +20,24 @@ import { handlePinPickTargetClick, isPinInteractionPickActive } from './dm-map-p
 
 export { attachReserveDrag } from './dm-map-reserve-drag.js';
 
+function getRemainingMoveMeters(combatant, state) {
+  const raw = combatant.turnMovement ?? getEffectiveSpeed(combatant, state.round || 1);
+  return Math.max(0, Number(raw) || 0);
+}
+
+function snapWithinLimit(x, y, origX, origY, maxMeters, m, tokenSize) {
+  let sx = snapCoord(x, m.gridSize, tokenSize);
+  let sy = snapCoord(y, m.gridSize, tokenSize);
+  let snapped = clampToStage(sx, sy, m);
+  if (calcGridDistanceMeters(origX, origY, snapped.x, snapped.y).meters > maxMeters + 0.05) {
+    const step = m.gridSize || 56;
+    const pullX = snapped.x > origX ? snapped.x - step : snapped.x < origX ? snapped.x + step : snapped.x;
+    const pullY = snapped.y > origY ? snapped.y - step : snapped.y < origY ? snapped.y + step : snapped.y;
+    snapped = clampPointToMaxMoveMeters(origX, origY, pullX, pullY, maxMeters, m);
+  }
+  return snapped;
+}
+
 export function attachTokenDrag(el, combatant, tok) {
   el.addEventListener('pointerdown', e => {
     if (e.button === 0 && isPinInteractionPickActive()) {
@@ -34,6 +53,9 @@ export function attachTokenDrag(el, combatant, tok) {
     const startPt = clientToStageCoords(e.clientX, e.clientY);
     const origX = tok.x;
     const origY = tok.y;
+    const initState = getState();
+    const limitOn = !!initState.map?.limitMovement;
+    const remMeters = getRemainingMoveMeters(combatant, initState);
     let movedPx = 0;
 
     const onMove = ev => {
@@ -42,15 +64,31 @@ export function attachTokenDrag(el, combatant, tok) {
       const dx = cur.x - startPt.x;
       const dy = cur.y - startPt.y;
       movedPx = Math.hypot(dx, dy);
-      const clamped = clampToStage(origX + dx, origY + dy, m);
-      tok.x = clamped.x;
-      tok.y = clamped.y;
+
+      let nextPt;
+      let hitLimit = false;
+      if (limitOn) {
+        const res = clampPointToMaxMoveMeters(origX, origY, origX + dx, origY + dy, remMeters, m);
+        nextPt = res;
+        hitLimit = res.hitLimit;
+      } else {
+        nextPt = clampToStage(origX + dx, origY + dy, m);
+      }
+
+      tok.x = nextPt.x;
+      tok.y = nextPt.y;
       el.style.left = `${tok.x}px`;
       el.style.top = `${tok.y}px`;
       const dist = calcGridDistanceMeters(origX, origY, tok.x, tok.y);
       const badge = $('#mapDragDistance');
       badge.hidden = false;
-      badge.textContent = `${combatant.name}: ${formatMeters(dist.meters)} m (${dist.squares} casillas)`;
+      if (limitOn) {
+        badge.textContent = remMeters <= 0
+          ? `⛔ ${combatant.name}: 0 m disponibles`
+          : `🔒 ${combatant.name}: ${formatMeters(dist.meters)} / ${formatMeters(remMeters)} m${hitLimit ? ' (límite)' : ''}`;
+      } else {
+        badge.textContent = `${combatant.name}: ${formatMeters(dist.meters)} m (${dist.squares} casillas)`;
+      }
       refreshDmDungeonFogThrottled(getState());
       broadcastStateThrottled();
     };
@@ -78,17 +116,27 @@ export function attachTokenDrag(el, combatant, tok) {
 
       const state = getState();
       const m = state.map;
+      if (limitOn && remMeters <= 0) {
+        tok.x = origX;
+        tok.y = origY;
+        el.style.left = `${origX}px`;
+        el.style.top = `${origY}px`;
+        emitToast(`⛔ ${combatant.name} no tiene más metros disponibles este turno`);
+        return;
+      }
       if (m.snap) {
-        const snapped = clampToStage(snapCoord(tok.x, m.gridSize, tok.size || 1), snapCoord(tok.y, m.gridSize, tok.size || 1), m);
+        const snapped = limitOn
+          ? snapWithinLimit(tok.x, tok.y, origX, origY, remMeters, m, tok.size || 1)
+          : clampToStage(snapCoord(tok.x, m.gridSize, tok.size || 1), snapCoord(tok.y, m.gridSize, tok.size || 1), m);
         tok.x = snapped.x;
         tok.y = snapped.y;
       }
 
       const dist = calcGridDistanceMeters(origX, origY, tok.x, tok.y);
-      if (m.trackMove && dist.meters > 0 && combatant.id === state.activeTurnId) {
-        combatant.turnMovement = Math.max(0, Math.round((combatant.turnMovement - dist.meters) * 10) / 10);
+      if (limitOn && dist.meters > 0) {
+        combatant.turnMovement = Math.max(0, Math.round((remMeters - dist.meters) * 10) / 10);
         combatant.turnMoved = true;
-        combatant.turnState.movement = combatant.turnMovement > 0;
+        if (combatant.turnState) combatant.turnState.movement = combatant.turnMovement > 0;
         addLog(combatant.name, `se mueve ${formatMeters(dist.meters)} m en el Mapa 2D`, `${formatMeters(combatant.turnMovement)} m restantes`, '⌁');
         emitToast(`${combatant.name} movido ${formatMeters(dist.meters)} m (quedan ${formatMeters(combatant.turnMovement)} m)`);
       }

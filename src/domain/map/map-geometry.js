@@ -19,6 +19,7 @@ export function defaultMapState() {
     showGrid: true,
     snap: true,
     trackMove: true,
+    limitMovement: false,
     lighting: 'day',
     fogEnabled: true,
     fogMemory: true,
@@ -86,6 +87,19 @@ export function computeDistanceMeters(x1, y1, x2, y2, map) {
   const dy = Math.abs(y2 - y1) / gs;
   const squares = Math.max(dx, dy);
   return Math.round(squares * mps * 10) / 10;
+}
+
+export function clampPointToMaxMoveMeters(origX, origY, targetX, targetY, maxMeters, map) {
+  const gs = getGridSizePx(map);
+  const mps = Number(map?.metersPerSquare) || 1.5;
+  const maxPx = Math.max(0, (Number(maxMeters) || 0) / mps) * gs;
+  const rawDx = targetX - origX;
+  const rawDy = targetY - origY;
+  const clampedDx = Math.max(-maxPx, Math.min(maxPx, rawDx));
+  const clampedDy = Math.max(-maxPx, Math.min(maxPx, rawDy));
+  const hitLimit = Math.abs(rawDx) > maxPx + 0.5 || Math.abs(rawDy) > maxPx + 0.5;
+  const pt = clampToStage(origX + clampedDx, origY + clampedDy, map);
+  return { x: pt.x, y: pt.y, hitLimit };
 }
 
 export function findFreeCellNear(map, baseX, baseY, tokenSize = 1, excludeId = null, includeOrigin = false) {

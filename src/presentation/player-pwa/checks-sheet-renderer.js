@@ -2,6 +2,7 @@ import { MASTERY_DESCRIPTIONS } from '../../data/rules/actions.js';
 import { ABILITY_NAMES, FEATURE_DESCRIPTIONS } from '../../data/rules/features.js';
 import { normalizeText, signed } from '../../domain/shared/formatters.js';
 import { getAbilityMod } from '../../domain/combat/combatant-stats.js';
+import { hasWeaponMasteryAccess } from '../../domain/combat/combatant-features.js';
 import { $, $$ } from '../shared/dom.js';
 import { createGuideCard, getSelectedCharacter, isLiveConnected, pwaState } from './pwa-state.js';
 import { buildFreeDiceStrip, dispatchMobile3dRoll } from './mobile-dice-sender.js';
@@ -131,6 +132,8 @@ export function renderSheetTab(c) {
   const mRoot = $('#masteriesList');
   mRoot.replaceChildren();
   const masteries = c.masteries || [];
+  const prepMastBtn = $('#openMobPrepMasteriesBtn');
+  if (prepMastBtn) prepMastBtn.hidden = !hasWeaponMasteryAccess(c) && !masteries.length;
   if (!masteries.length) {
     mRoot.append(createGuideCard({ icon: '★', title: 'Sin maestrías de arma', desc: 'Este personaje no usa propiedades de maestría de armas.' }));
   } else {

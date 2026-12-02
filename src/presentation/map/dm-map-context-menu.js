@@ -37,7 +37,7 @@ function positionMenu(menu, clientX, clientY) {
 export function showMapMenuAt(clientX, clientY, populateFn) {
   const menu = ensureMenuEl();
   menu.replaceChildren();
-  populateFn(menu, closeMapContextMenu);
+  populateFn(menu, closeMapContextMenu, { clientX, clientY });
   if (!menu.children.length) { menu.hidden = true; return; }
   positionMenu(menu, clientX, clientY);
 }
@@ -58,7 +58,7 @@ export function initMapContextMenu() {
     if (tokenEl) {
       const c = byId(tokenEl.dataset.tokenId);
       if (!c) return;
-      showMapMenuAt(e.clientX, e.clientY, (root, close) => buildTokenMenu(root, c, close));
+      showMapMenuAt(e.clientX, e.clientY, (root, close, coords) => buildTokenMenu(root, c, close, coords));
     } else if (markerEl) {
       const mk = (getState().map?.markers || []).find(x => x.id === markerEl.dataset.markerId);
       if (!mk) return;

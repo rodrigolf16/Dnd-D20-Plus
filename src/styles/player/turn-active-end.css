@@ -1,13 +1,13 @@
-/* Active Move Physical Dice Panel, 3D Disclosure & Docked End Turn Bar */
+/* Active Move Dice Panel, 3D Trigger & Slim Docked End Turn Bar */
 .active-move-panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 14px;
-  border: 1px solid var(--border-strong);
-  background: linear-gradient(180deg, #1c2318, #121710);
-  margin-bottom: 14px;
+  gap: 11px;
+  padding: 13px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  margin-bottom: 12px;
 }
 
 .active-move-top {
@@ -18,71 +18,32 @@
 }
 
 .back-move-btn {
-  min-height: 40px;
-  border: 1px solid var(--border-strong);
+  min-height: 36px;
+  border: 1px solid var(--border);
   background: var(--panel2);
   color: var(--text);
-  padding: 8px 13px;
-  border-radius: 9px;
+  padding: 6px 12px;
+  border-radius: 8px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
 }
 
 .active-move-head h2 {
-  margin: 3px 0 4px;
-  font-size: 19px;
+  margin: 0 0 3px;
+  font-size: 18px;
 }
 
 .active-move-head p {
   margin: 0;
-  font-size: 13px;
-  color: #c2cbb7;
+  font-size: 12.5px;
+  color: var(--muted);
   line-height: 1.4;
 }
 
 .dice-box.neutral {
-  border-color: var(--border);
-  background: #141912;
-}
-
-.waiting-dm-box {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 11px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--gold);
-  background: #241f12;
-}
-
-.waiting-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #e6c77c;
-  margin-top: 4px;
-  flex-shrink: 0;
-  animation: pulseWait 1.3s infinite ease-in-out;
-}
-
-@keyframes pulseWait {
-  0%, 100% { opacity: 0.45; transform: scale(0.9); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-
-.waiting-dm-box b {
-  display: block;
-  font-size: 13.5px;
-  color: #f3dc9f;
-}
-
-.waiting-dm-box small {
-  display: block;
-  font-size: 12.5px;
-  color: #ddd4ba;
-  margin-top: 2px;
-  line-height: 1.35;
+  border-color: var(--border-subtle);
+  background: #131712;
 }
 
 .active-move-actions {
@@ -97,7 +58,7 @@
 }
 
 .move-confirm-btn:disabled {
-  border-color: var(--border);
+  border-color: var(--border-subtle);
   background: var(--panel2);
   color: var(--muted);
   cursor: not-allowed;
@@ -106,11 +67,11 @@
 .dice3d-panel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 10px 11px;
-  border-radius: 11px;
-  border: 1px solid var(--gold);
-  background: #1b1912;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: #141812;
 }
 
 .dice3d-panel .kicker {
@@ -118,18 +79,18 @@
 }
 
 .btn-virtual-die {
-  min-height: 44px;
+  min-height: 42px;
   padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--gold);
-  background: #282313;
+  border-radius: 9px;
+  border: 1px solid rgba(217, 190, 123, 0.55);
+  background: #231f14;
   color: #fae6ad;
   font-size: 13px;
   font-weight: 700;
   width: 100%;
 }
 
-/* THUMB-ZONE DOCKED END TURN BAR */
+/* SLIM THUMB-ZONE DOCKED END TURN BAR */
 .end-turn-bar {
   position: fixed;
   left: 50%;
@@ -138,24 +99,21 @@
   width: 100%;
   max-width: 580px;
   z-index: 35;
-  padding: 8px 14px 9px;
-  border-top: 1px solid var(--border-strong);
+  padding: 7px 14px;
+  border-top: 1px solid var(--border-subtle);
   background: rgba(16, 20, 14, 0.96);
   backdrop-filter: blur(10px);
-  display: grid;
-  gap: 4px;
-  text-align: center;
 }
 
 .end-turn-btn {
   width: 100%;
-  min-height: 48px;
-  border-radius: 11px;
+  min-height: 46px;
+  border-radius: 10px;
   border: 1px solid var(--green);
-  background: #283620;
+  background: #24321d;
   color: #edf7d5;
   font: inherit;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -164,17 +122,11 @@
   background: var(--green);
   color: var(--green-dark);
   border-color: #d1e7a5;
-  box-shadow: 0 6px 20px rgba(186, 210, 139, 0.25);
 }
 
 .end-turn-btn:disabled {
-  border-color: var(--border);
+  border-color: var(--border-subtle);
   background: var(--panel);
   color: var(--muted);
   cursor: not-allowed;
-}
-
-.end-turn-bar small {
-  font-size: 11.5px;
-  color: var(--muted);
 }

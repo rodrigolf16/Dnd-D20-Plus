@@ -11,6 +11,7 @@ export const MAP_TOOLBAR_HTML = `
               </label>
               <button type="button" class="outline-btn mini-map-btn" id="openPlayerMapQuickBtn" title="Abrir o enfocar Pantalla de Jugadores (TV)">🖥 TV</button>
               <button type="button" class="outline-btn mini-map-btn" id="mapDungeonVisionBtn" aria-pressed="false" title="Modo Mazmorra: lo no recorrido es desconocido y lo ya pasado queda explorado. Desactivado: el resto del mapa y detrás de paredes queda oscurecido manteniendo visible la imagen.">🏰 Mazmorra</button>
+              <button type="button" class="outline-btn mini-map-btn" id="mapLimitMoveBtn" aria-pressed="false" title="Activado: los pines solo se mueven hasta los metros disponibles del turno y descuentan movimiento. Desactivado: movimiento libre.">🔒 Limitar mov.</button>
               <button type="button" class="outline-btn mini-map-btn prep-toggle-btn" id="mapPrepToggleBtn" aria-expanded="false" aria-controls="mapPrepDrawer" title="Herramientas de preparación: imagen, cuadrícula, luz, niebla, paredes y reserva">
                 ⚙ Preparar mapa <span aria-hidden="true">▾</span>
               </button>

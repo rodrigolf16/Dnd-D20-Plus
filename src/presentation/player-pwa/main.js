@@ -27,6 +27,7 @@ import { renderInventoryTab, wireInventoryFormEvents } from './inventory-tab-ren
 import { renderChecksTab, renderSheetTab, renderSpotlight } from './checks-sheet-renderer.js';
 import { initPlayerSyncController, updateSyncBadges } from './sync-controller.js';
 import { wirePlayerShellEvents } from './shell-events-controller.js';
+import { wireMobileSessionPrep } from './session-prep-controller.js';
 
 mountPlayerApp();
 
@@ -35,7 +36,6 @@ let lastActiveDiceMeta = null;
 function renderTurnTab(c, res) {
   renderTurnChooser(c, res, move => {
     pwaState.selectedMove = move;
-    pwaState.waitingForDm = false;
     pwaState.quickSwapOpen = false;
     if (move.autoRollMode) pwaState.rollMode = move.autoRollMode;
     if (isLiveConnected()) {
@@ -53,7 +53,6 @@ function renderTurnTab(c, res) {
 
 function activateSpellInTurnTab(move) {
   pwaState.selectedMove = move;
-  pwaState.waitingForDm = false;
   switchTab('turn');
   renderPlayerApp();
 }
@@ -77,7 +76,6 @@ function renderPlayerApp() {
 function selectCharacter(id) {
   pwaState.selectedCharId = id;
   pwaState.selectedMove = null;
-  pwaState.waitingForDm = false;
   pwaState.quickSwapOpen = false;
   saveSelectedCharId(id);
   const c = getSelectedCharacter();
@@ -126,6 +124,7 @@ wireTurnWizardEvents({
   onRenderTurn: renderTurnTab
 });
 wireInventoryFormEvents(getSelectedCharacter, renderPlayerApp);
+wireMobileSessionPrep({ liveClient, onRenderApp: renderPlayerApp });
 wirePlayerShellEvents({
   onSelectPicker: () => { showScreen('picker'); renderPicker(selectCharacter); },
   onSwitchTab: switchTab,

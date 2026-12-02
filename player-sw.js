@@ -1,5 +1,5 @@
 // Service Worker para Ronda — Guía Móvil de Jugadores (network-first siempre fresco)
-const CACHE_NAME = 'ronda-player-v9';
+const CACHE_NAME = 'ronda-player-v13';
 const ASSETS = [
   './player.html',
   './player-manifest.webmanifest',

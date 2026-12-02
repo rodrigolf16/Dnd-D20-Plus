@@ -38,11 +38,19 @@ export function buildActiveTurnEconomy(state, act) {
 export function renderPlayerLiveCallout(state, act, sources) {
   const el = $('#playerLiveCallout');
   if (!el) return;
-  const preview = state?.livePreview && act && state.livePreview.actorId === act.id
-    ? state.livePreview
-    : null;
+  const aside = $('#playerTurnsAside');
+  if (aside && !aside.hidden) {
+    el.hidden = true;
+    el.textContent = '';
+    return;
+  }
+  const preview = state?.livePreview || null;
+  const actor = preview?.actorId ? state.combatants.find(x => x.id === preview.actorId) : act;
+  const actorTok = actor ? state.map?.tokens?.[actor.id] : null;
+  const actorSafe = actor && (actor.type !== 'enemy'
+    || (!actorTok?.hidden && !actorTok?.staged && isPointVisibleToPlayers(actorTok.x, actorTok.y, state, sources)));
 
-  if (state?.map?.shareWithPlayers === false || !act || act.type === 'enemy' || !preview || (!preview.title && !preview.targetName)) {
+  if (state?.map?.shareWithPlayers === false || !actorSafe || !preview || (!preview.title && !preview.targetName)) {
     el.hidden = true;
     el.textContent = '';
     return;
@@ -55,8 +63,43 @@ export function renderPlayerLiveCallout(state, act, sources) {
 
   const srcIcon = preview.source === 'mobile' ? '📱' : '⚔';
   const targetTxt = tgtSafe && preview.targetName ? ` → 🎯 ${preview.targetName}` : '';
-  el.textContent = `${srcIcon} ${act.name}: ${preview.title || 'Apuntando'}${targetTxt}`;
+  el.textContent = `${srcIcon} ${actor.name}: ${preview.title || 'Apuntando'}${targetTxt}`;
   el.hidden = false;
+}
+
+export function renderPlayerSaveBanner(state, sources) {
+  const el = $('#playerSaveBanner');
+  if (!el) return;
+  const sp = state?.activeSavePrompt || null;
+  if (!sp || state?.map?.shareWithPlayers === false) {
+    el.hidden = true;
+    el.replaceChildren();
+    return;
+  }
+  const tgt = state.combatants.find(x => x.id === sp.targetId);
+  const tok = tgt ? state.map?.tokens?.[tgt.id] : null;
+  const visible = tgt && (tgt.type !== 'enemy'
+    || (!tok?.hidden && !tok?.staged && isPointVisibleToPlayers(tok.x, tok.y, state, sources)));
+  if (!visible) {
+    el.hidden = true;
+    el.replaceChildren();
+    return;
+  }
+
+  el.hidden = false;
+  el.classList.toggle('is-enemy', tgt.type === 'enemy');
+  el.replaceChildren();
+  const kicker = document.createElement('span');
+  kicker.className = 'psave-kicker';
+  kicker.textContent = `🛡 TIRADA DE SALVACIÓN · CD ${sp.dc}`;
+  const main = document.createElement('strong');
+  main.textContent = `${sp.targetName} → ${sp.abilityLabel} (${sp.abilityShort})`;
+  el.append(kicker, main);
+  if (sp.sourceName) {
+    const sub = document.createElement('small');
+    sub.textContent = sp.sourceName;
+    el.append(sub);
+  }
 }
 
 export function renderFloatingTurnChip(state, act, lightShortLabel) {

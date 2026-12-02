@@ -25,7 +25,9 @@ import { openHpDialog, openMovementDialog, wireCombatControlsEvents } from './co
 import { wireEncounterViewEvents } from './controllers/encounter-view-controller.js';
 import { wireCombatantModalsEvents } from './controllers/combatant-modals-controller.js';
 import { initEnemyDefeatedPrompt } from './controllers/enemy-defeated-controller.js';
+import { renderDmSavePromptBanner } from './controllers/save-prompt-controller.js';
 import { wireSystemModalsEvents } from './controllers/system-modals-controller.js';
+import { initDmSessionPrep } from './controllers/dm-session-prep-controller.js';
 import { initMobileSyncController } from './controllers/mobile-sync-controller.js';
 import { renderMapView } from './map/dm-map-renderer.js';
 import { fitMapToViewport, syncBgTransformVisual } from './map/dm-map-viewport.js';
@@ -40,6 +42,7 @@ const actionHandlers = {
 
 function renderAll() {
   renderTopAndSidebar();
+  renderDmSavePromptBanner();
   renderInitiative();
   renderInspectBanner();
   renderCharacter(c => renderActionGroups(c, actionHandlers));
@@ -74,7 +77,7 @@ function handleStoreUpdate(scope) {
   if (scope === 'usesAndActions') { renderLimitedUses(); renderActionGroups(viewed(), actionHandlers); return; }
   if (scope === 'log') { renderLog(); return; }
   if (scope === 'dicePool') { renderPhysicalDicePool(); return; }
-  if (scope === 'map') { renderMapView(); renderConditionBadges(viewed()); return; }
+  if (scope === 'map') { renderMapView(); renderDmSavePromptBanner(); renderConditionBadges(viewed()); return; }
   if (scope === 'mapBg') { syncBgTransformVisual(); return; }
   renderAll();
 }
@@ -100,6 +103,7 @@ wireActionModalEvents();
 wireCombatantModalsEvents();
 initEnemyDefeatedPrompt();
 wireSystemModalsEvents();
+initDmSessionPrep();
 initDmMapController();
 if (!detachedMode) initMobileSyncController();
 initStoreSync({ isDetached: !!detachedMode });

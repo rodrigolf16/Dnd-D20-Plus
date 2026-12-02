@@ -6,7 +6,7 @@ import { $ } from '../shared/dom.js';
 import { applyBgImageRotation, applyGridOverlayStyle, renderMapStatusLegend } from '../shared/map-render-utils.js';
 import { renderFogOfWar } from './fog-renderer.js';
 import { LIGHT_SHORT, renderUpcomingTurns } from './turns-sidebar-renderer.js';
-import { renderFloatingTurnChip, renderPlayerLiveCallout } from './player-action-bar.js';
+import { renderFloatingTurnChip, renderPlayerLiveCallout, renderPlayerSaveBanner } from './player-action-bar.js';
 import { renderPlayerActiveOverlay } from './player-range-overlay.js';
 import { announceTurnIfChanged, hideTurnAnnouncement } from './turn-banner-controller.js';
 
@@ -23,6 +23,7 @@ export function renderPlayerMap(state, camera, onUpdateTurnsVis) {
     if ($('#playerTurnBanner')) $('#playerTurnBanner').textContent = 'Escena en preparación…';
     $('#playerStage').style.visibility = 'hidden';
     renderPlayerLiveCallout(state, null, []);
+    renderPlayerSaveBanner(state, []);
     renderFloatingTurnChip(state, null, '');
     renderMapStatusLegend($('#playerStatusLegend'), null);
     hideTurnAnnouncement();
@@ -67,7 +68,7 @@ export function renderPlayerMap(state, camera, onUpdateTurnsVis) {
   const layer = $('#playerTokensLayer');
   layer.replaceChildren();
 
-  const previewTargetId = state.livePreview?.actorId === act?.id ? state.livePreview?.targetId : '';
+  const previewTargetId = state.livePreview?.targetId || '';
   const shownIcons = new Set();
 
   state.combatants.forEach(c => {
@@ -164,6 +165,7 @@ export function renderPlayerMap(state, camera, onUpdateTurnsVis) {
 
   renderPlayerActiveOverlay(state, act, m, sources);
   renderPlayerLiveCallout(state, act, sources);
+  renderPlayerSaveBanner(state, sources);
   renderFogOfWar(state, sources);
   renderUpcomingTurns(state, sources);
   renderFloatingTurnChip(state, act, LIGHT_SHORT[light] || LIGHT_SHORT.day);

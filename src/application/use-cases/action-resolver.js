@@ -12,6 +12,7 @@ import { byId, emitToast, getState, saveState } from '../store/encounter-store.j
 import { addLog } from './combat-log.js';
 import { adjustHp } from './hp-actions.js';
 import { spendFeatureUse, useCounter } from './class-actions.js';
+import { requestSavingThrow } from './save-prompt-actions.js';
 import { resolveUnarmedAction } from './unarmed-resolver.js';
 
 export { resolveUnarmedAction };
@@ -156,6 +157,16 @@ export function resolveSpellAction({ c, name, target, slotKey, castLevel = null,
   }
 
   addLog(c.name, `lanza ${name}`, bits.filter(Boolean).join(' · '), '✧');
+  if (meta.save && target) {
+    requestSavingThrow({
+      target,
+      ability: meta.save,
+      dc: c.spells?.saveDc || 13,
+      sourceName: `${name} (${c.name})`,
+      effectNote: meta.desc || ''
+    });
+    return true;
+  }
   saveState('all');
   emitToast(`${name} registrado`);
   return true;

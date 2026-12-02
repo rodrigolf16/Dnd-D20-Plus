@@ -71,6 +71,7 @@ export const CHECKS_SHEET_MODALS_HTML = `
               <i aria-hidden="true">▾</i>
             </summary>
             <div class="sheet-details-body">
+              <button type="button" class="mob-prep-inline-btn" id="openMobPrepMasteriesBtn">⚙ Elegir maestrías de la sesión</button>
               <div class="card-stack" id="masteriesList"></div>
             </div>
           </details>

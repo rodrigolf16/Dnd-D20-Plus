@@ -18,8 +18,6 @@ export const pwaState = {
   critMode: false,
   selectedMove: null,
   selectedTargetId: '',
-  planAhead: true,
-  waitingForDm: false,
   showSpentOptions: false,
   classMods: {
     huntersMark: false,
@@ -32,6 +30,7 @@ export const pwaState = {
     steadyAim: false
   },
   spellFilter: 'all',
+  turnFilter: 'all',
   checkMode: 'normal',
   selectedCheck: { label: 'Percepción', bonus: 0, kind: 'Habilidad' },
   lastNotifiedTurnKey: '',
@@ -131,7 +130,18 @@ export function getAllCharacters() {
 
 export function getSelectedCharacter() {
   if (!pwaState.selectedCharId) return null;
-  return getAllCharacters().find(c => c.id === pwaState.selectedCharId) || null;
+  const base = getAllCharacters().find(c => c.id === pwaState.selectedCharId) || null;
+  if (!base || isLiveConnected()) return base;
+  const loc = getLocalTracker(base);
+  if (!Array.isArray(loc.sessionMasteries) && !Array.isArray(loc.sessionSpells)) return base;
+  return {
+    ...base,
+    availableMasteries: Array.isArray(base.availableMasteries) ? base.availableMasteries : [...(base.masteries || [])],
+    masteries: Array.isArray(loc.sessionMasteries) ? loc.sessionMasteries : base.masteries,
+    spells: base.spells && Array.isArray(loc.sessionSpells)
+      ? { ...base.spells, availableNames: base.spells.availableNames || base.spells.names, names: loc.sessionSpells }
+      : base.spells
+  };
 }
 
 export function isLiveConnected() {

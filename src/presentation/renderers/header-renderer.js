@@ -36,6 +36,11 @@ export function renderTopAndSidebar() {
     const active = activeTurnCombatant();
     detachedTurnEl.textContent = `R${state.round} · ${active?.name || 'Listo'}`;
   }
+  const combatAssist = Boolean(state.map?.combatAssistMode);
+  document.body.classList.toggle('basic-map-mode', !combatAssist);
+  const assistChk = $('#combatAssistToggle');
+  if (assistChk) assistChk.checked = combatAssist;
+
   $('#swapInitiativeBtn')?.classList.toggle('active-swap', uiState.swapMode);
   $('#encSwapInitBtn')?.classList.toggle('tool-active', uiState.swapMode);
   const swapBanner = $('#swapBanner');

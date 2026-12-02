@@ -173,6 +173,12 @@ export function initDmMapController() {
       : 'Modo normal: lo que está fuera de visión o detrás de paredes queda oscurecido pero visible');
   };
   $('#mapDungeonVisionBtn')?.addEventListener('click', () => setDungeonVision(!getState().map.dmDungeonVision));
+  $('#mapLimitMoveBtn')?.addEventListener('click', () => {
+    const m = getState().map;
+    m.limitMovement = !m.limitMovement;
+    saveState('map');
+    emitToast(m.limitMovement ? '🔒 Movimiento limitado a los metros disponibles de cada ficha' : '🔓 Movimiento libre en el mapa');
+  });
   $('#mapDmDungeonToggle')?.addEventListener('change', e => setDungeonVision(e.target.checked));
   $('#mapShowVisionRingsToggle').addEventListener('change', e => { getState().map.showVisionRings = e.target.checked; saveState('map'); });
   $('#mapShowEnemyVisionToggle')?.addEventListener('change', e => { getState().map.showEnemyVisionRings = e.target.checked; saveState('map'); });

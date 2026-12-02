@@ -2,12 +2,15 @@ import { formatMeters, signed } from '../../domain/shared/formatters.js';
 import { getAbilityMod, getLevel, getSkillBonus } from '../../domain/combat/combatant-stats.js';
 import { $, showToast } from '../shared/dom.js';
 import { isLiveConnected, pwaState } from './pwa-state.js';
+import { renderMobileSaveAlert } from './save-alert-renderer.js';
 
-function renderResourceChip(sel, available, synced) {
+function renderResourceChip(sel, available) {
   const el = $(sel);
   if (!el) return;
   el.classList.toggle('used', !available);
-  el.setAttribute('aria-disabled', synced ? 'true' : 'false');
+  el.setAttribute('aria-pressed', available ? 'true' : 'false');
+  el.setAttribute('aria-disabled', 'false');
+  el.title = available ? 'Disponible — tocá para marcar como usada' : 'Gastada — tocá para restaurar';
   const mark = el.querySelector('.res-mark');
   if (mark) mark.textContent = available ? '✓' : '✕';
 }
@@ -109,15 +112,20 @@ export function renderPlayerHeaderAndVitals(c, res) {
     condWrap.append(s);
   });
 
+  renderMobileSaveAlert(c);
+
   const resBar = $('#resourcesBar');
   if (resBar) {
-    resBar.classList.toggle('is-synced', res.synced);
+    resBar.classList.toggle('is-synced', false);
     resBar.classList.toggle('has-local-reset', !res.synced);
   }
-  renderResourceChip('#resAction', res.action, res.synced);
-  renderResourceChip('#resBonus', res.bonus, res.synced);
-  renderResourceChip('#resMovement', res.movement, res.synced);
-  renderResourceChip('#resReaction', res.reaction, res.synced);
+  const actAvail = res.action || (res.attackSequenceOpen && res.attacksRemaining > 0);
+  renderResourceChip('#resAction', actAvail);
+  const actSpan = $('#resAction span');
+  if (actSpan) actSpan.textContent = res.maxAttacks > 1 ? `Acción ${res.attacksRemaining}/${res.maxAttacks}` : 'Acción';
+  renderResourceChip('#resBonus', res.bonus);
+  renderResourceChip('#resMovement', res.movement);
+  renderResourceChip('#resReaction', res.reaction);
   $('#resMoveLabel').textContent = `${formatMeters(res.movementMeters, true)} m`;
   $('#resetLocalTurnBtn').hidden = res.synced;
 

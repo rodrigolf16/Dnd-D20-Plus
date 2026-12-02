@@ -1,0 +1,97 @@
+/* Modo Básico de Mapa, Carteles de Salvación (DM + TV) y Flecha Direccional TV */
+.sidebar-mode-toggle {
+  display: flex; align-items: flex-start; gap: 9px; padding: 9px 10px; margin: 0 4px 12px;
+  border-radius: var(--radius-md); border: 1px solid var(--border); background: #172014; cursor: pointer;
+}
+.sidebar-mode-toggle input { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--green); flex-shrink: 0; }
+.sidebar-mode-toggle b { display: block; font-size: 12.5px; color: var(--text); }
+.sidebar-mode-toggle small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 1px; }
+
+body.basic-map-mode #encounterNav,
+body.basic-map-mode #detachEncounterBtn { display: none; }
+
+/* Panel básico del Mapa DM: contador de espacios de conjuro y usos */
+.basic-save-btn {
+  width: 100%; min-height: 32px; font-size: 12px; font-weight: 600; justify-content: center;
+  border-color: var(--gold); color: #f4df9e; background: #231e12;
+}
+.basic-save-btn:hover { background: #2f2817; }
+
+.basic-slots-card {
+  display: flex; flex-direction: column; gap: 7px; padding: 9px;
+  border-radius: var(--radius-md); border: 1px solid var(--border); background: #141913;
+}
+.basic-slots-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font: 700 10.5px var(--mono); letter-spacing: 0.06em; color: var(--gold);
+}
+.basic-slots-subhead {
+  margin-top: 4px; padding-top: 6px; border-top: 1px solid var(--border-subtle);
+  font: 700 10px var(--mono); letter-spacing: 0.06em; color: var(--muted);
+}
+.basic-slots-empty { font-size: 11.5px; color: var(--muted); }
+
+.basic-slot-row {
+  display: flex; align-items: center; gap: 6px; padding: 5px 7px;
+  border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: #10140f;
+}
+.basic-slot-row b { font: 700 11px var(--mono); font-variant-numeric: tabular-nums; color: #d7e7b3; min-width: 34px; }
+.basic-use-name { flex: 1; min-width: 0; font-size: 11.5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.basic-slot-pips { flex: 1; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.basic-slot-pip {
+  width: 14px; height: 14px; padding: 0; border-radius: 50%;
+  border: 1.5px solid var(--border-strong); background: transparent;
+}
+.basic-slot-pip.is-avail { border-color: var(--green); background: var(--green); }
+
+.basic-slot-btns { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.basic-slot-btns button {
+  width: 24px; height: 24px; padding: 0; border-radius: 5px;
+  border: 1px solid var(--border); background: #1b2218; color: var(--text); font: 700 12px var(--mono);
+}
+.basic-slot-btns button:disabled { opacity: 0.4; cursor: default; }
+.basic-slot-btns span { min-width: 26px; text-align: center; font: 700 11px var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* Cartel de tirada de salvación en DM */
+.dm-save-banner {
+  margin: 0 0 6px; padding: 8px 12px; border-radius: var(--radius-md);
+  border: 1.5px solid var(--gold); background: linear-gradient(135deg, #2a2112 0%, #1a1711 100%);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+.dm-save-banner-text b { display: block; font-size: 13px; color: #fae29c; }
+.dm-save-banner-text span { display: block; font-size: 11.5px; color: #d0cab9; }
+.dm-save-banner-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.save-pass-btn { border-color: #5e9450; color: #ccf2c2; }
+.save-fail-btn { border-color: #c26557; color: #ffd0c7; }
+
+/* Selector rápido de CD en menú clic derecho */
+.ctx-save-dc-row {
+  display: flex; align-items: center; gap: 4px; padding: 4px 6px 6px;
+  border-bottom: 1px solid var(--border-subtle); margin-bottom: 3px;
+}
+.ctx-save-dc-row label { font: 700 11px var(--mono); color: var(--muted); }
+.ctx-save-dc-row input {
+  width: 44px; height: 24px; padding: 0 5px; border-radius: 5px;
+  border: 1px solid var(--border); background: #10140e; color: var(--text);
+  font: 700 11.5px var(--mono); font-variant-numeric: tabular-nums;
+}
+.ctx-dc-chip {
+  height: 24px; padding: 0 6px; border-radius: 5px;
+  border: 1px solid var(--border); background: #171d15; color: var(--text); font: 700 10.5px var(--mono);
+}
+.ctx-dc-chip.active { border-color: var(--gold); background: #2d2514; color: #fae29c; }
+
+/* Pantalla TV: Cartel de Salvación y Etiqueta de Flecha Direccional */
+.player-save-banner {
+  position: absolute; top: max(18px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  z-index: 48; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 12px 24px; border-radius: 16px; border: 2.5px solid #e5c67a;
+  background: rgba(24, 18, 10, 0.96); pointer-events: none; text-align: center;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.75), 0 0 28px rgba(229, 198, 122, 0.25);
+}
+.player-save-banner.is-enemy { border-color: #f07464; }
+.psave-kicker { font: 700 12px var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0.12em; color: #fce39a; }
+.player-save-banner strong { font: 700 22px var(--serif); color: #f7f8f0; }
+.player-save-banner small { font: 600 13px var(--sans); color: #d3ccb8; }
+
+.tv-arrow-label { font: 700 12.5px var(--mono); font-variant-numeric: tabular-nums; }

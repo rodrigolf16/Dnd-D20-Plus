@@ -151,7 +151,16 @@ export function buildBonusMoves(c, res, attackWeapons) {
     .forEach(a => bonus.push({
       id: a.id, kind: 'feature', resourceKind: a.cost === 'free' ? 'other' : 'bonus',
       icon: a.icon, title: a.name, costLabel: a.cost === 'free' ? 'Sin acción' : 'Adicional',
+      dice: a.dice || '',
       preview: a.dice || 'Clase 2024', desc: a.short, available: a.cost === 'free' || res.bonus
+    }));
+  (c.customActions || [])
+    .filter(ca => ca.kind === 'bonus')
+    .forEach(ca => bonus.push({
+      id: ca.id || `custom-${ca.name}`, kind: 'feature', resourceKind: 'bonus',
+      icon: '✦', title: ca.name, costLabel: 'Adicional',
+      dice: ca.dice || '', preview: ca.dice || 'Propia',
+      desc: ca.description || 'Acción personalizada.', available: res.bonus
     }));
   return bonus;
 }

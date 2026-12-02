@@ -109,6 +109,7 @@ export function buildPlayerPayload(state, campaignName = 'Las Grietas de Aethelg
         saves: c.saves || {},
         skills: c.skills || {},
         masteries: Array.isArray(c.masteries) ? c.masteries : [],
+        availableMasteries: Array.isArray(c.availableMasteries) ? c.availableMasteries : [],
         feats: Array.isArray(c.feats) ? c.feats : [],
         features: Array.isArray(c.features) ? c.features : [],
         spells: c.spells || null,
@@ -154,11 +155,30 @@ export function buildPlayerPayload(state, campaignName = 'Las Grietas de Aethelg
       };
     });
 
+  const rawSave = state.activeSavePrompt || null;
+  const saveTarget = rawSave?.targetId ? byId(rawSave.targetId) : null;
+  const activeSavePrompt = rawSave && saveTarget && !isHiddenEnemy(saveTarget)
+    ? {
+        id: rawSave.id,
+        targetId: rawSave.targetId,
+        targetName: rawSave.targetName,
+        targetType: rawSave.targetType,
+        ability: rawSave.ability,
+        abilityShort: rawSave.abilityShort,
+        abilityLabel: rawSave.abilityLabel,
+        dc: rawSave.dc,
+        saveBonus: rawSave.saveBonus,
+        sourceName: rawSave.sourceName || ''
+      }
+    : null;
+
   return {
     version: 2,
     campaignName,
     round: state.round || 1,
     paused: !!state.paused,
+    combatAssistMode: Boolean(state.map?.combatAssistMode),
+    activeSavePrompt,
     activeTurnId: state.activeTurnId || '',
     activeTurnType: active?.type === 'enemy' ? 'enemy' : 'pc',
     activeTurnName,

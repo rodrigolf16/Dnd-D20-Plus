@@ -107,7 +107,7 @@ export function initDmKeyboardShortcuts({ onEnterMap } = {}) {
 
     if (!uiState.detachedMode) {
       if (e.key === '1') { setMainView('map', onEnterMap); return; }
-      if (e.key === '2') { setMainView('encounter', onEnterMap); return; }
+      if (e.key === '2' && getState().map?.combatAssistMode) { setMainView('encounter', onEnterMap); return; }
       if (e.key === '?') { e.preventDefault(); openTableHub('help'); return; }
     }
 

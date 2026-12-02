@@ -23,8 +23,8 @@
   --sans: 'DM Sans', system-ui, -apple-system, sans-serif;
   --serif: 'Playfair Display', Georgia, serif;
   --mono: 'DM Mono', ui-monospace, monospace;
-  --nav-h: 64px;
-  --dock-h: 78px;
+  --nav-h: 62px;
+  --dock-h: 62px;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: rgba(186, 210, 139, 0.16); }

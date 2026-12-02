@@ -81,19 +81,41 @@
       const wName = clean(firstCell?.textContent || txt.split(atkMatch?.[0] || dmgMatch[0])[0]);
       if (!wName || wName.length < 2 || wName.length > 40 || seenWeapons.has(wName.toLowerCase())) return;
       seenWeapons.add(wName.toLowerCase());
+      const masteryM = txt.match(/\b(Mellar|Molestar|Hender|Rozar|Empujar|Derribar|Ralentizar|Debilitar)\b/i);
       weapons.push({
         name: wName,
         attack: atkMatch ? parseInt(atkMatch[1], 10) : null,
         damage: dmgMatch[1].replace(/\s/g, ''),
-        type: (txt.match(/cortante|perforante|contundente|fuego|fr[ií]o|rel[aá]mpago|ps[ií]quico|fuerza|trueno|radiante|necr[oó]tico|veneno|[aá]cido|curaci[oó]n/i)?.[0] || '').toLowerCase()
+        type: (txt.match(/cortante|perforante|contundente|fuego|fr[ií]o|rel[aá]mpago|ps[ií]quico|fuerza|trueno|radiante|necr[oó]tico|veneno|[aá]cido|curaci[oó]n/i)?.[0] || '').toLowerCase(),
+        ...(masteryM ? { mastery: masteryM[1][0].toUpperCase() + masteryM[1].slice(1).toLowerCase() } : {})
       });
     });
 
+    const masteryRx = /\b(Mellar|Molestar|Hender|Rozar|Empujar|Derribar|Ralentizar|Debilitar)\b/gi;
+    const foundMasteries = new Set(weapons.map(w => w.mastery).filter(Boolean));
+    for (const m of bodyText.matchAll(masteryRx)) {
+      foundMasteries.add(m[1][0].toUpperCase() + m[1].slice(1).toLowerCase());
+    }
+
     const dcMatch = bodyText.match(/(?:CD de salvaci[oó]n|CD conjuros?|Save DC)\s*[:\n]?\s*(\d{1,2})/i);
     const spAtkMatch = bodyText.match(/(?:Ataque de conjuro|Bonificador de ataque de conjuro)\s*[:\n]?\s*([+-]?\d{1,2})/i);
+    const prepMatch = bodyText.match(/(?:Conjuros preparados|Preparados)\s*[:\n]?\s*(\d{1,2})/i);
     const spellsPatch = {};
     if (dcMatch) spellsPatch.saveDc = parseInt(dcMatch[1], 10);
     if (spAtkMatch) spellsPatch.attack = parseInt(spAtkMatch[1], 10);
+    if (prepMatch) spellsPatch.prepared = parseInt(prepMatch[1], 10);
+
+    const spellSet = new Set();
+    const availableSpells = [];
+    document.querySelectorAll('a[href*="/spells/"], a[href*="/conjuros/"], [class*="spell"] .name, [class*="spell-name"], [data-spell-name]').forEach(el => {
+      const spName = clean(el.getAttribute('data-spell-name') || el.textContent);
+      if (!spName || spName.length < 2 || spName.length > 48 || /\d+\/\d+|nivel\s+\d|trucos?/i.test(spName)) return;
+      const k = spName.toLowerCase();
+      if (spellSet.has(k)) return;
+      spellSet.add(k);
+      availableSpells.push(spName);
+    });
+    if (availableSpells.length) spellsPatch.availableNames = availableSpells;
 
     const character = { name };
     if (avatar) character.avatar = avatar;
@@ -106,6 +128,7 @@
     if (speed !== null) character.speed = speed;
     if (Object.keys(stats).length >= 3) character.stats = stats;
     if (weapons.length) character.weapons = weapons;
+    if (foundMasteries.size) character.availableMasteries = [...foundMasteries];
     if (Object.keys(spellsPatch).length) character.spells = spellsPatch;
 
     return { ok: true, mode: 'single', character };

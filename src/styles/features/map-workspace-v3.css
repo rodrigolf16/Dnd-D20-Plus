@@ -5,6 +5,7 @@ body.bg3-map-mode {
   overflow: hidden;
 }
 
+body.bg3-map-mode #appRoot,
 body.bg3-map-mode .app-shell,
 body.bg3-map-mode .main,
 body.bg3-map-mode .content {

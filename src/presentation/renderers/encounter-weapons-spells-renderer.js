@@ -1,12 +1,13 @@
 import { signed } from '../../domain/shared/formatters.js';
 import { formatWeaponRangeLabel } from '../../domain/combat/attack-rules.js';
+import { isWeaponMasteryActive } from '../../domain/combat/session-loadout.js';
 import { getSpellMeta, spellActionType } from '../../domain/combat/spell-rules.js';
 import { $ } from '../shared/dom.js';
 import { createActionCard } from './action-card-factory.js';
 
-function makeWeaponCard(w, canAttack, handlers) {
+function makeWeaponCard(c, w, canAttack, handlers) {
   const rangeTxt = formatWeaponRangeLabel(w);
-  const masteryTxt = w.mastery ? ` · ★ ${w.mastery}` : '';
+  const masteryTxt = isWeaponMasteryActive(c, w) ? ` · ★ ${w.mastery}` : '';
   const dmgTxt = `${w.damage || '1d4'}${w.type ? ` ${w.type}` : ''}`;
   return createActionCard({
     icon: w.range ? '🏹' : '⚔',
@@ -40,12 +41,12 @@ export function renderEncounterWeapons(c, canAttack, handlers) {
   const inHand = hasExplicitEquipped ? weapons.filter(w => w.equipped === true) : weapons;
   const stowed = hasExplicitEquipped ? weapons.filter(w => w.equipped !== true) : [];
 
-  inHand.forEach(w => root.append(makeWeaponCard(w, canAttack, handlers)));
+  inHand.forEach(w => root.append(makeWeaponCard(c, w, canAttack, handlers)));
 
   if (stowedBox && stowedRoot) {
     stowedBox.hidden = !stowed.length;
     if (stowedSummary) stowedSummary.textContent = `Otras armas en mochila (${stowed.length})`;
-    stowed.forEach(w => stowedRoot.append(makeWeaponCard(w, canAttack, handlers)));
+    stowed.forEach(w => stowedRoot.append(makeWeaponCard(c, w, canAttack, handlers)));
   }
 }
 

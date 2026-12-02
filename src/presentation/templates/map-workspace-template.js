@@ -65,6 +65,7 @@ export const MAP_WORKSPACE_HTML = `
               </div>
             </aside>
           </div>
+          <footer class="basic-moves-footer" id="mapBasicMovesBar" aria-label="Movimientos disponibles del turno" hidden></footer>
         </section>
       </section>
     </main>

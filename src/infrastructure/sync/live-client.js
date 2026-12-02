@@ -154,6 +154,10 @@ export class RondaLiveClient {
   sendPlayerPreview(preview) { return this.publish({ type: 'PLAYER_PREVIEW', preview, sentAt: Date.now() }); }
   sendDiceRoll(spec) { return this.publish({ type: 'PLAYER_DICE_ROLL', spec, sentAt: Date.now() }); }
   sendInventoryUpdate(inventory) { return this.publish({ type: 'PLAYER_INVENTORY', inventory, sentAt: Date.now() }); }
+  sendLoadoutUpdate(characterId, loadout) { return this.publish({ type: 'PLAYER_LOADOUT', characterId, loadout, sentAt: Date.now() }); }
+  sendResourceToggle(characterId, resourceKey, available) {
+    return this.publish({ type: 'PLAYER_TOGGLE_RESOURCE', characterId, resourceKey, available, sentAt: Date.now() });
+  }
   sendEndTurn(characterId, characterName) { return this.publish({ type: 'PLAYER_END_TURN', characterId, characterName, sentAt: Date.now() }); }
 
   reconnectIfNeeded() {

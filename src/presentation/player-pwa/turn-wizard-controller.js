@@ -11,12 +11,10 @@ import {
 export function wireTurnWizardEvents({ liveClient, getActiveDiceMeta, onRenderApp, onRenderTurn }) {
   const returnToChoices = () => {
     pwaState.selectedMove = null;
-    pwaState.waitingForDm = false;
     if (isLiveConnected()) liveClient.sendPlayerPreview(null);
     onRenderApp();
   };
   $('#backToChoicesBtn').addEventListener('click', returnToChoices);
-  $('#continueTurnBtn').addEventListener('click', returnToChoices);
 
   $('#sendMoveBtn').addEventListener('click', () => {
     const c = getSelectedCharacter();
@@ -30,9 +28,11 @@ export function wireTurnWizardEvents({ liveClient, getActiveDiceMeta, onRenderAp
         characterName: c.name,
         targetId: targetObj?.id || '',
         targetName: targetObj?.name || '',
+        moveId: move.id || '',
         kind: move.kind,
         attackMode: move.attackMode || 'normal',
         resourceKind: move.resourceKind || 'action',
+        spendsSlot: Boolean(move.spendsSlot),
         title: move.title,
         weaponName: move.weaponName || '',
         spellName: move.spellName || '',
@@ -45,16 +45,15 @@ export function wireTurnWizardEvents({ liveClient, getActiveDiceMeta, onRenderAp
         modifiersLabel: diceMeta?.modifiersLabel || ''
       });
       if (sent) {
-        pwaState.waitingForDm = true;
+        pwaState.selectedMove = null;
         onRenderApp();
-        showToast('📤 Avisado al DM — tirá los dados físicos y cantale el resultado', '#playerToast', 3200);
+        showToast(`✓ ${move.title} aplicada · recursos actualizados`, '#playerToast', 2400);
       }
     } else {
       consumeLocalMove(c, move);
       pwaState.selectedMove = null;
-      pwaState.waitingForDm = false;
       onRenderApp();
-      showToast(`✓ ${move.title} marcada · revisá tus opciones restantes`, '#playerToast', 2600);
+      showToast(`✓ ${move.title} descontada`, '#playerToast', 2200);
     }
   });
 
@@ -73,16 +72,14 @@ export function wireTurnWizardEvents({ liveClient, getActiveDiceMeta, onRenderAp
       }
       if (liveClient.sendEndTurn(c.id, c.name)) {
         pwaState.selectedMove = null;
-        pwaState.waitingForDm = false;
         onRenderApp();
-        showToast('✓ Fin de turno enviado al DM', '#playerToast', 2600);
+        showToast('✓ Fin de turno enviado', '#playerToast', 2400);
       }
     } else {
       resetLocalTurnTracker(c);
       pwaState.selectedMove = null;
-      pwaState.waitingForDm = false;
       onRenderApp();
-      showToast('✓ Turno finalizado — recursos listos para la próxima ronda', '#playerToast', 2600);
+      showToast('✓ Recursos listos para la próxima ronda', '#playerToast', 2400);
     }
   });
 

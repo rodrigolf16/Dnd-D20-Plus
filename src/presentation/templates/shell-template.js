@@ -1,30 +1,28 @@
 export const SHELL_HTML = `
   <div class="app-shell">
-    <button
-      type="button"
-      class="sidebar-fab"
-      id="sidebarToggleBtn"
-      aria-label="Abrir menú DM"
-      aria-expanded="false"
-      aria-controls="dmSidebar"
-      title="Menú DM (tecla M)"
-    >
+    <button type="button" class="sidebar-fab" id="sidebarToggleBtn" aria-label="Abrir menú DM" aria-expanded="false" aria-controls="dmSidebar" title="Menú DM (tecla M)">
       <span aria-hidden="true">☰</span>
       <i class="live-dot" id="liveDot" aria-hidden="true"></i>
     </button>
-
     <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
-
     <aside class="sidebar" id="dmSidebar" aria-label="Menú principal DM" aria-hidden="true">
       <div class="sidebar-head">
         <a class="brand" href="#top" id="brandHome">
           <span class="brand-mark" aria-hidden="true">R</span>
-          <span>ronda 2.0<small>MESA DM · PHB 2024</small></span>
+          <span>ronda dm<small>MESA DM · D&amp;D 2024</small></span>
         </a>
         <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Cerrar menú" title="Cerrar menú (Esc)">×</button>
       </div>
 
       <div class="sidebar-scroll">
+        <label class="sidebar-mode-toggle" title="Activá esta casilla para usar ataques, conjuros y dados del DM. Destildada deja el mapa táctico básico (vida, efectos y contador de espacios).">
+          <input type="checkbox" id="combatAssistToggle">
+          <span>
+            <b>⚔ Combate completo</b>
+            <small>Ataques, conjuros y dados DM</small>
+          </span>
+        </label>
+
         <div class="nav-label">VISTAS</div>
         <button type="button" class="nav-item active" id="mapNav" aria-current="page" title="Mapa Táctico y combate (tecla 1)">
           <span aria-hidden="true">🗺</span> <span class="nav-text">Mapa Táctico</span> <kbd>1</kbd>

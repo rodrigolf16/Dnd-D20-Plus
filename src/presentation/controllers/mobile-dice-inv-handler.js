@@ -1,8 +1,27 @@
-import { getEffectiveAc } from '../../domain/combat/condition-rules.js';
+import { getEffectiveAc, getEffectiveSpeed } from '../../domain/combat/condition-rules.js';
 import { byId, emitToast, getState, postVttMessage, saveState } from '../../application/store/encounter-store.js';
 import { adjustHp } from '../../application/use-cases/hp-actions.js';
 import { addLog } from '../../application/use-cases/combat-log.js';
 import { rollDice3D } from '../dice3d/dice-tray-overlay.js';
+
+export function handleMobileResourceToggle(msg, clientInfo) {
+  const c = byId(msg.characterId || clientInfo?.characterId);
+  const k = msg.resourceKey;
+  if (!c?.turnState || !['action', 'bonus', 'movement', 'reaction'].includes(k)) return;
+  const nextVal = Boolean(msg.available);
+  if (k === 'movement') {
+    const maxSpd = getEffectiveSpeed(c, getState()?.round || 1);
+    c.turnMovement = nextVal ? maxSpd : 0;
+    c.turnState.movement = nextVal;
+  } else if (k === 'action') {
+    c.turnState.action = nextVal;
+    c.turnAttacksRemaining = nextVal ? (c.turnMaxAttacks || 1) : 0;
+    c.attackSequenceOpen = false;
+  } else {
+    c.turnState[k] = nextVal;
+  }
+  saveState('all');
+}
 
 export function handleMobileDiceRoll(spec, clientInfo) {
   if (!spec || !Array.isArray(spec.dice)) return;
@@ -37,10 +56,11 @@ export function handleMobileDiceRoll(spec, clientInfo) {
       adjustHp(actor, res.total, `${spec.label || 'Curación móvil'} (${actor.name})`);
     } else if (isAttack) {
       const verdict = res.hitOutcome === 'crit' ? '¡CRÍTICO!' : res.hitOutcome === 'hit' ? '¡IMPACTO!' : 'FALLO';
-      addLog(actorName, `tira ataque 3D desde el celular`, `${spec.label || ''} · Total ${res.total}${target ? ` vs ${target.name} (${verdict})` : ''}`, '🎲');
+      addLog(actorName, 'tira ataque 3D desde el celular', `${spec.label || ''} · Total ${res.total}${target ? ` vs ${target.name} (${verdict})` : ''}`, '🎲');
       saveState('log');
+      emitToast(`🎲 ${actorName}: ${res.total}${target ? ` (${verdict})` : ''}`);
     } else {
-      addLog(actorName, `tira dados 3D desde el celular`, `${spec.label || 'Tirada'} · Total ${res.total}`, '🎲');
+      addLog(actorName, 'tira dados 3D desde el celular', `${spec.label || 'Tirada'} · Total ${res.total}`, '🎲');
       saveState('log');
       emitToast(`🎲 ${spec.label || actorName}: ${res.total}`);
     }
