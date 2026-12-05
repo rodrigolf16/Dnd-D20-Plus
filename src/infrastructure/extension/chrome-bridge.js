@@ -10,9 +10,15 @@ export function isChromeExtension() {
   return typeof chrome !== 'undefined' && !!chrome.runtime?.id;
 }
 
+function sendRuntimeSafe(payload) {
+  try {
+    chrome.runtime.sendMessage(payload)?.catch?.(() => {});
+  } catch {}
+}
+
 export function launchDualScreenWorkspace() {
   if (isChromeExtension()) {
-    chrome.runtime.sendMessage({ type: 'RONDA_LAUNCH_DUAL_SCREEN' });
+    sendRuntimeSafe({ type: 'RONDA_LAUNCH_DUAL_SCREEN' });
   } else {
     window.open('player-map.html', 'ronda-player-map', 'width=1280,height=800');
   }
@@ -20,7 +26,7 @@ export function launchDualScreenWorkspace() {
 
 export function openPlayerMapTab() {
   if (isChromeExtension()) {
-    chrome.runtime.sendMessage({ type: 'RONDA_OPEN_PLAYER_MAP_TAB' });
+    sendRuntimeSafe({ type: 'RONDA_OPEN_PLAYER_MAP_TAB' });
   } else {
     window.open('player-map.html', 'ronda-player-map', 'width=1280,height=800');
   }
@@ -32,7 +38,7 @@ export function openDmMapTab() {
 
 export function focusMainDmTab(view = 'map') {
   if (isChromeExtension()) {
-    chrome.runtime.sendMessage({ type: 'RONDA_FOCUS_MAIN_DM', view });
+    sendRuntimeSafe({ type: 'RONDA_FOCUS_MAIN_DM', view });
   } else {
     window.open(`index.html?view=${view === 'encounter' ? 'encounter' : 'map'}`, 'ronda-main-dm');
   }
@@ -45,7 +51,7 @@ export function openDetachedView(keyOrPath, width, height) {
   const w = Number(width) || spec?.width || 520;
   const h = Number(height) || spec?.height || 820;
   if (isChromeExtension()) {
-    chrome.runtime.sendMessage({ type: 'RONDA_OPEN_DETACHED_VIEW', key, path, width: w, height: h });
+    sendRuntimeSafe({ type: 'RONDA_OPEN_DETACHED_VIEW', key, path, width: w, height: h });
   } else {
     window.open(path, `ronda-detached-${key || 'panel'}`, `width=${w},height=${h}`);
   }

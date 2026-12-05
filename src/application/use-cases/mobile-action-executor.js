@@ -35,13 +35,10 @@ function spendLowestSpellSlot(c, minLevel) {
 function applyAttackModifiers(c, mods = {}) {
   if (mods.reckless) c.turnRecklessActive = true;
   if (mods.steadyAim) c.steadyAimActive = false;
-  if (mods.dreadfulStrike) {
-    c.turnDreadfulStrikeUsed = true;
-    spendFeatureUse('Emboscador pavoroso', c);
-  }
+  if (mods.dreadfulStrike) { c.turnDreadUsed = true; spendFeatureUse('Emboscador pavoroso', c); }
   if (mods.sneakAttack) c.turnSneakUsed = true;
   if (mods.frenzy) c.turnFrenzyUsed = true;
-  if (mods.firesBurn) spendFeatureUse('Quemadura del fuego', c);
+  if (mods.firesBurn) { c.turnFiresBurnUsed = true; spendFeatureUse('Abrasión del fuego', c); }
 }
 
 function executeMobileAttack(c, act, target) {
@@ -171,7 +168,7 @@ export function executeMobilePlayerAction(c, act, target = null) {
     c.turnState.bonus = false;
     c.markedTargetId = target?.id || null;
     c.concentration = { spell: 'Marca del cazador', targetId: target?.id || null };
-    const free = useCounter('hunters-mark', c);
+    const free = useCounter('free-hunters-mark', c);
     if (free && free.remaining > 0) free.remaining -= 1;
     else spendLowestSpellSlot(c, 1);
     addLog(c.name, `marca con Marca del cazador${target ? ` → ${target.name}` : ''}`, '+1d6 fuerza por golpe · Concentración', '◎');

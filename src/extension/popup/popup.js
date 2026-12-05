@@ -59,7 +59,10 @@ function hydrateLiveHeader() {
 }
 
 function sendAndClose(payload) {
-  chrome.runtime.sendMessage(payload, () => window.close());
+  chrome.runtime.sendMessage(payload, () => {
+    void chrome.runtime.lastError;
+    window.close();
+  });
 }
 
 document.getElementById('launchDualScreenBtn').addEventListener('click', () => {

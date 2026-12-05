@@ -20,6 +20,7 @@ import { addLog } from './combat-log.js';
 import { useCounter } from './class-actions.js';
 import { adjustHp } from './hp-actions.js';
 import { pushTokenAway } from './map-actions.js';
+import { requestSavingThrow } from './save-prompt-actions.js';
 import { buildDamageSpec } from './damage-spec-builder.js';
 
 export { buildDamageSpec };
@@ -115,6 +116,15 @@ export function resolveAttackAction({
     }
     if (masteryEffect.type === 'push' && target && flags.applyPush !== false) {
       pushTokenAway(c.id, target.id, masteryEffect.meters || 3);
+    }
+    if (masteryEffect.type === 'topple' && target) {
+      requestSavingThrow({
+        target,
+        ability: 'Con',
+        dc: masteryEffect.dc,
+        sourceName: `Derribar · ${weapon.name} (${c.name})`,
+        effectNote: 'Si falla cae Derribado (PHB 2024).'
+      });
     }
   }
 

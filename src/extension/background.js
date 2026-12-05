@@ -26,25 +26,33 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
   if (type === 'RONDA_OPEN_FULL_TAB') {
-    openOrFocusMainDmTab('encounter').then(() => sendResponse({ ok: true }));
+    openOrFocusMainDmTab('encounter')
+      .then(() => sendResponse({ ok: true }))
+      .catch(err => sendResponse({ ok: false, error: err?.message }));
     return true;
   }
   if (type === 'RONDA_OPEN_DM_MAP_TAB') {
-    openOrFocusMainDmTab('map').then(() => sendResponse({ ok: true }));
+    openOrFocusMainDmTab('map')
+      .then(() => sendResponse({ ok: true }))
+      .catch(err => sendResponse({ ok: false, error: err?.message }));
     return true;
   }
   if (type === 'RONDA_FOCUS_MAIN_DM') {
-    openOrFocusMainDmTab(message.view || 'map').then(() => sendResponse({ ok: true }));
+    openOrFocusMainDmTab(message.view || 'map')
+      .then(() => sendResponse({ ok: true }))
+      .catch(err => sendResponse({ ok: false, error: err?.message }));
     return true;
   }
   if (type === 'RONDA_OPEN_PLAYER_MAP_TAB') {
     openOrFocusStandalonePopup('player-map.html', { width: 1280, height: 800 })
-      .then(() => sendResponse({ ok: true }));
+      .then(() => sendResponse({ ok: true }))
+      .catch(err => sendResponse({ ok: false, error: err?.message }));
     return true;
   }
   if (type === 'RONDA_OPEN_MOBILE_GUIDE_TAB') {
     openOrFocusStandalonePopup('player.html', { width: 430, height: 840 })
-      .then(() => sendResponse({ ok: true }));
+      .then(() => sendResponse({ ok: true }))
+      .catch(err => sendResponse({ ok: false, error: err?.message }));
     return true;
   }
   if (type === 'RONDA_OPEN_DETACHED_VIEW') {
@@ -55,7 +63,9 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return true;
   }
   if (type === 'RONDA_GET_WORKSPACE_STATUS') {
-    getWorkspaceStatus().then(sendResponse);
+    getWorkspaceStatus()
+      .then(sendResponse)
+      .catch(err => sendResponse({ ok: false, error: err?.message }));
     return true;
   }
   if (type === 'RONDA_SYNC_FROM_NIVEL20') {

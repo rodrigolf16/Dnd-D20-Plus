@@ -3,6 +3,7 @@ import {
   canAddOffhandMod,
   hasDualWielder,
   hasMellarAccess,
+  hasWeaponMasteryAccess,
   isLightWeapon,
   isRangedOnlyWeapon,
   isThrownWeapon
@@ -106,7 +107,7 @@ export function getMasteryEffectOnOutcome(attacker, weapon, target, hit, dealtDa
   const mastery = String(weapon?.mastery || '').toLowerCase();
   if (!mastery) return null;
   const known = (attacker?.masteries || []).map(m => m.toLowerCase());
-  if (attacker?.type !== 'enemy' && known.length > 0 && !known.includes(mastery)) return null;
+  if (attacker?.type !== 'enemy' && (!hasWeaponMasteryAccess(attacker) || !known.includes(mastery))) return null;
 
   if (mastery === 'rozar' && !hit) {
     const grazeDmg = Math.max(0, getWeaponAbilityMod(attacker, weapon));

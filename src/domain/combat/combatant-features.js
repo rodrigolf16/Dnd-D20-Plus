@@ -123,6 +123,8 @@ export function limitedUseKeyFor(name) {
   if (/cambio crónico/.test(n)) return 'chronal-shift';
   if (/recuperación arcana/.test(n)) return 'arcane-recovery';
   if (/abrasi[oó]n del fuego/.test(n)) return 'fires-burn';
+  if (/emboscador pavoroso|dreadful strike/.test(n)) return 'dreadful-strike';
+  if (/marca del cazador|enemigo predilecto/.test(n)) return 'free-hunters-mark';
   if (/forma grande/.test(n)) return 'large-form';
   return null;
 }
